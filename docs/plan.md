@@ -16,6 +16,8 @@ The floor rises to the launch's minor, 0.11 or 0.12 as Ernest names it, when the
 
 With the floor's rise, the sentences for the report's §6.5, which the launch's release brings. A pixmap, a context and a window each live while "a process of its node" holds it, in the design's §2, §7 and §11 and on the three pages. §5, §10 and §12 state that a function given one the host has freed faults with epx's `badarg` in the cause, citing §6.5. A test on two nodes holds both. Decided 2026-11-17 (the log's *A pixmap across nodes and under load*).
 
+With the floor's rise too, the one line of `language_feedback.md` is checked against the archive: `++` is refused with the help ``write `<>` to concatenate``, Ernest's 251, and the line goes, the log citing the number, and the file with it (the log's *The suite on the 0.11.0 development archive*).
+
 Done 2026-11-10: the floor is 0.10, with the template's `v0.10.0` (the log's *The floor is 0.10*).
 
 ## Milestone 9: what epx has not fixed, after 0.2.0
