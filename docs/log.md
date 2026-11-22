@@ -582,3 +582,7 @@ New in it: whether a first user meets an item is asked when the item is written 
 
 `docs/agents.md` says that an agent's report comes back as its answer and that a question is no diagnosis. `docs/full_review.md`, `docs/release.md` and `docs/README.md` name the file's new sections, and a comment of `tools/docs.ern` does. What this repository's own pages and comments cite of the old sections is left to its session.
 
+
+## The documents' list completed
+
+*2026-11-22.* The repository's files were read for what should not be there before a full review, and none was found. `docs/README.md` says what each document is, and two were missing from it: `CHANGES.md` and `SECURITY.md`. Each gains its line.

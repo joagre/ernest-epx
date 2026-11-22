@@ -13,6 +13,8 @@ What each document of this repository is. [`README.md`](../README.md) says what 
 - **`known_issues.md`**, from its first line: what is known to be wrong or missing and not planned, a line each, until the user takes one up.
 - **`findings.md`**, while a review's findings are open: the findings, a line each.
 - **[`CLAUDE.md`](../CLAUDE.md)**: the working rules.
+- **[`CHANGES.md`](../CHANGES.md)**: each release's note, newest first, from the release after 0.2.0 on.
+- **[`SECURITY.md`](../SECURITY.md)**: how a security hole is reported, privately and not in an issue.
 - **[`epx_bugs.md`](epx_bugs.md)**: the defects found in epx that its pinned commit has not fixed, each a report for its tracker.
 - **[`THIRD_PARTY_LICENSES`](../THIRD_PARTY_LICENSES)**: epx's license and tree_db's standing, which the release archive carries with their compiled code.
 - **[`ACKNOWLEDGMENTS.md`](../ACKNOWLEDGMENTS.md)**: the people this library stands on, by name alone.
