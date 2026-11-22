@@ -592,3 +592,7 @@ New in it: whether a first user meets an item is asked when the item is written 
 *2026-11-22.* `docs/agents.md` is the template's `v0.10.23`'s, tagged on `4f94fa6`, and `docs/full_review.md` is too but for the window reader this copy adds. The two pages cited sections of `CLAUDE.md` that the short rules dropped: *The brief* says that where the user has said to go on, each item has an agent of its own, and a reader lists what it reports of Ernest's in place of citing *Defects and gaps*. `CLAUDE.md` and `tools/docs.ern` equal the tag's but for the title and the sentence under it.
 
 The tag fixed three files a copy does not take whole, and two had the same faults here. `.gitignore` ignored `.swp` where it meant `*.swp`, and `docs/README.md` called `proposals/` what is designed, where it is what is designed and not decided. Its line for `CHANGES.md` stood already (*The documents' list completed*).
+
+## The template's v0.10.24
+
+*2026-11-22.* `tools/docs.ern` is the template's `v0.10.24`'s, tagged on `7554df5`, written here by Ernest's session on the user's word. It names the file of a list item's paragraph past the measure that a line at or before the item's indentation ends, where it named none, and its test `readsItems` compares the file beside the line (the template's log, *A long item's file*). Nothing else changes.
