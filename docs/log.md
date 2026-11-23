@@ -596,3 +596,7 @@ The tag fixed three files a copy does not take whole, and two had the same fault
 ## The template's v0.10.24
 
 *2026-11-22.* `tools/docs.ern` is the template's `v0.10.24`'s, tagged on `7554df5`, written here by Ernest's session on the user's word. It names the file of a list item's paragraph past the measure that a line at or before the item's indentation ends, where it named none, and its test `readsItems` compares the file beside the line (the template's log, *A long item's file*). Nothing else changes.
+
+## The template's v0.11.0
+
+*2026-11-23.* The floor rises to 0.11, written here by Ernest's session as a change across the repositories. `package.conf` names `ern 0.11.0` and takes the place of the Makefile's `ERN_VERSION` and `version` target; the Makefile, `CLAUDE.md` and `tools/docs.ern` are the template's `v0.11.0`'s (the template's log, *Packages*). epx and tree_db are named from `erl/` by `--libs-dir erl` and no longer linked under `lib/`, and the README says so, its archive's sentence among it. The release's host part, the examples' run lines and `THIRD_PARTY_LICENSES` are this repository's to change.

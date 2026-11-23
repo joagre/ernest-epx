@@ -52,19 +52,19 @@ A program outside this repository puts the library's build on its load path when
 
 ```
 ern build --load-path <repo>/build main.ern
-ern run --load-path <repo>/build --libs-dir <repo>/lib main.erc
+ern run --load-path <repo>/build --libs-dir <repo>/erl main.erc
 ```
 
 `main.ern` is a module whose `export fn main() : Unit` is the program's entry point, as Ernest's guide has it; without the `export`, `ern run` finds no `Main.main`.
 
-The archive `make release` writes, built on Linux x86-64 with the NIF compiled there, unpacks to the same layout, `build/` beside `lib/epx/` and `lib/tree_db/`, so that an operator names its directory in place of `<repo>`; it is published beside its tag, https://github.com/joagre/ernest-epx/releases/download/v0.2.0/epx-0.2.0.tar.gz for 0.2.0, which was built on `ern 0.5` and runs under that floor. A program begun from [`ernest-template`](https://github.com/joagre/ernest-template) that names the archive among its `DEPS` lists both applications among its own `ERL_DEPS` too, `ERL_DEPS = tree_db epx`, submodules under its `erl/`, since its load path reaches no `lib/` inside a dependency.
+The archive `make release` writes, built on Linux x86-64 with the NIF compiled there, is a package as Ernest's report §11.9 has one: `epx-<version>/` holds `package.conf`, `VERSION`, `src/` and `build/`, and epx's and tree_db's compiled Erlang in one `ebin/`, with epx's `priv/` beside it. A program names it by an entry of its own `package.conf` and puts the archive under its `lib/`; `ern unpack` unpacks it there, `ern build` builds it, and a run loads it with no option. The archive of 0.2.0, published beside its tag, https://github.com/joagre/ernest-epx/releases/download/v0.2.0/epx-0.2.0.tar.gz, was built on `ern 0.5` and holds the layout before, `build/` beside `lib/epx/` and `lib/tree_db/`.
 
 ## Building
 
-It needs [Ernest](https://ernest-lang.org) on your `PATH`, the floor the Makefile names, `ern 0.10`; `make` says so where another floor is found, and where none is. `ERN=path/to/ern make` names another `ern`: its directory stands first on `PATH` for everything the build starts, so whatever names `ern` by its name, a test or an example's shell, runs that one too. A file not called `ern` is not reached this way.
+It needs [Ernest](https://ernest-lang.org) on your `PATH`, the release `package.conf` names or a later one, `ern 0.11.0`; `make` says so where an earlier is found. `ERN=path/to/ern make` names another `ern`: its directory stands first on `PATH` for everything the build starts, so whatever names `ern` by its name, a test or an example's shell, runs that one too. A file not called `ern` is not reached this way.
 
 ```
-make            # builds: lib/ filled, each dependency and then the library compiled
+make            # builds: lib/ filled, each package and then the library compiled
 make test       # the layout, every module's tests, test/ and the examples where they exist,
                 # then the documents and the design's citations,
                 # refusing any paragraph past 150 words, any comment or
@@ -75,7 +75,7 @@ make examples   # each program of examples/ built and run, what it writes under 
 make release    # the archive, build/epx-VERSION.tar.gz, and its checksum beside it
 ```
 
-Clone with `--recursive`: epx and tree_db are git submodules under `erl/`, which `make lib` builds by their own `make`, its NIF among it, and links under `lib/epx/` and `lib/tree_db/` as `ebin` and `priv`. epx's NIF needs a C compiler and the X11 and xcb headers, and epx's own `make` prints warnings from its C and Erlang sources, which are expected. `make doc` writes the modules' pages under `build/`, `make format` lays the modules out, and `make clean` removes what the build and `make lib` wrote.
+Clone with `--recursive`: epx and tree_db are git submodules under `erl/`, which `make lib` builds there by their own `make`, its NIF among it, each with its `ebin` and `priv`, which the tests and the examples take by `--libs-dir erl`. epx's NIF needs a C compiler and the X11 and xcb headers, and epx's own `make` prints warnings from its C and Erlang sources, which are expected. `make doc` writes the modules' pages under `build/`, `make format` lays the modules out, and `make clean` removes what the build and `make lib` wrote, and leaves each archive under `lib/`.
 
 ## The documents
 
