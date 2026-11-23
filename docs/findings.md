@@ -1,109 +1,109 @@
 # Findings
 
-The full review of 2026-11-23, at `aeeb37d`, on `ern 0.11.0+93a13b13`, as [`full_review.md`](full_review.md) runs it: `make test` passed from a fresh clone, 143 tests, and four readers read side by side, K, C, D and W. S did not run: the library takes no input from a party other than whoever runs it. A line stands here until it is done, dropped or planned. What a reader found of Ernest's is marked *Ernest's* and goes to `language_feedback.md`; a finding against a file the template gives is marked *the template's*.
+The full review of 2026-11-23, at `aeeb37d`, on `ern 0.11.0+93a13b13`, as [`full_review.md`](full_review.md) runs it: `make test` passed from a fresh clone, 143 tests, and four readers read side by side, K, C, D and W. S did not run: the library takes no input from a party other than whoever runs it. A line stands here until it is done, dropped or planned, and its *Sort* says which it will be, with the fix's shape. The six questions for the user were decided 2026-11-23, each on the session's recommendation. What a reader found of Ernest's is marked *Ernest's* and goes to `language_feedback.md`; a finding against a file the template gives is marked *the template's*.
 
 ## The lines
 
 ### K, the cold reader
 
-- K1. `Epx.Window.open` does not fault where `DISPLAY` is unset: epx takes its `none` backend under Wayland, or `/dev/fb0` with neither set, and `open` answers.
-- K2. tree_db is no dependency of epx at `3fdacef`, whose `epx.app` lists kernel and stdlib alone: five places say it is, the `badmatch` fault never comes, and its unlicensed code is copied into the archive.
-- K3. A filled `drawTriangle` leaves out corners and edge pixels in 259 and 1156 of 2000 random triangles, and draws nothing of a flat one; `drawPolygon` misses edge pixels too.
-- K4. *Using it*'s package route cannot be walked: the published 0.2.0 archive holds no `package.conf`, `VERSION` or pages, and `make release` refuses a development build of `ern`.
-- K5. `make` does not say an earlier `ern` is too early: 0.10.0 prints `no job unpack` and its list of jobs.
-- K6. `make clean` leaves what `make lib` wrote under `erl/`.
-- K7. `VERSION` and the README say 0.2.0, the page says `subPixmap` is *Since 0.3.0*.
-- K8. `pkg-config: not found` is printed three times in every `make`, unnamed, and decides whether epx builds its Wayland backend.
-- K9. *Building* says `make` fills `lib/`, which stays empty; what it fills is `erl/`.
-- K10. "A file not called `ern` is not reached this way" has to be guessed at.
-- K11. The `undef` cause has a second source, an `ebin` without its NIF, and the pages never name `--libs-dir`.
-- K12. Three sentences read several times: `scroll`'s target outside the area, `setClip`'s crash, and the window's "flags".
-- K13. The hand-run lines write `build/<name>.ppm`, `make examples` writes `build/examples/<name>.ppm`.
-- K14. Wanted and not found: a `fromPpm`, a way to learn which backend a window has, a wait until a show is on the screen.
-- K15. *Ernest's*: `ern build` without the load path says `unknown type Epx.Pixmap`, not that no module `Epx` stands on it.
-- K16. *Ernest's*: no `Optional.forEach`; the form is written at 5 sites in three examples.
-- K17. *Ernest's*: epx's info report "no backend selected" never reaches the user.
-- K18. *Ernest's*: a fault the program reads as a value is still written to standard error.
-- K19. *Ernest's*: explicit `Int.toFloat` at 19 sites in five examples.
-- K20. *Ernest's*: three wrong guesses refused with no pointer to the near neighbor (`..`, `List.length`, `Random.int`).
+- K1. `Epx.Window.open` does not fault where `DISPLAY` is unset: epx takes its `none` backend under Wayland, or `/dev/fb0` with neither set, and `open` answers. **Sort:** Fix, decided by the user 2026-11-23, question 1's (b): after epx starts, `open` asks epx which backend it opened and faults where it is `none`, with `Fault("epx opened no backend that shows a window")`. The library still does not choose the backend, and the framebuffer stays as epx has it. §11, §12 and the page say so, the sentence that `DISPLAY` unset faults goes, and a test holds it with `EPX_BACKEND=none`. The sentences are the session's, the code and the test an agent's.
+- K2. tree_db is no dependency of epx at `3fdacef`, whose `epx.app` lists kernel and stdlib alone: five places say it is, the `badmatch` fault never comes, and its unlicensed code is copied into the archive. **Sort:** Fix, made: tree_db goes. epx dropped it from `epx.app` in its `84af6dc`, 2026-10-23, which the pin holds since 2026-11-08, so *tree_db Returns*' reason is gone. Out go the submodule `erl/tree_db`, `ERL_DEPS`'s `tree_db`, §12's sentence, the five places, `THIRD_PARTY_LICENSES`' section and the acknowledgments' heading. The session's, with `make test`.
+- K3. A filled `drawTriangle` leaves out corners and edge pixels in 259 and 1156 of 2000 random triangles, and draws nothing of a flat one; `drawPolygon` misses edge pixels too. **Sort:** Fix: an epx defect, so `epx_bugs.md` gains 45: a filled triangle leaves out corners and edge pixels, and all of a flat one; a filled polygon leaves out edge pixels of its outline. §9 and the pages state the fill as epx draws it, citing 45, and a test holds the stated case. The sentences are the session's, the test an agent's. Filing at epx's tracker waits for the user's word.
+- K4. *Using it*'s package route cannot be walked: the published 0.2.0 archive holds no `package.conf`, `VERSION` or pages, and `make release` refuses a development build of `ern`. **Sort:** Fix, the session's: the README says the 0.2.0 archive is in the old layout and cannot be named in a `package.conf`, that until 0.3.0 is published the library is used from a checkout, and that the pages stand in the archive from 0.3.0 on. With D3 and K7.
+- K5. `make` does not say an earlier `ern` is too early: 0.10.0 prints `no job unpack` and its list of jobs. **Sort:** The template's: it fixes the Makefile's check and the README's sentence at 0.11.0's release and says what to take. With D2.
+- K6. `make clean` leaves what `make lib` wrote under `erl/`. **Sort:** Fix, the session's: the README says `make clean` leaves what epx's and tree_db's own `make` built under `erl/`. The Makefile's header is the template's. With D4.
+- K7. `VERSION` and the README say 0.2.0, the page says `subPixmap` is *Since 0.3.0*. **Sort:** Fix, the session's: the README says the checkout is the coming 0.3.0; `VERSION` rises at the release (`release.md` step 7).
+- K8. `pkg-config: not found` is printed three times in every `make`, unnamed, and decides whether epx builds its Wayland backend. **Sort:** Fix, the session's: the README names `pkg-config: not found` as expected, and says what it decides. With D26.
+- K9. *Building* says `make` fills `lib/`, which stays empty; what it fills is `erl/`. **Sort:** Fix, the session's: the README says `lib/` holds the packages `package.conf` names, none here, and that `make lib` builds epx under `erl/`.
+- K10. "A file not called `ern` is not reached this way" has to be guessed at. **Sort:** Fix, the session's: the sentence as K10's fix has it.
+- K11. The `undef` cause has a second source, an `ebin` without its NIF, and the pages never name `--libs-dir`. **Sort:** Fix, the session's: `Epx`'s page names both causes of `undef` and `--libs-dir`. With D6.
+- K12. Three sentences read several times: `scroll`'s target outside the area, `setClip`'s crash, and the window's "flags". **Sort:** Fix, the session's: each of the three sentences split, and "flags" gone from the page.
+- K13. The hand-run lines write `build/<name>.ppm`, `make examples` writes `build/examples/<name>.ppm`. **Sort:** Fix, the session's: the hand-run lines of `examples/README.md` and the six first comments write `build/examples/<name>.ppm`.
+- K14. Wanted and not found: a `fromPpm`, a way to learn which backend a window has, a wait until a show is on the screen. **Sort:** Dropped: a `fromPpm` and a wait for the screen are functions no first user's program needs, and the plan holds the library done; the backend goes with question 1.
+- K15. *Ernest's*: `ern build` without the load path says `unknown type Epx.Pixmap`, not that no module `Epx` stands on it. **Sort:** Ernest's: a line of `language_feedback.md`.
+- K16. *Ernest's*: no `Optional.forEach`; the form is written at 5 sites in three examples. **Sort:** Ernest's: a line of `language_feedback.md`, with its count.
+- K17. *Ernest's*: epx's info report "no backend selected" never reaches the user. **Sort:** Ernest's: a line of `language_feedback.md`.
+- K18. *Ernest's*: a fault the program reads as a value is still written to standard error. **Sort:** Ernest's: dropped. The guide's §6.3 states it, and a fault is written where it happens by principle 3.
+- K19. *Ernest's*: explicit `Int.toFloat` at 19 sites in five examples. **Sort:** Ernest's: dropped. A conversion written out is principle 3's; the count stays here.
+- K20. *Ernest's*: three wrong guesses refused with no pointer to the near neighbor (`..`, `List.length`, `Random.int`). **Sort:** Ernest's: a line of `language_feedback.md`.
 
 ### C, the code reader
 
-- C1. `create`'s fill closes a difference epx no longer has, since epx allocates with calloc, and costs the pixmap's size in resident memory; its comment is false and `newIsZero` passes without it.
-- C2. The test `operations` cannot tell DstAtop from Xor: with a source alpha of 128 the two agree.
-- C3. Three rules of §4 have no test: the area functions reading within the source's clip, `copyTo` reading no clip, and `putPixels` cut at the left, the top and inside a sub-pixmap.
-- C4. `toPpm` holds three copies of the pixels at its peak; for an Rgb pixmap the copy is not needed.
-- C5. `putPixels`' comment no longer holds: epx now refuses bytes too few with `badarg`.
-- C6. Two comments of `boids.ern` no longer hold: `neighborsOf` is `withinSight`, and the list of the acting parts leaves out `flown` and `emptySky`.
-- C7. The window's *A call's cost* says a call answers at once; the first `open` waits for epx to start.
-- C8. `withinReach`'s comment says 65535 where the code cuts at 32767.
-- C9. `whitted.ern` binds `seed1` and `seed2` in seven functions, against the style guide.
-- C10. `clock_face.ern`'s `type Msg = Enter` and its color named `second`.
-- C11. A one-arm `match` only destructures a tuple, in `getPixel`, `colorOf` and three places of `clock_face.ern`.
-- C12. `setClip` binds a name only to pass it once.
-- C13. The ray tracers name `write` a function that renders and writes.
-- C14. `boids.ern:184` wraps one expression in a block.
-- C15. `test/two_nodes.ern`'s `text` is a second name for `String.fromUtf8Lossy`.
-- C16. *The template's*: `tools/docs.ern`'s `isNumber` checks only the first character, and `== false` is written 22 times.
-- C17. The design states no bound on how long one call holds its scheduler; a filled triangle takes 113 ms at the library's bounds.
-- C-E1. *Ernest's*: no visibility for a library's own modules, so its checks are copied, `limit` and `extent` three times each.
-- C-E2. *Ernest's*: `Fs` has no recursive remove, as the second line of `language_feedback.md` says.
-- C-E3. *Ernest's*: `Float.sqrt` and `Float.pow` answer an `Optional` at 5 sites where `None` cannot come; nothing asked.
+- C1. `create`'s fill closes a difference epx no longer has, since epx allocates with calloc, and costs the pixmap's size in resident memory; its comment is false and `newIsZero` passes without it. **Sort:** Fix, made: the fill goes. *The first cut* filled since epx left the memory as the host gave it, and epx allocates with `calloc` since its `23a0ed2`. Out go `rawFill` in `create`, §1's clause, the row's `pixmap_fill/2`, `toPpm`'s comment and its row's "without its fill". §2's sentence stays, held by `newIsZero`. An agent's.
+- C2. The test `operations` cannot tell DstAtop from Xor: with a source alpha of 128 the two agree. **Sort:** Fix, an agent's: a source alpha other than 128, the expected colors from epx.
+- C3. Three rules of §4 have no test: the area functions reading within the source's clip, `copyTo` reading no clip, and `putPixels` cut at the left, the top and inside a sub-pixmap. **Sort:** Fix, an agent's: three tests with the reader's expectations, each with its `// design §4:` comment.
+- C4. `toPpm` holds three copies of the pixels at its peak; for an Rgb pixmap the copy is not needed. **Sort:** Fix, decided by the user 2026-11-23, question 4's (a): where the pixmap is `Rgb`, `toPpm` reads its own bytes with `getPixels`, and otherwise copies as now; the design's row says so and §5's memory fault for `toPpm`'s copy names a pixmap of another format; a test holds that both ways write the same file. The sentences are the session's, the code and the test an agent's.
+- C5. `putPixels`' comment no longer holds: epx now refuses bytes too few with `badarg`. **Sort:** Fix, an agent's: the comment as C5's fix has it.
+- C6. Two comments of `boids.ern` no longer hold: `neighborsOf` is `withinSight`, and the list of the acting parts leaves out `flown` and `emptySky`. **Sort:** Fix, an agent's: `withinSight` named, and the two functions added to the list.
+- C7. The window's *A call's cost* says a call answers at once; the first `open` waits for epx to start. **Sort:** Fix, the session's: the page says the first `open` waits for epx to start.
+- C8. `withinReach`'s comment says 65535 where the code cuts at 32767. **Sort:** Fix, an agent's: the comment cites 32,767 and §11.
+- C9. `whitted.ern` binds `seed1` and `seed2` in seven functions, against the style guide. **Sort:** Fix, an agent's: `seed` rebound in the seven functions.
+- C10. `clock_face.ern`'s `type Msg = Enter` and its color named `second`. **Sort:** Fix, an agent's: `FaceMsg = EnterPressed`, and `secondHand`.
+- C11. A one-arm `match` only destructures a tuple, in `getPixel`, `colorOf` and three places of `clock_face.ern`. **Sort:** Fix, an agent's: `let` for the five one-arm matches, `colorOf`'s parameter `channels`.
+- C12. `setClip` binds a name only to pass it once. **Sort:** Fix, an agent's.
+- C13. The ray tracers name `write` a function that renders and writes. **Sort:** Fix, an agent's: `render`.
+- C14. `boids.ern:184` wraps one expression in a block. **Sort:** Fix, an agent's.
+- C15. `test/two_nodes.ern`'s `text` is a second name for `String.fromUtf8Lossy`. **Sort:** Fix, an agent's: `String.fromUtf8Lossy` called where `text` was.
+- C16. *The template's*: `tools/docs.ern`'s `isNumber` checks only the first character, and `== false` is written 22 times. **Sort:** The template's: stays here for the template, as the user said, 2026-11-23.
+- C17. The design states no bound on how long one call holds its scheduler; a filled triangle takes 113 ms at the library's bounds. **Sort:** Dropped: nothing to fix, and the pages price the triangle at the bounds already (*The item that moved the pin*).
+- C-E1. *Ernest's*: no visibility for a library's own modules, so its checks are copied, `limit` and `extent` three times each. **Sort:** Ernest's: dropped. Ernest's 135 asked it, Ernest dropped it and this repository agreed (*The feedback checked against 0.10.0*).
+- C-E2. *Ernest's*: `Fs` has no recursive remove, as the second line of `language_feedback.md` says. **Sort:** Ernest's: the second line of `language_feedback.md` already.
+- C-E3. *Ernest's*: `Float.sqrt` and `Float.pow` answer an `Optional` at 5 sites where `None` cannot come; nothing asked. **Sort:** Ernest's: dropped. Ernest's 274 decided it, the five sites holding its rule.
 
 ### D, the documents reader
 
-- D1. The archive's `priv/` carries Monotype fonts, `arial*.ttf` and `times*.ttf`, all rights reserved, that `THIRD_PARTY_LICENSES` does not name; the published 0.2.0 archive holds them too.
-- D2. `make` does not say so where an earlier `ern` is found (as K5).
-- D3. The pages are not in the 0.2.0 archive, and that archive does not load on `ern 0.11.0` (as K4).
-- D4. `make clean` leaves what `make lib` built (as K6).
-- D5. *The template's*: `full_review.md` says a reader writes its list to a file, `agents.md` that an agent cannot.
-- D6. §5's "nothing else faults" leaves out epx not on the load path, and §12's faults.
-- D7. The design cites `CLAUDE.md`'s *Before code*, which no longer exists.
-- D8. *The template's*: `full_review.md` says the Makefile names the `ern`; `package.conf` does.
-- D9. The README's sentence on the tests leaves out `test/`.
-- D10. The plan and `epx_bugs.md` name `sub`, which is `subPixmap`.
-- D11. The second line of `language_feedback.md` cites principle 5 and an E.0 rule the report does not hold in those words.
-- D12. `docs/README.md` leaves out `examples/README.md` and `assets/README.md`.
-- D13. The README says tree_db has a `priv`.
-- D14. The plan: milestone 9 lists §4, §5, §9, §11 or §12 and not §2, the 0.10 sentence stands beside its successor, milestone 6's row names `--libs-dir lib`, and the table's rows are out of order, milestone 7 nowhere.
-- D15. *The template's*: the 150-word measure and the rule against history in comments are owned by no document since `CLAUDE.md`'s *Writing* was cut.
-- D16. The documents' list lives in `CLAUDE.md` and `docs/README.md`, each with its own words.
-- D17. *The template's*: the template's files are listed in `CLAUDE.md` and `full_review.md`, neither with the Makefile.
-- D18. What `make test` runs is listed in the Makefile, the README and `tools/docs.ern`.
-- D19. A release note's form is in `CHANGES.md` and `release.md`, which differ.
-- D20. The design says things twice: no process of its own, a width below 0, the life sentence, §1's list, and two of `CLAUDE.md`'s rules.
-- D21. `epx_bugs.md` says when a report goes twice, and uses "filed" for two events.
-- D22. The window tried by hand is in the design, `release.md` and W's brief; `release.md` leaves out the clock's `live`.
-- D23. The examples are described in their table and again in each program's first comment.
-- D24. The release number and the floor stand in places `release.md`'s step 7 does not sweep.
-- D25. The README's `package.conf` entry needs a digest, which `ern unpack` refuses without.
-- D26. The README does not name `pkg-config: not found` (as K8).
-- D27. `make examples` fails in the unpacked archive, which carries `examples/` and the Makefile.
-- D28. The design's opening promises a library's processes and what each owns, and the design cites documents the archive does not hold.
-- D29. Names not in the glossary: "the five area functions", "key", "a blended outline".
-- D30. `Epx`'s page says an adapted address "holds nothing" of what its function captured, where §6.5 says it "keeps nothing alive".
-- D31. The three lines of `language_feedback.md` carry no mark of whether they were carried.
-- D32. Small ones: "a wart the library ships around" of 42 and 44, `icon.png`'s use unsaid, `docs/README.md`'s "none is open", and tree_db's standing missing from the README's license sentence.
-- D33. *Ernest's*: report §6.5's "collects it only while" reads backwards, as the first line of `language_feedback.md` says.
-- D34. *Ernest's*: an `ern` before 0.11.0 cannot report the floor.
-- D35. *Ernest's*: the named `ern` is a development build, so no reader can run `make release`.
+- D1. The archive's `priv/` carries Monotype fonts, `arial*.ttf` and `times*.ttf`, all rights reserved, that `THIRD_PARTY_LICENSES` does not name; the published 0.2.0 archive holds them too. **Sort:** Fix, decided by the user 2026-11-23, question 5: 0.3.0's archive carries in `priv/` only `epx_nif.so`, which an agent checks the suite, the examples and a window run with, and `THIRD_PARTY_LICENSES` says what `priv/` holds; the 0.2.0 archive comes off its GitHub release the day 0.3.0 is published, the README linking 0.3.0 alone, a step of milestone 11 on the user's word. The plan's other named decision, epx's C built or its source, stays for the release.
+- D2. `make` does not say so where an earlier `ern` is found (as K5). **Sort:** With K5.
+- D3. The pages are not in the 0.2.0 archive, and that archive does not load on `ern 0.11.0` (as K4). **Sort:** With K4.
+- D4. `make clean` leaves what `make lib` built (as K6). **Sort:** With K6.
+- D5. *The template's*: `full_review.md` says a reader writes its list to a file, `agents.md` that an agent cannot. **Sort:** The template's: stays here for the template.
+- D6. §5's "nothing else faults" leaves out epx not on the load path, and §12's faults. **Sort:** Fix, the session's: §5 gains epx not on the load path, its `undef` cause and an `ebin` without its NIF, and says "but what §10 and §12 list".
+- D7. The design cites `CLAUDE.md`'s *Before code*, which no longer exists. **Sort:** Fix, the session's: *Who decides*.
+- D8. *The template's*: `full_review.md` says the Makefile names the `ern`; `package.conf` does. **Sort:** The template's: stays here for the template.
+- D9. The README's sentence on the tests leaves out `test/`. **Sort:** Fix, the session's: the sentence names `test/`.
+- D10. The plan and `epx_bugs.md` name `sub`, which is `subPixmap`. **Sort:** Fix, the session's: the row and `epx_bugs.md` say `sub`, now `subPixmap`.
+- D11. The second line of `language_feedback.md` cites principle 5 and an E.0 rule the report does not hold in those words. **Sort:** Fix, the session's: the line cites principle 1 and E.0's rule by its number.
+- D12. `docs/README.md` leaves out `examples/README.md` and `assets/README.md`. **Sort:** Fix, the session's: two lines.
+- D13. The README says tree_db has a `priv`. **Sort:** With K2: tree_db goes.
+- D14. The plan: milestone 9 lists §4, §5, §9, §11 or §12 and not §2, the 0.10 sentence stands beside its successor, milestone 6's row names `--libs-dir lib`, and the table's rows are out of order, milestone 7 nowhere. **Sort:** Fix, the session's: §2 in milestone 9's list, the 0.10 sentence gone, milestone 6's row saying what it was then, the rows in order, and milestone 7's fate said.
+- D15. *The template's*: the 150-word measure and the rule against history in comments are owned by no document since `CLAUDE.md`'s *Writing* was cut. **Sort:** The template's: stays here for the template.
+- D16. The documents' list lives in `CLAUDE.md` and `docs/README.md`, each with its own words. **Sort:** Fix, the session's: `docs/README.md` points at *Where a fact lives* for the four files it names, and describes only the rest.
+- D17. *The template's*: the template's files are listed in `CLAUDE.md` and `full_review.md`, neither with the Makefile. **Sort:** The template's: stays here for the template.
+- D18. What `make test` runs is listed in the Makefile, the README and `tools/docs.ern`. **Sort:** Fix, the session's: the README's comment names the kinds of check and points at the Makefile's header.
+- D19. A release note's form is in `CHANGES.md` and `release.md`, which differ. **Sort:** Fix, the session's: `CHANGES.md` points at `release.md`'s step 6.
+- D20. The design says things twice: no process of its own, a width below 0, the life sentence, §1's list, and two of `CLAUDE.md`'s rules. **Sort:** Fix, the session's: each fact at one place. §1's list points at its sections; a width below 0 and the process the library does not start are stated once and cited; the opening line points at `CLAUDE.md` for its two rules. The three life sentences are of three things and stay.
+- D21. `epx_bugs.md` says when a report goes twice, and uses "filed" for two events. **Sort:** Fix, the session's: one sentence on when a report goes, and "written" for the first event.
+- D22. The window tried by hand is in the design, `release.md` and W's brief; `release.md` leaves out the clock's `live`. **Sort:** Fix, the session's: `release.md` says each line of the examples' *Seeing them*.
+- D23. The examples are described in their table and again in each program's first comment. **Sort:** Dropped: the table is the index a reader picks a program from, and cutting it costs that reader more than the restatement costs the file.
+- D24. The release number and the floor stand in places `release.md`'s step 7 does not sweep. **Sort:** Fix, the session's: step 7 names the plan's *Where we are*, the README's archive sentence and the issue template's examples.
+- D25. The README's `package.conf` entry needs a digest, which `ern unpack` refuses without. **Sort:** Fix, the session's: the README names the entry's digest.
+- D26. The README does not name `pkg-config: not found` (as K8). **Sort:** With K8.
+- D27. `make examples` fails in the unpacked archive, which carries `examples/` and the Makefile. **Sort:** Fix, the session's: the README says the examples run from a clone.
+- D28. The design's opening promises a library's processes and what each owns, and the design cites documents the archive does not hold. **Sort:** Fix, the session's, in part: the opening line says what the design holds for a library. Dropped in part: the citations of the repository's files lead a reader of the archive to the repository, which holds them.
+- D29. Names not in the glossary: "the five area functions", "key", "a blended outline". **Sort:** Fix, the session's: the glossary gains *area function* and *key*, and the page's "blended outline" takes the glossary's word.
+- D30. `Epx`'s page says an adapted address "holds nothing" of what its function captured, where §6.5 says it "keeps nothing alive". **Sort:** Fix, the session's: "keeps nothing alive of what its function captured".
+- D31. The three lines of `language_feedback.md` carry no mark of whether they were carried. **Sort:** Dropped: the file is the queue, and a line carried gains Ernest's number when Ernest takes it.
+- D32. Small ones: "a wart the library ships around" of 42 and 44, `icon.png`'s use unsaid, `docs/README.md`'s "none is open", and tree_db's standing missing from the README's license sentence. **Sort:** Fix, the session's: "a wart the library ships around" reworded, "none is open" gone, the README's license sentence follows K2; where `icon.png` is used waits for the user's word.
+- D33. *Ernest's*: report §6.5's "collects it only while" reads backwards, as the first line of `language_feedback.md` says. **Sort:** Ernest's: the first line of `language_feedback.md` already.
+- D34. *Ernest's*: an `ern` before 0.11.0 cannot report the floor. **Sort:** Ernest's: dropped. An `ern` before 0.11 cannot know a file that came after it; the check is the template's Makefile's (K5).
+- D35. *Ernest's*: the named `ern` is a development build, so no reader can run `make release`. **Sort:** Ernest's: dropped. A release is made with a released `ern`, by rule.
 
 ### W, the window reader
 
-- W1. A resized window shows white and loses its picture until the next `show`; the window sets no size hints, and neither the page nor §11 says it.
-- W2. With `DISPLAY` unset, `open` answers and nothing is shown (as K1); epx also reads `EPX_BACKEND`, which nothing names.
-- W3. `close` does not take the window off the screen at once: it waits in epx's queue behind every rectangle shown before it, 15.4 s after 200 000 one-pixel shows.
-- W4. tree_db is not needed, and the fault the page names for it never comes (as K2).
-- W5. The page's `showArea` example fills a white row in a window that shows white.
-- W6. `sierpinski.ern`'s gasket is not seen to grow: the program draws it in 20 ms, and the first draw reads it whole.
-- W7. `open`'s Errors leave out the warning epx writes on standard error first.
-- W8. On this machine the ray tracer's rows fill in a blink with eight workers (minor).
-- W9. "Once none does": a window a waiting process drops stays on the screen until that process's next collection.
-- W10. The window manager changes a window's size too: odd sizes are rounded up.
-- W11. The window has no title.
-- W12. A pixel's alpha is not shown, which the page does not say.
-- W13. The page's second module example waits for Enter without saying so.
-- W-E1. *Ernest's*: a message foreign code sends unchecked reaches a typed receive, and the fault comes later, at `Io.show`, in the host's terms.
+- W1. A resized window shows white and loses its picture until the next `show`; the window sets no size hints, and neither the page nor §11 says it. **Sort:** Fix, decided by the user 2026-11-23, question 2's (a): `open` sets `min_width`, `max_width`, `min_height` and `max_height` to the window's size through `window_adjust`, as epx's `epx_askpass` does, and §11 and the page say the window keeps the size `open` gave it. The agent checks under mutter that a resize and a maximize are refused, and where they are not, the sentence of (b) goes in its place: a resized window shows white until the next `show`. The sentences are the session's, the code an agent's.
+- W2. With `DISPLAY` unset, `open` answers and nothing is shown (as K1); epx also reads `EPX_BACKEND`, which nothing names. **Sort:** With K1: `EPX_BACKEND` named in §11 and on the page as epx's choice of backend.
+- W3. `close` does not take the window off the screen at once: it waits in epx's queue behind every rectangle shown before it, 15.4 s after 200 000 one-pixel shows. **Sort:** Fix, the session's: the page and §11 say `close` is drawn in its turn after the rectangles shown before it.
+- W4. tree_db is not needed, and the fault the page names for it never comes (as K2). **Sort:** With K2: tree_db goes.
+- W5. The page's `showArea` example fills a white row in a window that shows white. **Sort:** Fix, the session's: the row filled in a color the window does not show.
+- W6. `sierpinski.ern`'s gasket is not seen to grow: the program draws it in 20 ms, and the first draw reads it whole. **Sort:** Fix, decided by the user 2026-11-23, question 6's (b): *The front page read against the design* kept `showArea` once a pixel because it makes the gasket grow, and W measured that it does not. `subdivide` loses its window and only writes pixels, `main` shows the pixmap once after the drawing with `show`, the file's comment says so, and the README's quoted `subdivide` and its line 33 follow. The code is an agent's, the sentences the session's.
+- W7. `open`'s Errors leave out the warning epx writes on standard error first. **Sort:** Fix, the session's: `open`'s Errors name the warning.
+- W8. On this machine the ray tracer's rows fill in a blink with eight workers (minor). **Sort:** Dropped: it depends on the machine, and whitted's rows are seen filling.
+- W9. "Once none does": a window a waiting process drops stays on the screen until that process's next collection. **Sort:** Fix, the session's: the page and §11 say a window goes at the host's next collection of the last process that held it.
+- W10. The window manager changes a window's size too: odd sizes are rounded up. **Sort:** Fix, the session's: "may put it elsewhere or give it another size".
+- W11. The window has no title. **Sort:** Fix, decided by the user 2026-11-23, question 3's (a): the page says a window has no title; no code changes. The session's.
+- W12. A pixel's alpha is not shown, which the page does not say. **Sort:** Fix, the session's: the page says a pixel's alpha is not shown.
+- W13. The page's second module example waits for Enter without saying so. **Sort:** Fix, the session's: the example prints its prompt.
+- W-E1. *Ernest's*: a message foreign code sends unchecked reaches a typed receive, and the fault comes later, at `Io.show`, in the host's terms. **Sort:** Ernest's: a line of `language_feedback.md`.
 
 ## The lists
 
