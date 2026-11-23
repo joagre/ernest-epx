@@ -521,10 +521,10 @@ let styles : List(Style) = [Solid, Blend, Antialiased]
 let inside : Foreign.Term = Foreign.atom("inside")
 
 // A color as epx answers it, `{A, R, G, B}`.
-fn colorOf(term : #(Int, Int, Int, Int)) : Epx.Color =
-    match term {
-        #(alpha, red, green, blue) -> Epx.Color(=alpha, =red, =green, =blue)
-    }
+fn colorOf(channels : #(Int, Int, Int, Int)) : Epx.Color = {
+    let #(alpha, red, green, blue) = channels;
+    Epx.Color(=alpha, =red, =green, =blue)
+}
 
 //
 // The checks `Epx` makes of a width and a color, which it keeps private:
@@ -1070,9 +1070,9 @@ let roundedRectangles =
                      true))
     })
 
-// design §9: a filled polygon is every pixel within its figure by the
-// even-odd rule, its edges among them, in the fill's color, a concave
-// figure and a square within a square among them; with no fill it is its
+// design §9: a filled polygon is the pixels within its figure by the
+// even-odd rule as epx scans them, in the fill's color, a concave figure and
+// a square within a square among them; with no fill it is its
 // edges in the foreground; no points draw nothing, one point its pixel,
 // and two the line between them. A regression test, written after the code;
 // the outline's edges neither horizontal nor vertical, and its widths but
@@ -1202,9 +1202,10 @@ let filledFewPoints =
                     ["R....", ".R...", "..R..", "...R.", "....R"]])
     })
 
-// design §9: a triangle with a fill covers its corners and edges, and with
-// no fill is its edges in the foreground, one pixel wide where the line's
-// width is 0 or 1.
+// design §9: a triangle with a fill is the pixels within its corners as epx
+// scans them, in the fill's color, this one's corners and edges among them;
+// with no fill it is its edges in the foreground, one pixel wide where the
+// line's width is 0 or 1.
 let triangles = Test.Case(name = "drawTriangle fills or draws its edges", run = fn() = {
     let drawn = fn(fill : Optional(Style), width : Int) : List(String) = {
         let pixmap = blank(5, 5);
@@ -1217,6 +1218,17 @@ let triangles = Test.Case(name = "drawTriangle fills or draws its edges", run = 
     let edges = ["LLLLL", "L..L.", "L.L..", "LL...", "L...."];
     Test.equal([drawn(Some(Solid), 1), drawn(None, 1), drawn(None, 0)],
                [["RRRRR", "RRRR.", "RRR..", "RR...", "R...."], edges, edges])
+})
+
+// design §9: a triangle with a fill whose corners lie on one row draws
+// nothing, and so does one whose corners are one pixel.
+let flatTriangles = Test.Case(name = "a filled triangle on one row draws nothing", run = fn() = {
+    let drawn = fn(x1 : Int, x2 : Int, x3 : Int) : List(String) = {
+        let pixmap = blank(5, 3);
+        Epx.drawTriangle(pixmap, create(), x1, 1, x2, 1, x3, 1);
+        rows(pixmap)
+    };
+    Test.equal([drawn(0, 4, 2), drawn(2, 2, 2)], List.repeat([".....", ".....", "....."], 2))
 })
 
 // design §9: every drawing function writes only within the clip. The

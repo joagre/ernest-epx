@@ -32,7 +32,7 @@
 //
 // - The pure half beside the acting half: `Vector`, `Ray` and `Color` with
 //   their operations, and `pixelRay`, `trace`, `nearest`, `hitSphere`,
-//   `hitFloor` and `shade`, compute a pixel's color; `main`, `write`,
+//   `hitFloor` and `shade`, compute a pixel's color; `main`, `render`,
 //   `start`, `awaitWorkers`, `renderRow`, `showRows` and `closeOnEnter`
 //   act.
 // - A pixmap is changed in place and shared by every process that holds it
@@ -46,7 +46,7 @@
 //   `Returned` ends the program.
 // - A window is shown in by any process that holds it (`Epx.Window`'s
 //   page): each worker captures the window with the pixmap and shows its
-//   row with `Epx.Window.showArea`. `write` shows the pixmap first, from
+//   row with `Epx.Window.showArea`. `render` shows the pixmap first, from
 //   one process, before the workers start, since the first show of a
 //   pixmap attaches it, which two processes must not do at once.
 // - `Float.sqrt` answers `None` below zero (report Appendix E.9), which
@@ -61,11 +61,11 @@
 //     ern build --source-root examples --build-root examples/build --load-path build \
 //         examples/raytracer.ern
 //     time ern run --load-path build --libs-dir erl examples/build/raytracer.erc \
-//         build/raytracer.ppm 1
+//         build/examples/raytracer.ppm 1
 //     time ern run --load-path build --libs-dir erl examples/build/raytracer.erc \
-//         build/raytracer.ppm 8
+//         build/examples/raytracer.ppm 8
 //     ern run --load-path build --libs-dir erl examples/build/raytracer.erc \
-//         build/raytracer.ppm 8 show
+//         build/examples/raytracer.ppm 8 show
 //
 
 // A point or a direction in the scene: `x` grows to the right, `y` upward,
@@ -201,10 +201,10 @@ let longitudeBands : Int = 16
 export fn main() : Unit receiving Down =
     match commandLine(Os.arguments) {
         Some(#(name, count, false)) ->
-            write(name, count, None)
+            render(name, count, None)
       | Some(#(name, count, true)) -> {
             let window = Epx.Window.open(0, 0, width, height);
-            write(name, count, Some(window));
+            render(name, count, Some(window));
             closeOnEnter(window)
         }
       | None -> {
@@ -237,7 +237,7 @@ fn counted(name : String, count : String, shown : Bool) : Optional(#(String, Int
 // The picture traced by `count` workers, shown in the window as it is
 // traced where there is one, and written to the file, or why it could not
 // be, on standard error.
-fn write(name : String, count : Int, window : Optional(Epx.Window)) : Unit receiving Down = {
+fn render(name : String, count : Int, window : Optional(Epx.Window)) : Unit receiving Down = {
     let pixmap = Epx.create(width, height, Epx.Rgb);
     showRows(window, pixmap, 0, height);
     List.forEach(List.range(0, count - 1), fn(index) = start(pixmap, window, index, count));

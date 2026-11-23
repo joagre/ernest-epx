@@ -87,7 +87,7 @@
 //         build/whitted8.ppm 8 16
 //     cmp build/whitted1.ppm build/whitted8.ppm
 //     ern run --load-path build --libs-dir erl examples/build/whitted.erc \
-//         build/whitted.ppm 8 16 show
+//         build/examples/whitted.ppm 8 16 show
 //
 
 // What the command line asks for: the file to write, the counts of workers
@@ -257,10 +257,10 @@ let floorNormal : Vector = Vector(x = 0.0, y = 1.0, z = 0.0)
 export fn main() : Unit receiving Down =
     match commandLine(Os.arguments) {
         Some(Command(shown = false) as command) ->
-            write(command, None)
+            render(command, None)
       | Some(command) -> {
             let window = Epx.Window.open(0, 0, width, height);
-            write(command, Some(window));
+            render(command, Some(window));
             closeOnEnter(window)
         }
       | None -> {
@@ -304,7 +304,7 @@ fn parsedCount(text : String) : Optional(Int) =
 // The picture traced by the command's workers with its samples, shown in
 // the window as it is traced where there is one, and written to the file,
 // or why it could not be, on standard error.
-fn write(command : Command, window : Optional(Epx.Window)) : Unit receiving Down = {
+fn render(command : Command, window : Optional(Epx.Window)) : Unit receiving Down = {
     let pixmap = Epx.create(width, height, Epx.Rgb);
     let count = command.workers;
     showRows(window, pixmap, 0, height);
@@ -393,9 +393,9 @@ fn pixel(x : Int, y : Int, samples : Int, seed : Random.Seed) : #(Color, Random.
     let cells = samples * samples;
     let #(sum, next) =
         List.foldLeft(List.range(0, cells - 1), #(black, seed), fn(#(acc, current), cell) = {
-            let #(ray, seed1) = cellRay(x, y, samples, cell, current);
-            let #(color, seed2) = trace(ray, maximumDepth, samples, seed1);
-            #(acc + color, seed2)
+            let #(ray, current) = cellRay(x, y, samples, cell, current);
+            let #(color, current) = trace(ray, maximumDepth, samples, current);
+            #(acc + color, current)
         });
     #(sum * gray(1.0 / Int.toFloat(cells)), next)
 }
@@ -409,11 +409,11 @@ fn cellRay(x : Int,
            cell : Int,
            seed : Random.Seed) : #(Ray, Random.Seed) = {
     let side = Int.toFloat(samples);
-    let #(across, seed1) = jitter(samples, seed);
-    let #(down, seed2) = jitter(samples, seed1);
+    let #(across, seed) = jitter(samples, seed);
+    let #(down, seed) = jitter(samples, seed);
     let column = Int.toFloat(x) + (Int.toFloat(cell % samples) + across) / side;
     let row = Int.toFloat(y) + (Int.toFloat(cell / samples) + down) / side;
-    #(pixelRay(column, row), seed2)
+    #(pixelRay(column, row), seed)
 }
 
 // The place within a cell of a pixel, across or down, from 0 to 1, and the
@@ -456,10 +456,10 @@ fn glassColor(ray : Ray,
     let entering = dot(ray.direction, outward) < 0.0;
     let normal = if entering then outward else scaled(outward, -1.0);
     let ratio = if entering then 1.0 / glassIndex else glassIndex;
-    let #(fraction, seed1) = lit(point, normal, samples, seed);
+    let #(fraction, seed) = lit(point, normal, samples, seed);
     let own = shade(point, normal, ray.direction, black, fraction);
-    let #(passed, seed2) = throughGlass(ray.direction, point, normal, ratio, depth, samples, seed1);
-    #(own + passed, seed2)
+    let #(passed, seed) = throughGlass(ray.direction, point, normal, ratio, depth, samples, seed);
+    #(own + passed, seed)
 }
 
 // The color of the rays the glass passes on at the point, of that normal
@@ -476,10 +476,10 @@ fn throughGlass(direction : Vector,
     match refracted(direction, normal, ratio) {
         Some(bent) -> {
             let share = fresnel(Float.min(-dot(direction, normal), -dot(bent, normal)));
-            let #(seen, seed1) = trace(mirrored, depth - 1, samples, seed);
-            let #(through, seed2) =
-                trace(Ray(origin = point, direction = bent), depth - 1, samples, seed1);
-            #(seen * gray(share) + through * gray(1.0 - share), seed2)
+            let #(seen, seed) = trace(mirrored, depth - 1, samples, seed);
+            let #(through, seed) =
+                trace(Ray(origin = point, direction = bent), depth - 1, samples, seed);
+            #(seen * gray(share) + through * gray(1.0 - share), seed)
         }
       | None ->
             trace(mirrored, depth - 1, samples, seed)
@@ -505,11 +505,11 @@ fn mirrorColor(ray : Ray,
                samples : Int,
                seed : Random.Seed) : #(Color, Random.Seed) = {
     let normal = scaled(point - mirrorCenter, 1.0 / radius);
-    let #(fraction, seed1) = lit(point, normal, samples, seed);
+    let #(fraction, seed) = lit(point, normal, samples, seed);
     let own = shade(point, normal, ray.direction, mirrorGray * gray(1.0 - sphereMirror), fraction);
     let mirrored = Ray(origin = point, direction = reflected(ray.direction, normal));
-    let #(seen, seed2) = trace(mirrored, depth - 1, samples, seed1);
-    #(own + seen * gray(sphereMirror), seed2)
+    let #(seen, seed) = trace(mirrored, depth - 1, samples, seed);
+    #(own + seen * gray(sphereMirror), seed)
 }
 
 // The floor's color where the ray meets it at the point: its check, shaded,
@@ -519,11 +519,11 @@ fn floorColor(ray : Ray,
               depth : Int,
               samples : Int,
               seed : Random.Seed) : #(Color, Random.Seed) = {
-    let #(fraction, seed1) = lit(point, floorNormal, samples, seed);
+    let #(fraction, seed) = lit(point, floorNormal, samples, seed);
     let own =
         shade(point, floorNormal, ray.direction, check(point) * gray(1.0 - floorMirror), fraction);
-    let #(seen, seed2) = glossy(ray.direction, point, depth, samples, seed1);
-    #(own + seen * gray(floorMirror), seed2)
+    let #(seen, seed) = glossy(ray.direction, point, depth, samples, seed);
+    #(own + seen * gray(floorMirror), seed)
 }
 
 // The floor's reflection at the point of the direction seen along, and the
@@ -623,11 +623,11 @@ fn pointOnDisc(discRadius : Float, samples : Int, seed : Random.Seed) : #(Vector
     if samples == 1 then
         #(origin, seed)
     else {
-        let #(area, seed1) = Random.nextFloat(seed);
-        let #(turn, seed2) = Random.nextFloat(seed1);
+        let #(area, seed) = Random.nextFloat(seed);
+        let #(turn, seed) = Random.nextFloat(seed);
         let distance = discRadius * squareRoot(area);
         let angle = 2.0 * Float.pi * turn;
-        #(Vector(x = distance * Float.cos(angle), y = 0.0, z = distance * Float.sin(angle)), seed2)
+        #(Vector(x = distance * Float.cos(angle), y = 0.0, z = distance * Float.sin(angle)), seed)
     }
 
 // The color of a point of a surface of that color and normal, seen along

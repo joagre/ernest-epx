@@ -7,15 +7,24 @@
 /// written with `Fs.write`: a window keeps nothing once it is closed.
 ///
 /// A program puts epx's `ebin` directory on its load path when it is run,
-/// as for `Epx`, and beside it the `ebin` of tree_db, an application epx's
-/// own lists among those it needs. `open` starts epx's application, which
-/// opens the display `DISPLAY` names; where none can be opened, `open`
-/// faults.
+/// as for `Epx`. `open` starts epx's application, which opens the backend
+/// epx chooses; where that backend shows no window, `open` faults.
+///
+/// **The backend.** epx chooses it, and the library does not: the one the
+/// environment variable `EPX_BACKEND` names, and otherwise X11 where `DISPLAY`
+/// is set, Wayland where `WAYLAND_DISPLAY` is set and epx was built with it,
+/// the framebuffer `/dev/fb0` where neither `DISPLAY` nor `WAYLAND_DISPLAY` is
+/// set, and else none. `open` faults where `DISPLAY` names no X server, and
+/// where epx opens none, which shows nothing. What a window on the framebuffer
+/// shows is not stated.
 ///
 /// **A window's life.** A window lives while a process of its node holds
-/// it, and the host frees it and takes it off the screen once none does; a
-/// window still open when the program ends goes with the program. `close`
-/// takes it off the screen at once. It stays on the node that made it, and
+/// it, and the host frees it and takes it off the screen once none does. A
+/// process that drops it and lives on lets it go at a collection of its
+/// own, which a process that waits does not run. A window still open when
+/// the program ends goes with the program. `close` takes it off the screen
+/// once the backend has drawn what was shown before it. It stays on the
+/// node that made it, and
 /// a call given one the host has freed faults as one given a freed pixmap
 /// does (`Epx`), with epx's function and `badarg` in the cause.
 ///
@@ -37,29 +46,32 @@
 /// its picture.
 ///
 /// **The close button.** A window reads no key and no button, and its close
-/// button does not close it: epx sends the process that opened the window a
-/// message no Ernest type names, whatever the window's flags. A `receive`
-/// whose patterns each name a constructor leaves that message in the
-/// mailbox, where it stays; one whose pattern is a variable takes it as a
-/// message of the mailbox's type, and the program then holds a value that is
-/// none of that type's. So the process that opens a window must not
-/// `receive` with a variable pattern: a program opens a window in a process
-/// that receives nothing, or whose patterns each name a constructor, and
-/// closes it with `close`.
+/// button does not close it. epx sends the process that opened the window a
+/// message no Ernest type names. A `receive` whose patterns each name a
+/// constructor leaves that message in the mailbox, where it stays; one whose
+/// pattern is a variable takes it as a message of the mailbox's type, and the
+/// program then holds a value that is none of that type's. So the process that
+/// opens a window must not `receive` with a variable pattern: a program opens a
+/// window in a process that receives nothing, or whose patterns each name a
+/// constructor, and closes it with `close`.
 ///
 /// **Bounds.** A window's coordinates are from -32767 to 32767, and its
-/// width and height from 1 to 32767, one below 1 being 1. The place is
-/// asked of the window manager, which may put the window elsewhere.
+/// width and height from 1 to 32767, one below 1 being 1. The place and
+/// the size are asked of the window manager, which may put the window
+/// elsewhere or give it another size. A window keeps the size it was
+/// given: the window manager offers no resize. A window has no title, and
+/// a pixel's alpha is not shown.
 ///
-/// **A call's cost.** A call answers at once. The backend copies the whole
-/// window to the screen for each rectangle shown, and rectangles shown
-/// faster than it draws them wait in its queue. A window's copy off the
-/// screen takes four bytes a pixel of the display's memory, and a window
-/// whose copy the display cannot allocate shows nothing.
+/// **A call's cost.** A call answers at once, but for the first `open` of a
+/// node, which waits for epx's application to start. The backend copies the
+/// whole window to the screen for each rectangle shown, and rectangles shown
+/// faster than it draws them wait in its queue. A window's copy off the screen
+/// takes four bytes a pixel of the display's memory, and a window whose copy
+/// the display cannot allocate shows nothing.
 ///
-/// **Trying it.** A window is shown only where there is a screen. No test
-/// of the library opens one, and the examples below are tried by hand on a
-/// machine with a screen.
+/// **Trying it.** A window is shown only where there is a screen. No test of
+/// the library opens one that shows, and the examples below are tried by hand
+/// on a machine with a screen.
 ///
 /// ## Examples
 ///
@@ -78,7 +90,7 @@
 /// }
 /// ```
 ///
-/// A picture drawn and shown a row at a time:
+/// A picture drawn and shown a row at a time, until Enter is pressed:
 ///
 /// ```ernest
 /// {
@@ -89,6 +101,7 @@
 ///         Epx.fillArea(pixmap, 0, y, 256, 1, Epx.rgb(y, 0, 255 - y));
 ///         Epx.Window.showArea(window, pixmap, 0, y, 256, 1)
 ///     });
+///     Io.println("press Enter to close");
 ///     let _ = Io.readLine();
 ///     Epx.Window.close(window)
 /// }
@@ -107,20 +120,21 @@
 
 /// A new window on the screen at `x`, `y`, `width` pixels wide and `height`
 /// high, starting epx's application where it is not running. A width or a
-/// height below 1 is 1. The place is asked of the window manager, which may
-/// put the window elsewhere. What the window shows before a pixmap is shown
-/// in it is not stated.
+/// height below 1 is 1. The place and the size are asked of the window
+/// manager, which may put the window elsewhere or give it another size, and
+/// the window keeps the size it was given. What the window shows where no
+/// pixmap was shown in it is not stated.
 ///
 /// ### Errors
 ///
 /// Faults on a coordinate outside -32767 to 32767, with the cause `a
 /// window's coordinate is beyond 32767`, and on a width or a height above
 /// 32767, with the cause `a window's width or height is beyond 32767`.
-/// Faults where no display can be opened, `DISPLAY` unset or naming no X
-/// server, with epx's cause: `foreign function epx:window_attach/1 raised
-/// error:{no_backend,default}`. Faults where tree_db, which epx's
-/// application depends on, is not on the load path, with epx's cause from
-/// `epx:start/0`, a `badmatch` naming `tree_db.app`.
+/// Faults where `DISPLAY` names no X server, with epx's cause: `foreign
+/// function epx:window_attach/1 raised error:{no_backend,default}`, epx
+/// writing a warning report on standard error first. Faults where epx opens
+/// no backend that shows a window, with the cause `epx opened no backend
+/// that shows a window`.
 ///
 /// ### Examples
 ///
@@ -136,8 +150,21 @@ export fn open(x : Int, y : Int, width : Int, height : Int) : Epx.Window = {
     // No event flag: epx sends the window's maker no key and no button,
     // its close button alone excepted (design §11).
     let window = rawCreate(left, top, columns, rows);
+    // Attached before the backend is read, so that a display epx could not
+    // open faults with epx's own cause (design §12).
     rawAttach(window);
-    window
+    if backendName() == "none" then
+        fault("epx opened no backend that shows a window")
+    else {
+        // The size hints epx's own askpass window sets, which the window
+        // manager reads as a window it may not resize (design §11).
+        rawAdjustSize(window,
+                      [#(Foreign.atom("min_width"), columns),
+                       #(Foreign.atom("max_width"), columns),
+                       #(Foreign.atom("min_height"), rows),
+                       #(Foreign.atom("max_height"), rows)]);
+        window
+    }
 }
 
 foreign fn rawStart() : Unit =
@@ -149,8 +176,24 @@ foreign fn rawCreate(x : Int, y : Int, width : Int, height : Int) : Epx.Window =
 foreign fn rawAttach(window : Epx.Window) : Unit =
     "epx:window_attach/1"
 
-/// Takes the window off the screen. Nothing brings it back: a pixmap shown
-/// in it afterwards is not seen, and a second `close` does nothing.
+// The name of the backend epx opened, which it gives as a list of Latin-1
+// characters: `none` for the one that shows nothing (design §11).
+fn backendName() : String =
+    String.fromList(rawBackendName(rawDefaultBackend(), Foreign.atom("name")))
+
+foreign fn rawDefaultBackend() : Foreign.Term =
+    "epx_backend:default/0"
+
+foreign fn rawBackendName(backend : Foreign.Term, key : Foreign.Term) : List(Char) =
+    "epx:backend_info/2"
+
+foreign fn rawAdjustSize(window : Epx.Window, parameters : List(#(Foreign.Term, Int))) : Unit =
+    "epx:window_adjust/2"
+
+/// Takes the window off the screen, once the backend has drawn the
+/// rectangles shown before it: it answers at once, and the window stays on
+/// the screen until then. Nothing brings it back: a pixmap shown in it
+/// afterwards is not seen, and a second `close` does nothing.
 ///
 /// ### Examples
 ///
@@ -226,7 +269,7 @@ export fn show(window : Epx.Window, pixmap : Epx.Pixmap) : Unit =
 /// {
 ///     let pixmap = Epx.create(400, 300, Epx.Rgb);
 ///     let window = Epx.Window.open(100, 100, 400, 300);
-///     Epx.fillArea(pixmap, 0, 10, 400, 1, Epx.rgb(255, 255, 255));
+///     Epx.fillArea(pixmap, 0, 10, 400, 1, Epx.rgb(0, 96, 160));
 ///     Epx.Window.showArea(window, pixmap, 0, 10, 400, 1);
 ///     let _ = Io.readLine();
 ///     Epx.Window.close(window)
@@ -303,10 +346,8 @@ fn windowExtent(value : Int) : Int =
     else
         value
 
-// The count of a rectangle's columns or rows from `origin` cut where it
-// would reach past the last column or row a window has, so that no row is
-// drawn past 65535, which the X protocol takes back into the window
-// (design §11).
+// The count of a rectangle's columns or rows from `origin` cut at the
+// 32,767th column or row, beyond which no window reaches (design §11).
 fn withinReach(origin : Int, count : Int) : Int =
     Int.max(0, Int.min(origin + count, windowLimit) - origin)
 

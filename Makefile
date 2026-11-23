@@ -32,7 +32,7 @@
 NAME        = epx
 # The program's own Erlang applications, each a submodule under erl/ of its
 # own name, in build order.
-ERL_DEPS    = tree_db epx
+ERL_DEPS    = epx
 # What each program of examples/ writes, named by make examples: the suffix of
 # the one path it is given.
 EXAMPLE_SUFFIX = .ppm

@@ -45,9 +45,9 @@
 // - `live` draws each face into the pixmap the backend is not reading, two
 //   pixmaps shown in turn, since a write after `show` answered may be shown
 //   with it (`Epx.Window`'s *Shown later*); and it waits in a `receive` for
-//   the `Enter` a reader process sends, or until the next whole second, a
-//   delay derived from the clock (`untilNextSecond`) and no fixed sleep: the
-//   wait is written as any wait is, on what it waits for.
+//   the `EnterPressed` a reader process sends, or until the next whole
+//   second, a delay derived from the clock (`untilNextSecond`) and no fixed
+//   sleep: the wait is written as any wait is, on what it waits for.
 //
 // Run it from the repository's root once `make` has built the library,
 // and with the word `show` or `live` on a machine with a screen:
@@ -55,11 +55,11 @@
 //     ern build --source-root examples --build-root examples/build --load-path build \
 //         examples/clock_face.ern
 //     ern run --load-path build --libs-dir erl examples/build/clock_face.erc \
-//         build/clock_face.ppm
+//         build/examples/clock_face.ppm
 //     ern run --load-path build --libs-dir erl examples/build/clock_face.erc \
-//         build/clock_face.ppm show
+//         build/examples/clock_face.ppm show
 //     ern run --load-path build --libs-dir erl examples/build/clock_face.erc \
-//         build/clock_face.ppm live
+//         build/examples/clock_face.ppm live
 //
 
 // The picture's width and height in pixels, the dial's center, and its
@@ -77,12 +77,12 @@ let dial : Epx.Color = Epx.rgb(252, 250, 244)
 
 let ink : Epx.Color = Epx.rgb(32, 32, 40)
 
-let second : Epx.Color = Epx.rgb(200, 30, 30)
+let secondHand : Epx.Color = Epx.rgb(200, 30, 30)
 
 // What the reader process sends when Enter is pressed.
-type Msg = Enter
+type FaceMsg = EnterPressed
 
-export fn main() : Unit receiving Msg =
+export fn main() : Unit receiving FaceMsg =
     match Os.arguments {
         [name] ->
             write(name, picture(Clock.now()))
@@ -139,16 +139,16 @@ fn closeOnEnter(window : Epx.Window) : Unit = {
 }
 
 // The face drawn into `back` and shown, again at every whole second with
-// the two pixmaps swapped, until `Enter` comes; then the last face is
+// the two pixmaps swapped, until `EnterPressed` comes; then the last face is
 // written to the file and the window closed.
 fn live(window : Epx.Window,
         name : String,
         front : Epx.Pixmap,
-        back : Epx.Pixmap) : Unit receiving Msg = {
+        back : Epx.Pixmap) : Unit receiving FaceMsg = {
     draw(back, Clock.now());
     Epx.Window.show(window, back);
     receive {
-        Enter -> {
+        EnterPressed -> {
             write(name, back);
             Epx.Window.close(window)
         }
@@ -162,9 +162,9 @@ fn untilNextSecond(time : Int) : Int =
     1000 - time % 1000
 
 // A line, or the end of standard input, read and told to the clock.
-fn reader(to : Address(Msg)) : Unit = {
+fn reader(to : Address(FaceMsg)) : Unit = {
     let _ = Io.readLine();
-    send(to, Enter)
+    send(to, EnterPressed)
 }
 
 // The dial, its ticks and its hands at the time, drawn with one context.
@@ -188,9 +188,8 @@ fn drawTick(pixmap : Epx.Pixmap, context : Epx.Context, mark : Int) : Unit = {
     let hour = mark % 5 == 0;
     let inner = if hour then radius - 20 else radius - 12;
     Epx.Gc.setLineWidth(context, if hour then 4 else 1);
-    match #(pointAt(mark, inner), pointAt(mark, radius - 6)) {
-        #(#(x1, y1), #(x2, y2)) -> Epx.drawLine(pixmap, context, x1, y1, x2, y2)
-    }
+    let #(#(x1, y1), #(x2, y2)) = #(pointAt(mark, inner), pointAt(mark, radius - 6));
+    Epx.drawLine(pixmap, context, x1, y1, x2, y2)
 }
 
 // The hand from the center toward the mark, as long as given and as wide
@@ -200,21 +199,20 @@ fn drawHand(pixmap : Epx.Pixmap,
             context : Epx.Context,
             mark : Int,
             length : Int,
-            width : Int) : Unit =
-    match #(pointAt(mark, length), pointAt(mark + 15, width / 2), pointAt(mark - 15, width / 2)) {
-        #(#(x1, y1), #(x2, y2), #(x3, y3)) ->
-            Epx.drawTriangle(pixmap, context, x1, y1, x2, y2, x3, y3)
-    }
+            width : Int) : Unit = {
+    let #(#(x1, y1), #(x2, y2), #(x3, y3)) =
+        #(pointAt(mark, length), pointAt(mark + 15, width / 2), pointAt(mark - 15, width / 2));
+    Epx.drawTriangle(pixmap, context, x1, y1, x2, y2, x3, y3)
+}
 
 // The second hand, a line from the center toward the mark, one pixel wide
 // in its color.
 fn drawSecondHand(pixmap : Epx.Pixmap, context : Epx.Context, mark : Int) : Unit = {
     Epx.Gc.setLineWidth(context, 1);
     Epx.Gc.setLineStyle(context, Epx.Gc.Antialiased);
-    Epx.Gc.setForeground(context, second);
-    match pointAt(mark, 100) {
-        #(x, y) -> Epx.drawLine(pixmap, context, center, center, x, y)
-    }
+    Epx.Gc.setForeground(context, secondHand);
+    let #(x, y) = pointAt(mark, 100);
+    Epx.drawLine(pixmap, context, center, center, x, y)
 }
 
 // The point at the distance from the center toward the mark, one of the

@@ -10,12 +10,10 @@
 // error, and it ends with status 1.
 //
 // With the word `show` after the file, it opens a window of the picture's
-// size before it draws and shows each triangle of one pixel in it once
-// drawn, the deepest subdivision, so that the gasket is seen to grow in the
-// order the recursion draws it. It then writes the file and leaves the
-// window on the screen until Enter is pressed. The window's close button
-// does nothing. Without the word it opens no window, which is how
-// `make examples` runs it.
+// size and shows the gasket in it once it is drawn. It then writes the
+// file and leaves the window on the screen until Enter is pressed. The
+// window's close button does nothing. Without the word it opens no window,
+// which is how `make examples` runs it.
 //
 // The chaos game draws the same figure by random steps from a seed. The
 // subdivision is drawn here because it is the figure's definition written
@@ -23,16 +21,13 @@
 //
 // What to look at:
 //
-// - `subdivide` is the definition of the figure, and its acts are the
-//   write of a pixel at the bottom of the recursion and, where there is a
-//   window, the pixel shown in it.
+// - `subdivide` is the definition of the figure, and its one act is the
+//   write of a pixel at the bottom of the recursion.
 // - A pixmap is changed in place and is not a value (`Epx`'s page, *In
 //   place and shared*): the three calls write one pixmap, and `subdivide`
 //   answers `Unit`.
-// - `Epx.Window.showArea` shows one rectangle of the pixmap in the window
-//   (`Epx.Window`'s page), and answers before it is on the screen: the
-//   window draws the pixels in the order they were shown, after the
-//   program has drawn them all.
+// - `Epx.Window.show` shows the whole pixmap in the window once it is
+//   drawn (`Epx.Window`'s page), and answers before it is on the screen.
 // - `Epx.toPpm` makes the bytes of the file, and `Fs.write` writes them,
 //   its failure a value (report Appendix E.17).
 //
@@ -42,9 +37,9 @@
 //     ern build --source-root examples --build-root examples/build --load-path build \
 //         examples/sierpinski.ern
 //     ern run --load-path build --libs-dir erl examples/build/sierpinski.erc \
-//         build/sierpinski.ppm
+//         build/examples/sierpinski.ppm
 //     ern run --load-path build --libs-dir erl examples/build/sierpinski.erc \
-//         build/sierpinski.ppm show
+//         build/examples/sierpinski.ppm show
 //
 
 // The picture's width and height in pixels: a power of two, so that every
@@ -56,10 +51,11 @@ let size : Int = 256
 export fn main() : Unit =
     match Os.arguments {
         [name] ->
-            write(name, picture(None))
+            write(name, picture())
       | [name, "show"] -> {
             let window = Epx.Window.open(0, 0, size, size);
-            let pixmap = picture(Some(window));
+            let pixmap = picture();
+            Epx.Window.show(window, pixmap);
             write(name, pixmap);
             closeOnEnter(window)
         }
@@ -69,16 +65,12 @@ export fn main() : Unit =
         }
     }
 
-// The picture drawn into a new pixmap, and shown as it is drawn in the
-// window where there is one.
-fn picture(window : Optional(Epx.Window)) : Epx.Pixmap = {
+// The picture drawn into a new pixmap: filled white, and the gasket
+// subdivided into it.
+fn picture() : Epx.Pixmap = {
     let pixmap = Epx.create(size, size, Epx.Rgb);
     Epx.fill(pixmap, Epx.rgb(255, 255, 255));
-    match window {
-        Some(shown) -> Epx.Window.show(shown, pixmap)
-      | None -> Unit
-    };
-    subdivide(pixmap, window, 0, 0, size);
+    subdivide(pixmap, 0, 0, size);
     pixmap
 }
 
@@ -97,24 +89,15 @@ fn write(name : String, pixmap : Epx.Pixmap) : Unit =
 // The triangle in the square of that side at `x`, `y`, its apex at the
 // middle of the square's top and its base the square's bottom: the three
 // triangles of half the side at its apex and its two lower corners, and a
-// triangle of one pixel its pixel, colored by where it stands, and shown
-// in the window where there is one.
-fn subdivide(pixmap : Epx.Pixmap,
-             window : Optional(Epx.Window),
-             x : Int,
-             y : Int,
-             side : Int) : Unit =
-    if side == 1 then {
-        Epx.putPixel(pixmap, x, y, Epx.rgb(shade(x), shade(y), 255 - shade(x)));
-        match window {
-            Some(shown) -> Epx.Window.showArea(shown, pixmap, x, y, 1, 1)
-          | None -> Unit
-        }
-    } else {
+// triangle of one pixel its pixel, colored by where it stands.
+fn subdivide(pixmap : Epx.Pixmap, x : Int, y : Int, side : Int) : Unit =
+    if side == 1 then
+        Epx.putPixel(pixmap, x, y, Epx.rgb(shade(x), shade(y), 255 - shade(x)))
+    else {
         let half = side / 2;
-        subdivide(pixmap, window, x + half / 2, y, half);
-        subdivide(pixmap, window, x, y + half, half);
-        subdivide(pixmap, window, x + half, y + half, half)
+        subdivide(pixmap, x + half / 2, y, half);
+        subdivide(pixmap, x, y + half, half);
+        subdivide(pixmap, x + half, y + half, half)
     }
 
 // The window left on the screen until a line, or the end of standard

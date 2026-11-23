@@ -1,0 +1,59 @@
+//
+// No backend: `open` where epx opened none that shows a window
+//
+// epx chooses its backend when its application starts, from the
+// environment variable EPX_BACKEND, and from DISPLAY where that is unset.
+// The test runs this module's `opened` on a node of its own twice, once with
+// EPX_BACKEND=none, the backend that shows nothing, and once with
+// EPX_BACKEND=x11 and a DISPLAY that names no X server, so that neither run
+// reaches a screen. It runs from the repository's root, as make test runs
+// it, and names `ern`, `build`, `erl` and this module's build from there.
+//
+
+// The program run on each node: what `open` answered, a fault or a window
+// it then closed, as one value on a line, which the test compares.
+export fn opened() : Unit =
+    Io.println(Io.show(Process.run(fn() = Epx.Window.close(Epx.Window.open(0, 0, 1, 1)))))
+
+//
+// The test
+//
+
+// design §11, §12: `open` faults where epx opened the backend `none`, with
+// the library's cause, and where the display names no X server with epx's
+// cause from `epx:window_attach/1`, which comes before the backend is read.
+let noBackend = Test.Case(name = "open faults where no backend shows a window", run = fn() = {
+    let onNone : Either(Reason, Unit) = Left(Fault("epx opened no backend that shows a window"));
+    let onNoServer : Either(Reason, Unit) =
+        Left(Fault("foreign function epx:window_attach/1 raised error:{no_backend,default}"));
+    let runs =
+        [ranWith([#("EPX_BACKEND", "none")]),
+         ranWith([#("EPX_BACKEND", "x11"), #("DISPLAY", "unix:32767")])];
+    Test.equal(runs, [Right(Io.show(onNone) <> "\n"), Right(Io.show(onNoServer) <> "\n")])
+})
+
+// `opened` run to its end on a node of its own, on the library's build and
+// epx's Erlang, with the variables set: what it printed, or why it did not
+// end with status 0, with what it wrote on its standard error.
+fn ranWith(environment : List(#(String, String))) : Either(String, String) = {
+    let arguments =
+        ["run",
+         "--load-path",
+         "build",
+         "--libs-dir",
+         "erl",
+         "--main",
+         "NoBackend.opened",
+         "test/build/no_backend.erc"];
+    match Os.run(Os.Command(..Os.command("ern", arguments), =environment), 60000) {
+        Right(finished) when finished.status == 0 ->
+            Right(String.fromUtf8Lossy(finished.stdout))
+      | Right(finished) ->
+            Left("ern run ended with status "
+                     <> Int.toString(finished.status)
+                     <> ": "
+                     <> String.fromUtf8Lossy(finished.stderr))
+      | Left(error) ->
+            Left("ern run did not run: " <> Io.show(error))
+    }
+}

@@ -35,9 +35,9 @@
 //     ern build --source-root examples --build-root examples/build --load-path build \
 //         examples/mandelbrot.ern
 //     ern run --load-path build --libs-dir erl examples/build/mandelbrot.erc \
-//         build/mandelbrot.ppm
+//         build/examples/mandelbrot.ppm
 //     ern run --load-path build --libs-dir erl examples/build/mandelbrot.erc \
-//         build/mandelbrot.ppm show
+//         build/examples/mandelbrot.ppm show
 //
 
 // The picture's size in pixels, and the most steps a point is followed.

@@ -1,6 +1,6 @@
 # Design
 
-How the program is arranged, stated as rules: its processes and what each owns, its types, what each module owns, and the glossary of its names. This is the program's normative document; where the code and this differ, this is corrected first, then the log, then the code (CLAUDE.md, *Before code*). Each section has a test whose comment names it.
+How the library is arranged, stated as rules: its modules and what each owns, its types, what each function does and faults, and the glossary of its names. This is the program's normative document, which changes first and whose every section has a test (`CLAUDE.md`, *Who decides* and *The work*).
 
 ## 1. What the library does
 
@@ -8,19 +8,19 @@ The library is three modules over epx, the pixel library for Erlang. `Epx`, over
 
 `Epx.Gc`, over epx's graphics context, makes a context and sets and reads its keys (§7). `Epx.Window`, over epx's windows, opens a window on the screen and shows a pixmap in it (§11).
 
-The library reads no event. It starts no process of its own, `open` starting epx's application (§11), and holds no Erlang of its own.
+The library reads no event and holds no Erlang of its own; what it starts is §2's and §11's.
 
 `Epx` declares the types of §3, the context's type `Context` and the window's type `Window` among them, and the drawing functions (§9). `Epx.Gc` declares `Style` (§8) and the functions of §7's table, which name `Epx`'s `Context` and `Color`. `Epx.Window` declares the functions of §11's table, which name `Epx`'s `Window` and `Pixmap`. `Epx`'s code names nothing of `Epx.Gc`'s or `Epx.Window`'s; its doc examples may.
 
 Each function but `toPpm` and the window's calls the epx functions its table names, each at most once: the table below for the pixmap's functions, §7's for the context's, §9's for the drawing functions. The window's call those §11's table names, as §11 says. Where one epx function does a function's work exactly, the function is a `foreign fn` over it, and where it differs, Ernest closes the difference around the call.
 
-The differences closed are these, each stated where its rule is (§2 to §10): a `Color` crosses as the tuple epx takes, and a `Format`, an `Operation` or a `Style` as its atoms; epx's `ok` is `Unit`; a width or a height below 0 is 0; a precondition of §5, §10 or §12 is checked before the call; `scroll`'s `down` moves the pixels down where epx's vertical amount moves them up. Each module checks with functions of its own, since Ernest has no function private to a library (report §4.2).
+The differences closed are these: epx's `ok` is `Unit`, and `scroll`'s `down` moves the pixels down where epx's vertical amount moves them up. The others are stated where their rules are: how a `Color`, a `Format`, an `Operation` and a `Style` cross (§3, §8), a width or a height below 0 (§4), and the preconditions checked before the call (§5, §10, §12). Each module checks with functions of its own, since Ernest has no function private to a library (report §4.2).
 
-Also closed: a pixmap `create` makes is filled, and a new context's border lies within what it borders.
+Also closed: a new context's border lies within what it borders (§7).
 
 | Function | epx | What it does |
 |---|---|---|
-| `create(width, height, format)` | `pixmap_create/3`, `pixmap_fill/2` | a new pixmap, every pixel 0 in every channel |
+| `create(width, height, format)` | `pixmap_create/3` | a new pixmap, every pixel 0 in every channel |
 | `copy(pixmap)` | `pixmap_copy/1` | a new pixmap with the same size, format and pixels |
 | `subPixmap(pixmap, x, y, width, height)` | `pixmap_sub_pixmap/5` | a pixmap over a rectangle of the first, sharing its pixels (§2) |
 | `width(pixmap)`, `height(pixmap)`, `format(pixmap)` | `pixmap_info_/2` | what the pixmap is |
@@ -41,7 +41,7 @@ Also closed: a pixmap `create` makes is filled, and a new context's border lies 
 | `operationArea(source, target, operation, sourceX, sourceY, targetX, targetY, width, height)` | `pixmap_operation_area/9` | a rectangle of the source combined with the target by the operation |
 | `setClip(pixmap, x, y, width, height)` | `pixmap_set_clip/2` | the pixmap's clip (§4) |
 | `rgb(red, green, blue)` | none | an opaque color |
-| `toPpm(pixmap)` | Ernest over `width`, `height`, `create` without its fill, `copyTo` and `getPixels` | the pixmap as a PPM file (§6) |
+| `toPpm(pixmap)` | Ernest over `width`, `height` and `getPixels`, the format read with `pixmap_info_/2`, and `create` and `copyTo` for a pixmap of another format than `Rgb` | the pixmap as a PPM file (§6) |
 
 ## 2. Pixmaps
 
@@ -130,13 +130,15 @@ An argument the library refuses faults the calling process before epx is called 
 - a `Color` with a channel outside 0 to 255, given to `fill`, `fillArea`, `putPixel` or `scroll`'s `Filled`: `Fault("a channel of a Color is outside 0 to 255")`;
 - an `alpha` outside 0 to 255, given to `blendArea`: `Fault("the alpha is outside 0 to 255")`;
 - a `fade` outside 0 to 255, given to `fadeArea`: `Fault("the fade is outside 0 to 255")`;
-- bytes given to `putPixels` that are not `width` times `height` pixels in the format, a width or a height below 0 being 0: `Fault("the bytes are not width times height pixels in the format")`.
+- bytes given to `putPixels` that are not `width` times `height` pixels in the format, a width or a height below 0 being 0 (§4): `Fault("the bytes are not width times height pixels in the format")`.
 
-Memory the host cannot allocate faults as a foreign function that raises does, with epx's function in the cause (report §7.4): a new pixmap's pixels, in `create`, `copy` and `toPpm`, with `Fault("foreign function epx:pixmap_create/3 raised error:badarg")` or `epx:pixmap_copy/1`'s; a sub-pixmap, in `subPixmap`, with `epx:pixmap_sub_pixmap/5`'s; and the bytes `getPixels` answers, in `getPixels` and `toPpm`, with `epx:pixmap_get_pixels/5`'s. `format` faults with `Fault("the pixmap's format is none of Format's")` on a pixmap that foreign code made in another format.
+Memory the host cannot allocate faults as a foreign function that raises does, with epx's function in the cause (report §7.4): a new pixmap's pixels, in `create`, `copy` and `toPpm` of a pixmap of another format than `Rgb`, with `Fault("foreign function epx:pixmap_create/3 raised error:badarg")` or `epx:pixmap_copy/1`'s; a sub-pixmap, in `subPixmap`, with `epx:pixmap_sub_pixmap/5`'s; and the bytes `getPixels` answers, in `getPixels` and `toPpm`, with `epx:pixmap_get_pixels/5`'s. `format` faults with `Fault("the pixmap's format is none of Format's")` on a pixmap that foreign code made in another format.
 
 A function given a pixmap the host has freed faults as a foreign function that raises does, with epx's function and `badarg` in the cause: `Fault("foreign function epx:pixmap_put_pixel/4 raised error:badarg")` in `putPixel`. Only an adapted address's function, run for a message from another node once no process of the pixmap's node holds it, can be given one (report §6.5).
 
-Nothing else faults but what §10 lists. A read outside the pixmap or its clip answers as §4 says, and a write outside the clip writes nothing.
+Run without epx's `ebin` on the load path, or with it and without epx's NIF in the `priv` beside it, a call faults with epx's function and `undef` in the cause, `Fault("foreign function epx:pixmap_create/3 raised error:undef")` for `create`, the host writing a warning first where the NIF is missing.
+
+Nothing else faults but what §10 and §12 list. A read outside the pixmap or its clip answers as §4 says, and a write outside the clip writes nothing.
 
 ## 6. The PPM writer
 
@@ -159,7 +161,7 @@ A context has eight keys, each with a setter and a getter in `Epx.Gc`. A getter 
 | the border's width | `setBorderWidth(context, width)` | `borderWidth(context)` | `Int` | `border_width` | 0 |
 | the foreground | `setForeground(context, color)` | `foreground(context)` | `Epx.Color` | `foreground_color` | opaque blue, `rgb(0, 0, 255)` |
 
-The defaults are epx's. A width below 0 is 0, and one above 16,777,216 faults (§10). A color crosses as §3 says, and one with a channel outside 0 to 255 faults (§10).
+The defaults are epx's. A width below 0 is 0 (§4), and one above 16,777,216 faults (§10). A color crosses as §3 says, and one with a channel outside 0 to 255 faults (§10).
 
 | Function | epx | What it does |
 |---|---|---|
@@ -208,13 +210,13 @@ The shape's border is the shape less the shape inset by the border's width on ev
 
 An ellipse is the shape whose radii are half its width and half its height. A rounded rectangle's radii are `radiusX` and `radiusY`, one below 0 being 0 as a width or a height is (§4); with both 0 its corners are square. A shape whose width or height is 0 draws nothing, and one of width or height 1 is a line of pixels in the border's color, or in the fill's where there is a fill and no border.
 
-A polygon is the closed figure of its points, each joined to the next and the last to the first. With a fill it is every pixel within the figure by the even-odd rule, the edges among them, in the fill's color by the fill's style.
+A polygon is the closed figure of its points, each joined to the next and the last to the first. With a fill it is the pixels within the figure by the even-odd rule as epx scans them, in the fill's color by the fill's style, and it may leave out pixels of the edges it draws with no fill (`epx_bugs.md` 45).
 
 With no fill it is its edges, each a line from point to point in the foreground by the line's style and width, one pixel wide where the width is 0 or 1 as a triangle's edges are. Where the width is at most 1, the pixel at a point is written once; where two edges cross, or the width is above 1, a pixel two edges cover is written by each.
 
 A polygon of no points draws nothing. With a fill, one point is that pixel and two points the line between them, both ends among them, in the fill's color and one pixel wide whatever the line's width; with no fill, one point is a line of no length, that pixel where the line's width is at most 1, and two points the line between them, drawn as an edge is.
 
-A triangle with a fill is every pixel within its three corners, its edges among them, in the fill's color by the fill's style. With no fill it is its three edges, each a line from corner to corner in the foreground by the line's style, one pixel wide where the line's width is 0 or 1; where the width is above 1, which pixels the edges cover is not stated.
+A triangle with a fill is the pixels within its three corners as epx scans them, in the fill's color by the fill's style: it may leave out a corner and pixels of the edges it draws with no fill, and one whose corners lie on one row, or are one pixel, draws nothing (`epx_bugs.md` 45). With no fill it is its three edges, each a line from corner to corner in the foreground by the line's style, one pixel wide where the line's width is 0 or 1; where the width is above 1, which pixels the edges cover is not stated.
 
 A drawing function reads each key it needs as it runs, and may read one more than once. A key another process sets meanwhile is read before the change or after it at each read (§2), so that one draw may hold both values, each pixel one of them: a triangle's edges, each by the foreground and the line's style and width as it is drawn; a polygon's edges, each by the foreground and the line's width; and a polygon's fill, each row by the fill's style and color.
 
@@ -233,16 +235,16 @@ A getter of a style faults with `Fault("the context's style is none of Style's")
 
 ## 11. Windows
 
-`Epx.Window` shows pixmaps on the screen, each in a window, through epx's backend, a thread of epx's that draws on the display `DISPLAY` names. A window is epx's window, of type `Window` (§3). It is held by epx outside any process, as a pixmap is (§2). It lives while a process of its node holds it, and the host frees it and takes it off the screen once none does; a window still open when the program ends goes with the program. It is bound to the node that made it (report §3.8, §3.11).
+`Epx.Window` shows pixmaps on the screen, each in a window, through epx's backend, a thread of epx's that draws on the display `DISPLAY` names. A window is epx's window, of type `Window` (§3). It is held by epx outside any process, as a pixmap is (§2). It lives while a process of its node holds it, and the host frees it and takes it off the screen once none does, a process that drops it and lives on letting it go at a collection of its own, which a process that waits does not run (report §10); a window still open when the program ends goes with the program. It is bound to the node that made it (report §3.8, §3.11).
 
 | Function | epx | What it does |
 |---|---|---|
-| `open(x, y, width, height)` | `epx:start/0`, `window_create/4`, `window_attach/1` | a window at that place and of that width and height on the screen, epx's application started where it is not running |
+| `open(x, y, width, height)` | `epx:start/0`, `window_create/4`, `window_attach/1`, `epx_backend:default/0`, `backend_info/2`, `window_adjust/2` | a window at that place and of that width and height on the screen, epx's application started where it is not running |
 | `show(window, pixmap)` | those of `showArea`, and `pixmap_info_/2` for the pixmap's width and height | the pixmap within its clip drawn at the same place in the window |
 | `showArea(window, pixmap, x, y, width, height)` | `pixmap_info_/2`, `pixmap_attach/1`, `pixmap_draw/8` | the rectangle of the pixmap at `x`, `y`, within its clip, drawn at the same place in the window |
 | `close(window)` | `window_adjust/2` | the window taken off the screen |
 
-`open` starts epx's application with `epx:start/0`, which starts it where it is not running and answers at once where it is. It makes the window with no event flag and attaches it to epx's backend, which puts it on the screen. Its place is asked of the window manager, which may place it elsewhere. A coordinate given to `open` is from −32,767 to 32,767, and a width or a height from 1 to 32,767, one below 1 being 1 (§12). What a new window shows before a pixmap is shown in it is not stated.
+`open` starts epx's application with `epx:start/0`, which starts it where it is not running and answers at once where it is. It makes the window with no event flag and attaches it to epx's backend, which puts it on the screen. It then reads the backend's name with `epx_backend:default/0` and `backend_info/2`, and faults where it is `none` (§12). It fixes the window's size with `window_adjust/2`'s `min_width`, `max_width`, `min_height` and `max_height`, so that the window manager offers no resize. A window has no title. Its place and its size are asked of the window manager, which may place it elsewhere or give it another size. A coordinate given to `open` is from −32,767 to 32,767, and a width or a height from 1 to 32,767, one below 1 being 1 (§12). What a window shows where no pixmap was shown in it is not stated.
 
 `showArea` reads whether the pixmap is attached to the backend with `pixmap_info_/2`, attaches it with `pixmap_attach/1` where it is not, and draws the rectangle with `pixmap_draw/8`. A pixmap is attached by the first `show` or `showArea` that shows it and stays attached while it lives.
 
@@ -254,17 +256,17 @@ A `show` or a `showArea` that reads the clip half set (§4) may draw pixels outs
 
 The backend draws each request into a copy of the window kept off the screen, `use_off_screen` as epx starts it, and copies the copy to the screen whole. A row shown at a time is so seen without flicker, and a window covered and uncovered keeps its picture.
 
-`close` takes the window off the screen with `window_adjust/2` and not `window_detach/1`, and a closed window is not brought back. A window closed is epx's until no process holds it: a `show` into it draws into it off the screen, where nothing is seen, and a second `close` does nothing. An `open` after a `close` makes a new window.
+`close` takes the window off the screen with `window_adjust/2` and not `window_detach/1`, and a closed window is not brought back. The backend takes the request in its turn, after the rectangles shown before it, and the window stays on the screen until those are drawn. A window closed is epx's until no process holds it: a `show` into it draws into it off the screen, where nothing is seen, and a second `close` does nothing. An `open` after a `close` makes a new window.
 
 No function sends the backend a sync, which epx answers with a message to the process that made the window. The window's close button is sent to that process all the same, as `{epx_event, Window, close}`, whatever the window's flags, as epx's documentation says, and the window stays on the screen.
 
 The message is of no Ernest type: a `receive` whose patterns each name a constructor leaves it in the mailbox, and one whose pattern is a variable takes it as a message of the mailbox's type. A program opens a window in a process that receives nothing, or whose patterns each name a constructor.
 
-Where no display can be opened, `DISPLAY` unset or naming no X server, epx's application starts with no backend, writing a warning of its own on standard error, which the library does not stop, and `open` faults (§12). Where `DISPLAY` is unset, epx tries the framebuffer, `/dev/fb0`, first, and what a window on the framebuffer shows is not stated.
+epx chooses the backend, and the library does not: the one `EPX_BACKEND` names, and otherwise X11 where `DISPLAY` is set, its Wayland backend where `WAYLAND_DISPLAY` is set and it was built with one, the framebuffer, `/dev/fb0`, where neither is set, and else `none`. Where `DISPLAY` names no X server, epx's application starts with no backend, writing a warning of its own on standard error, which the library does not stop, and `open` faults; where epx opens `none`, which shows nothing, `open` faults too (§12). What a window on the framebuffer shows is not stated.
 
 The copy off the screen takes four bytes a pixel of the X server's memory, and a window whose copy the server cannot allocate shows nothing. Each request costs the backend a copy of the whole window to the screen and a round trip to the X server: requests made faster than the backend draws them wait in epx's queue, and are drawn after the program has gone on.
 
-`make test` runs with or without a display, and no test opens a window. §12's refusals come before epx is called and are tested, those of `showArea` on a window `window_create/4` makes with no display; the rest of this section and of §12 is tried by hand before a release (`release.md`).
+`make test` runs with or without a display, and no test opens a window that shows. §12's refusals come before epx is called and are tested, those of `showArea` on a window `window_create/4` makes with no display, and so are `open`'s two faults, on epx's backend `none` and on a `DISPLAY` that names no X server; the rest of this section and of §12 is tried by hand before a release (`release.md`).
 
 ## 12. What the window functions fault
 
@@ -274,7 +276,7 @@ An argument the library refuses faults the calling process before epx is called 
 - a width or a height given to `open` above 32,767: `Fault("a window's width or height is beyond 32767")`;
 - a coordinate given to `showArea` outside −16,777,216 to 16,777,216: `Fault("a coordinate is beyond 16777216")`, and a width or a height above 16,777,216: `Fault("a width or height is beyond 16777216")`.
 
-`open` where no display can be opened faults with epx's cause, `Fault("foreign function epx:window_attach/1 raised error:{no_backend,default}")`, and where tree_db, which epx's application depends on, is not on the load path, with epx's cause from `epx:start/0`, a `badmatch` naming `tree_db.app`.
+`open` where no display can be opened faults with epx's cause, `Fault("foreign function epx:window_attach/1 raised error:{no_backend,default}")`, and where epx opened the backend `none` with `Fault("epx opened no backend that shows a window")`.
 
 Two processes that make the first `show` of one pixmap at once may each find it not attached, and the second to attach it faults with `Fault("foreign function epx:pixmap_attach/1 raised error:badarg")`. Or one may find it attached and have its draw reach the backend before the other's attach, which ends the node with a segmentation fault (`epx_bugs.md` 44). A program shows a pixmap from one process before others show it. A function given a window or a pixmap the host has freed faults as §5 says, with epx's function and `badarg` in the cause. Nothing else faults.
 
@@ -288,10 +290,12 @@ The names that recur across modules, one for each concept, in every module. A na
 - **channel**: one of a color's four values, `alpha`, `red`, `green` or `blue`, from 0 to 255 (§3). Not `component`.
 - **format**: a `Format`, the order of a pixel's bytes (§3). Not `pixelFormat`, `fmt`.
 - **backfill**: a `Backfill`, what a scroll leaves in the part it uncovers (§3). Not `fill`, `mode`, `wrap`.
+- **area function**: one of the five functions that write a rectangle of a source into a target at a place of their own, `copyArea`, `blendArea`, `fadeArea`, `shadowArea` and `operationArea` (§4). Not `blit`.
 - **source, target**: the pixmap a function of two reads and the one it writes; their rectangles' corners are `sourceX`, `sourceY`, `targetX` and `targetY`. Not `src`, `dst`, `destination`.
 - **clip**: a pixmap's clip (§4). Not `clipRect`.
 - **function, operation**: one of the library's functions, `fill` or `copyArea` (§1), and an `Operation`, one of epx's ways of combining two pixels (§3). Not `operation` for a function.
 - **context**: epx's graphics context, a `Context` (§7), which `Epx.Gc` makes, sets and reads; many are `contexts`. Not `gc`, `graphicsContext`: `Gc` is the module's name alone.
+- **key**: one of a context's settings, read by the drawing functions and set by `Epx.Gc`'s setters (§7). Not `setting`, `attribute`, `property`.
 - **style**: a `Style`, how a drawing function writes a pixel in a color (§8). Not `flags`, `mode`.
 - **shape**: an ellipse or a rounded rectangle, the rectangle with each corner a quarter ellipse, which a pixel is within where its center is (§9). Not `figure`, which is a polygon's, nor `form`.
 - **fill**: what a rectangle, a rounded rectangle, an ellipse, a triangle or a polygon holds within its border or its edges, and the two keys it is drawn by, the fill's style and color (§9). Not `interior`, `body`.

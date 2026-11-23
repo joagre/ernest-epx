@@ -32,8 +32,8 @@
 //   the flock as it stands, so that none sees what another does in the same
 //   step. `wandered`, `withinSight`, `steered`, `separation`, `alignment`,
 //   `cohesion`, `chase`, `fromEdges`, `moved` and `corners` are pure arithmetic
-//   beside the parts that act, `main`, `write`, `animate`, `reader`, `draw` and
-//   `drawBoid`.
+//   beside the parts that act, `main`, `flown`, `emptySky`, `write`, `animate`,
+//   `reader`, `draw` and `drawBoid`.
 // - The flock is one value in one process, threaded through the recursion of
 //   `flown` and of `animate`: a boid waits for nothing, so that it is no
 //   process.
@@ -74,9 +74,9 @@
 //     ern build --source-root examples --build-root examples/build --load-path build \
 //         examples/boids.ern
 //     ern run --load-path build --libs-dir erl examples/build/boids.erc \
-//         build/boids.ppm
+//         build/examples/boids.ppm
 //     ern run --load-path build --libs-dir erl examples/build/boids.erc \
-//         build/boids.ppm show
+//         build/examples/boids.ppm show
 //
 
 // A place or a velocity on the picture, in pixels and in pixels a step: `x`
@@ -181,9 +181,8 @@ let zero : Vector = Vector(x = 0.0, y = 0.0)
 
 export fn main() : Unit receiving FlockMsg =
     match Os.arguments {
-        [name] -> {
+        [name] ->
             write(name, flown(startingFlock, settlingSteps, emptySky(), emptySky()))
-        }
       | [name, "show"] -> {
             let window = Epx.Window.open(0, 0, size, size);
             let me = self();
@@ -360,7 +359,7 @@ fn separation(boid : Boid, neighbors : List(Boid)) : Vector =
     sum(List.map(neighbors, fn(other) = pushed(boid, other)))
 
 // The push from the neighbor: along the line from it to the boid, its
-// strength falling as one over the distance, which `neighborsOf` leaves above
+// strength falling as one over the distance, which `withinSight` leaves above
 // 0.
 fn pushed(boid : Boid, other : Boid) : Vector = {
     let offset = boid.place - other.place;

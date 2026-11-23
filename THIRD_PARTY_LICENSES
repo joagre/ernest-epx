@@ -1,6 +1,6 @@
 # Third-party licenses
 
-The code this library stands on that is not its own, each with its license, as the release archive carries it: the archive's `ebin/` holds epx and tree_db compiled from the submodules `erl/epx` and `erl/tree_db`, which `make lib` builds, and its `priv/` epx's compiled C, its NIF among it.
+The code this library stands on that is not its own, each with its license, as the release archive carries it: the archive's `ebin/` holds epx compiled from the submodule `erl/epx`, which `make lib` builds, and its `priv/` epx's compiled C, its NIF among it.
 
 ## epx
 
@@ -32,7 +32,3 @@ shall not be used in advertising or otherwise to promote the sale, use or other
 dealings in this Software without prior written authorization.
 
 ```
-
-## tree_db
-
-https://github.com/tonyrog/tree_db, the tree-based ets storage epx's application depends on, copyright 2015 Tony Rogvall. Its repository states no license; the archive carries its compiled code as the submodule has it, which a redistributor weighs for itself.

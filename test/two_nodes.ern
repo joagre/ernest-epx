@@ -165,13 +165,13 @@ fn compared(nodes : Ran) : Test.Result = {
         Io.show(#(#(Returned, Epx.rgb(sentRed, 0, 0)),
                   Fault("foreign function epx:pixmap_put_pixel/4 raised error:badarg")))
             <> "\n";
-    match Test.equal(#(nodes.a.status, text(nodes.a.stdout)), #(0, expected)) {
+    match Test.equal(#(nodes.a.status, String.fromUtf8Lossy(nodes.a.stdout)), #(0, expected)) {
         Test.Passed ->
             Test.Passed
       | Test.Failed(what) ->
             Test.Failed(what
                             <> "\nthe node a wrote on standard error:\n"
-                            <> text(nodes.a.stderr)
+                            <> String.fromUtf8Lossy(nodes.a.stderr)
                             <> "the node b wrote on standard error:\n"
                             <> nodes.b)
     }
@@ -215,9 +215,9 @@ fn listening(node : Address(Os.ProgramMsg), written : String) : Either(String, #
       | None ->
             match Os.read(node, 30000) {
                 Right(Os.Stderr(bytes)) ->
-                    listening(node, written <> text(bytes))
+                    listening(node, written <> String.fromUtf8Lossy(bytes))
               | Right(Os.Stdout(bytes)) ->
-                    listening(node, written <> text(bytes))
+                    listening(node, written <> String.fromUtf8Lossy(bytes))
               | Right(Os.Exited(status)) ->
                     Left("the node b exited with status "
                              <> Int.toString(status)
@@ -240,8 +240,8 @@ fn portIn(written : String) : Optional(Int) = {
 // What b wrote from then on to its exit, which ern stop has waited for.
 fn rest(node : Address(Os.ProgramMsg)) : String =
     match Os.read(node, 10000) {
-        Right(Os.Stderr(bytes)) -> text(bytes) <> rest(node)
-      | Right(Os.Stdout(bytes)) -> text(bytes) <> rest(node)
+        Right(Os.Stderr(bytes)) -> String.fromUtf8Lossy(bytes) <> rest(node)
+      | Right(Os.Stdout(bytes)) -> String.fromUtf8Lossy(bytes) <> rest(node)
       | Right(Os.Exited(_)) -> ""
       | Left(error) -> "(b's output not read to its end: " <> Io.show(error) <> ")\n"
     }
@@ -272,7 +272,7 @@ fn configuration(directory : String) : Either(String, Map(String, Json.Value)) =
         Fs.read(file, 5000)
             |> Either.mapLeft(fn(error) =
                                   Path.toString(file) <> " was not read: " <> Io.show(error));
-    match Json.parse(text(bytes)) {
+    match Json.parse(String.fromUtf8Lossy(bytes)) {
         Right(Json.Object(fields)) -> Right(fields)
       | _ -> Left(Path.toString(file) <> " holds no JSON object")
     }
@@ -311,7 +311,7 @@ fn succeeded(arguments : List(String)) : Either(String, Unit) = {
                      <> " ended with status "
                      <> Int.toString(finished.status)
                      <> ": "
-                     <> text(finished.stderr))
+                     <> String.fromUtf8Lossy(finished.stderr))
       | Left(error) ->
             Left(shown <> " did not run: " <> Io.show(error))
     }
@@ -327,6 +327,3 @@ fn removedTree(path : Path) : Either(Io.Error, Unit) = {
     });
     Fs.remove(path, 5000)
 }
-
-fn text(bytes : Bytes) : String =
-    String.fromUtf8Lossy(bytes)
