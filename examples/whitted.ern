@@ -81,12 +81,12 @@
 //
 //     ern build --source-root examples --build-root examples/build --load-path build \
 //         examples/whitted.ern
-//     time ern run --load-path build --libs-dir lib examples/build/whitted.erc \
+//     time ern run --load-path build --libs-dir erl examples/build/whitted.erc \
 //         build/whitted1.ppm 1 16
-//     time ern run --load-path build --libs-dir lib examples/build/whitted.erc \
+//     time ern run --load-path build --libs-dir erl examples/build/whitted.erc \
 //         build/whitted8.ppm 8 16
 //     cmp build/whitted1.ppm build/whitted8.ppm
-//     ern run --load-path build --libs-dir lib examples/build/whitted.erc \
+//     ern run --load-path build --libs-dir erl examples/build/whitted.erc \
 //         build/whitted.ppm 8 16 show
 //
 

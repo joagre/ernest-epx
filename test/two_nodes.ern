@@ -1,0 +1,332 @@
+//
+// Two nodes: a pixmap's life when a peer sends through an adapted address
+//
+// The node a makes a pixmap and an adapted address whose function writes a
+// pixel of it, and hands the address to a relay on the bare node b, which
+// sends through it. While a process of a holds the pixmap, b's send writes
+// the pixel; once none does, the host has freed it, and the function faults
+// the target with epx's function and badarg in the cause.
+//
+// The test makes both nodes' configuration directories in a temporary
+// directory of its own, which only its user can open since each holds a
+// private key, starts b on a port the host picks, lists b at that port in
+// a's configuration, runs a's program, `observed`, to its end, stops b with
+// ern stop, and removes the temporary directory. It runs from the
+// repository's root, as make test runs it, and names `ern`, `build`, `erl`
+// and this module's build from there.
+//
+
+// What the relay on b takes: the adapted address, from a holder on a, and
+// the red to send through it, from the case. The two come from two
+// processes, in either order.
+type RelayMsg = Hold(Address(Int)) | Forward(Int)
+
+// What the target on a takes: the message the adapted address's function
+// makes once it has written the pixel.
+type TargetMsg = Painted
+
+// What a holder takes: a read of the pixel the function writes.
+type HolderMsg = Read(Reply(Epx.Color))
+
+// What a case takes: the target's end and the holder's.
+type CaseMsg = TargetEnded(Down) | HolderEnded(Down)
+
+// The red b sends, and the function writes.
+let sentRed = 7
+
+// The program of the node a: what each case saw, as one value on a line,
+// which the test compares. Each case makes a pixmap, an address and a relay
+// of its own, so that nothing the first case's message left on a holds the
+// second's pixmap.
+export fn observed() : Unit receiving CaseMsg =
+    Io.println(Io.show(#(writtenWhileHeld(), faultedOnceFreed())))
+
+// While the holder, a process of a, holds the pixmap, b's send writes the
+// pixel: the target takes the function's message and returns, and the
+// holder then reads the red b sent.
+fn writtenWhileHeld() : #(Reason, Epx.Color) receiving CaseMsg = {
+    let relay = startedRelay();
+    let target = spawnMonitored(untilPainted, TargetEnded);
+    let holder = spawn(fn() = holdUntilRead(relay, target));
+    send(relay, Forward(sentRed));
+    receive {
+        TargetEnded(down) -> #(down.reason, Address.callForever(holder, Read))
+    }
+}
+
+// Once no process of a holds the pixmap, b's send gives the function a
+// pixmap the host has freed: the holder, the one process of a that held
+// it, hands the address over and ends, the case sends the red once the
+// holder's Down has come, since a process that has ended holds nothing,
+// and the target faults with the function's cause, which its Down carries.
+fn faultedOnceFreed() : Reason receiving CaseMsg = {
+    let relay = startedRelay();
+    let target = spawnMonitored(untilPainted, TargetEnded);
+    let _ = spawnMonitored(fn() = handOverAndEnd(relay, target), HolderEnded);
+    receive {
+        HolderEnded(_) -> send(relay, Forward(sentRed))
+    };
+    receive {
+        TargetEnded(down) -> down.reason
+    }
+}
+
+// A holder that keeps the pixmap until it is asked for the pixel the
+// function writes.
+fn holdUntilRead(relay : Address(RelayMsg),
+                 target : Address(TargetMsg)) : Unit receiving HolderMsg = {
+    let pixmap = handOver(relay, target);
+    receive {
+        Read(reply) -> answer(reply, Epx.getPixel(pixmap, 0, 0))
+    }
+}
+
+// A holder that hands the address over and ends.
+fn handOverAndEnd(relay : Address(RelayMsg), target : Address(TargetMsg)) : Unit = {
+    let _ = handOver(relay, target);
+    Unit
+}
+
+// A new pixmap, the adapted address whose function writes the red it is
+// sent into the pixel at 0, 0 and then tells the target handed to the
+// relay on b.
+fn handOver(relay : Address(RelayMsg), target : Address(TargetMsg)) : Epx.Pixmap = {
+    let pixmap = Epx.create(1, 1, Epx.Rgb);
+    let painting = adapted(target, fn(red) = {
+        Epx.putPixel(pixmap, 0, 0, Epx.rgb(red, 0, 0));
+        Painted
+    });
+    send(relay, Hold(painting));
+    pixmap
+}
+
+// The target: it takes the function's message and returns.
+fn untilPainted() : Unit receiving TargetMsg =
+    receive {
+        Painted -> Unit
+    }
+
+// A relay started on b.
+fn startedRelay() : Address(RelayMsg) =
+    match Peer.spawn("b", relaying, 30000) {
+        Right(address) -> address
+      | Left(error) -> fault("the relay did not start on b: " <> Io.show(error))
+    }
+
+// The relay: it takes the adapted address, then the red, and sends the red
+// through the address from b.
+fn relaying() : Unit receiving RelayMsg =
+    receive {
+        Hold(address) ->
+            receive {
+                Forward(red) -> send(address, red)
+            }
+    }
+
+//
+// The test
+//
+
+// What the run on two nodes gave: a's run to its end, and what b wrote on
+// its standard error.
+type Ran = Ran(a : Os.Finished, b : String)
+
+// design §2, §5: a pixmap lives while a process of its node holds it, and
+// an adapted address that crossed to another node holds nothing of it. A
+// send from b writes the pixel while a process of a holds the pixmap, and
+// once none does, the same send faults the target with
+// `foreign function epx:pixmap_put_pixel/4 raised error:badarg`.
+let freedForPeer =
+    Test.Case(name = "a peer's send writes a held pixmap and faults on a freed one", run = fn() = {
+        match Fs.makeTempDir(5000) {
+            Left(error) ->
+                Test.Failed("no temporary directory was made: " <> Io.show(error))
+          | Right(root) -> {
+                let ran = Process.run(fn() = ranOnTwoNodes(root));
+                let removed = removedTree(root);
+                match #(ran, removed) {
+                    #(_, Left(error)) ->
+                        Test.Failed(Path.toString(root) <> " was not removed: " <> Io.show(error))
+                  | #(Left(reason), _) ->
+                        Test.Failed("the run on two nodes ended: " <> Io.show(reason))
+                  | #(Right(Left(error)), _) ->
+                        Test.Failed(error)
+                  | #(Right(Right(nodes)), _) ->
+                        compared(nodes)
+                }
+            }
+        }
+    })
+
+// a's run against what it prints where both sentences hold, with what each
+// node wrote on its standard error where it differs.
+fn compared(nodes : Ran) : Test.Result = {
+    let expected =
+        Io.show(#(#(Returned, Epx.rgb(sentRed, 0, 0)),
+                  Fault("foreign function epx:pixmap_put_pixel/4 raised error:badarg")))
+            <> "\n";
+    match Test.equal(#(nodes.a.status, text(nodes.a.stdout)), #(0, expected)) {
+        Test.Passed ->
+            Test.Passed
+      | Test.Failed(what) ->
+            Test.Failed(what
+                            <> "\nthe node a wrote on standard error:\n"
+                            <> text(nodes.a.stderr)
+                            <> "the node b wrote on standard error:\n"
+                            <> nodes.b)
+    }
+}
+
+// The node a's program run beside the bare node b, each a node of a
+// directory under the root: b started and the port it listens on read from
+// its standard error, a's configuration given b at that port, a run to its
+// end, and b stopped.
+fn ranOnTwoNodes(root : Path) : Either(String, Ran) = {
+    let a = Path.toString(root <> Path("a"));
+    let b = Path.toString(root <> Path("b"));
+    let _ <- configured(["--config-dir", b, "--listen", "127.0.0.1:0"]);
+    let _ <- configured(["--config-dir", a]);
+    let _ <- configured(["--config-dir", b, "--peer-dir", a]);
+    let node <-
+        Os.start(Os.command("ern", ["run", "--config-dir", b]))
+            |> Either.mapLeft(fn(error) = "the node b did not start: " <> Io.show(error));
+    let heard = listening(node, "");
+    let finished =
+        Either.andThen(heard,
+                       fn(#(port, _)) = Either.andThen(listed(a, b, port), fn(_) = ranOn(a)));
+    let stop = stopped(b);
+    let wrote =
+        Either.withDefault(Either.map(heard, fn(#(_, written)) = written), "") <> rest(node);
+    let run <- finished;
+    let _ <- stop;
+    Right(Ran(a = run, b = wrote))
+}
+
+// `ern config` run with the arguments, to its end.
+fn configured(arguments : List(String)) : Either(String, Unit) =
+    succeeded(["config"] <> arguments)
+
+// The port b listens on, from the line `listening on 127.0.0.1:port` it
+// writes on its standard error as it starts, and what it wrote up to then.
+fn listening(node : Address(Os.ProgramMsg), written : String) : Either(String, #(Int, String)) =
+    match portIn(written) {
+        Some(port) ->
+            Right(#(port, written))
+      | None ->
+            match Os.read(node, 30000) {
+                Right(Os.Stderr(bytes)) ->
+                    listening(node, written <> text(bytes))
+              | Right(Os.Stdout(bytes)) ->
+                    listening(node, written <> text(bytes))
+              | Right(Os.Exited(status)) ->
+                    Left("the node b exited with status "
+                             <> Int.toString(status)
+                             <> ": "
+                             <> written)
+              | Left(error) ->
+                    Left("the node b did not say where it listens: "
+                             <> Io.show(error)
+                             <> ": "
+                             <> written)
+            }
+    }
+
+fn portIn(written : String) : Optional(Int) = {
+    let #(_, line) <- String.splitOnce(written, "listening on 127.0.0.1:");
+    let #(digits, _) <- String.splitOnce(line, "\n");
+    String.toInt(digits)
+}
+
+// What b wrote from then on to its exit, which ern stop has waited for.
+fn rest(node : Address(Os.ProgramMsg)) : String =
+    match Os.read(node, 10000) {
+        Right(Os.Stderr(bytes)) -> text(bytes) <> rest(node)
+      | Right(Os.Stdout(bytes)) -> text(bytes) <> rest(node)
+      | Right(Os.Exited(_)) -> ""
+      | Left(error) -> "(b's output not read to its end: " <> Io.show(error) <> ")\n"
+    }
+
+// a's configuration given b as its one peer, at b's key and the port b
+// listens on: `ern config --peer-dir` lists no peer whose listen names port
+// 0.
+fn listed(a : String, b : String, port : Int) : Either(String, Unit) = {
+    let own <- configuration(a);
+    let peer <- configuration(b);
+    let key <- Either.fromOptional(Map.get(peer, "public-key"), b <> " has no public-key");
+    let entry =
+        Json.Object(Map.fromList([#("name", Json.Text("b")),
+                                  #("network-address",
+                                    Json.Text("127.0.0.1:" <> Int.toString(port))),
+                                  #("public-key", key)]));
+    let file = Path(a) <> Path("ernest.conf");
+    Fs.write(file,
+             String.toUtf8(Json.format(Json.Object(Map.put(own, "peers", Json.Array([entry]))))),
+             5000)
+        |> Either.mapLeft(fn(error) = Path.toString(file) <> " was not written: " <> Io.show(error))
+}
+
+// The fields of a directory's ernest.conf.
+fn configuration(directory : String) : Either(String, Map(String, Json.Value)) = {
+    let file = Path(directory) <> Path("ernest.conf");
+    let bytes <-
+        Fs.read(file, 5000)
+            |> Either.mapLeft(fn(error) =
+                                  Path.toString(file) <> " was not read: " <> Io.show(error));
+    match Json.parse(text(bytes)) {
+        Right(Json.Object(fields)) -> Right(fields)
+      | _ -> Left(Path.toString(file) <> " holds no JSON object")
+    }
+}
+
+// The node a's program run to its end, on the library's build and epx's
+// Erlang.
+fn ranOn(a : String) : Either(String, Os.Finished) = {
+    let arguments =
+        ["run",
+         "--config-dir",
+         a,
+         "--load-path",
+         "build",
+         "--libs-dir",
+         "erl",
+         "--main",
+         "TwoNodes.observed",
+         "test/build/two_nodes.erc"];
+    Os.run(Os.command("ern", arguments), 120000)
+        |> Either.mapLeft(fn(error) = "the node a did not run to its end: " <> Io.show(error))
+}
+
+// b stopped by ern stop, which returns once the node has ended.
+fn stopped(b : String) : Either(String, Unit) =
+    succeeded(["stop", "--config-dir", b])
+
+// `ern` run with the arguments, to its end with status 0.
+fn succeeded(arguments : List(String)) : Either(String, Unit) = {
+    let shown = "ern " <> String.join(arguments, " ");
+    match Os.run(Os.command("ern", arguments), 60000) {
+        Right(finished) when finished.status == 0 ->
+            Right(Unit)
+      | Right(finished) ->
+            Left(shown
+                     <> " ended with status "
+                     <> Int.toString(finished.status)
+                     <> ": "
+                     <> text(finished.stderr))
+      | Left(error) ->
+            Left(shown <> " did not run: " <> Io.show(error))
+    }
+}
+
+// The directory and everything under it removed, each directory's entries
+// first.
+fn removedTree(path : Path) : Either(Io.Error, Unit) = {
+    let entries <- Fs.list(path, 5000);
+    let _ <- List.tryMap(entries, fn(entry) = match entry.kind {
+        Fs.Directory -> removedTree(entry.path)
+      | _ -> Fs.remove(entry.path, 5000)
+    });
+    Fs.remove(path, 5000)
+}
+
+fn text(bytes : Bytes) : String =
+    String.fromUtf8Lossy(bytes)

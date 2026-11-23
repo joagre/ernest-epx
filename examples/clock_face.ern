@@ -54,11 +54,11 @@
 //
 //     ern build --source-root examples --build-root examples/build --load-path build \
 //         examples/clock_face.ern
-//     ern run --load-path build --libs-dir lib examples/build/clock_face.erc \
+//     ern run --load-path build --libs-dir erl examples/build/clock_face.erc \
 //         build/clock_face.ppm
-//     ern run --load-path build --libs-dir lib examples/build/clock_face.erc \
+//     ern run --load-path build --libs-dir erl examples/build/clock_face.erc \
 //         build/clock_face.ppm show
-//     ern run --load-path build --libs-dir lib examples/build/clock_face.erc \
+//     ern run --load-path build --libs-dir erl examples/build/clock_face.erc \
 //         build/clock_face.ppm live
 //
 

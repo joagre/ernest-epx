@@ -34,9 +34,9 @@
 //
 //     ern build --source-root examples --build-root examples/build --load-path build \
 //         examples/mandelbrot.ern
-//     ern run --load-path build --libs-dir lib examples/build/mandelbrot.erc \
+//     ern run --load-path build --libs-dir erl examples/build/mandelbrot.erc \
 //         build/mandelbrot.ppm
-//     ern run --load-path build --libs-dir lib examples/build/mandelbrot.erc \
+//     ern run --load-path build --libs-dir erl examples/build/mandelbrot.erc \
 //         build/mandelbrot.ppm show
 //
 

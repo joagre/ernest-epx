@@ -73,9 +73,9 @@
 //
 //     ern build --source-root examples --build-root examples/build --load-path build \
 //         examples/boids.ern
-//     ern run --load-path build --libs-dir lib examples/build/boids.erc \
+//     ern run --load-path build --libs-dir erl examples/build/boids.erc \
 //         build/boids.ppm
-//     ern run --load-path build --libs-dir lib examples/build/boids.erc \
+//     ern run --load-path build --libs-dir erl examples/build/boids.erc \
 //         build/boids.ppm show
 //
 

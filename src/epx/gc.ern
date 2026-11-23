@@ -31,8 +31,11 @@
 /// in place, and every process that holds it sees the change: a context
 /// sent in a message, or captured by a spawned function, is the same
 /// context there. `copy` makes a context that shares nothing with the
-/// first. A context lives while a process holds it, and the host frees it
-/// once none does: there is no `close`. It stays on the node that made it.
+/// first. A context lives while a process of its node holds it, and the
+/// host frees it once none does: there is no `close`. It stays on the node
+/// that made it, and a call given one the host has freed faults as one
+/// given a freed pixmap does (`Epx`), with epx's function and `badarg` in
+/// the cause.
 ///
 /// **Set while drawn.** A drawing function reads the keys it needs as it
 /// runs, and may read one more than once. A key another process sets

@@ -600,3 +600,17 @@ The tag fixed three files a copy does not take whole, and two had the same fault
 ## The template's v0.11.0
 
 *2026-11-23.* The floor rises to 0.11, written here by Ernest's session as a change across the repositories. `package.conf` names `ern 0.11.0` and takes the place of the Makefile's `ERN_VERSION` and `version` target; the Makefile, `CLAUDE.md` and `tools/docs.ern` are the template's `v0.11.0`'s (the template's log, *Packages*). epx and tree_db are named from `erl/` by `--libs-dir erl` and no longer linked under `lib/`, and the README says so, its archive's sentence among it. The release's host part, the examples' run lines and `THIRD_PARTY_LICENSES` are this repository's to change.
+
+## The floor is 0.11
+
+*2026-11-23.* Ernest's archive for its full review, `ern 0.11.0+93a13b13`, was installed under a prefix of its own, and `make test` passes on `479b1c6`, the template's `v0.11.0` as Ernest's session wrote it: 142 tests, the six examples and the documents. The rest of the rise is written before ernest-epx's full review begins, so that its readers meet none of what was known: the user's word, 2026-11-23.
+
+The sentences for the report's §6.5 are written as *A pixmap across nodes and under load* decided them. §6.5 now says that what the host holds for a captured value of a foreign type lives only while a process of that node reaches it, and that a foreign function given a value the host holds nothing for does what the host's function does. So §2, §7 and §11 say that a pixmap, a context and a window live while a process of its node holds it. §5 states the fault of a freed pixmap with `putPixel`'s cause, and that only an adapted address's function, run for a message from another node, can be given one, since §3.11 lets no value of a bound type cross but as such a function's capture.
+
+§10 and §12 state the same of a context and a window. The three pages say it in their paragraphs on a value's life.
+
+`"a" ++ "b"` is refused with the help ``write `<>` to concatenate``, Ernest's 251, so the one line of `language_feedback.md` goes.
+
+What the new layout left stale goes with it: the examples' run lines, `examples/README.md` and `assets/README.md` name epx and tree_db by `--libs-dir erl`; `THIRD_PARTY_LICENSES` says the archive's `ebin/` and `priv/` hold them; and the issue template's example is `ern 0.11.0`. Whether the archive carries epx's C compiled or its source is a named decision of milestone 11, taken with the release.
+
+The test of §2's and §5's new sentences is `test/two_nodes.ern`, a program run end to end. `ern test` runs a test as no node, so the test starts both: a bare node b on a port the host picks, and the node a's program, `observed`, run to its end, each from a directory under a temporary directory of the test's own, with b stopped by `ern stop`. On a, each case makes a pixmap and an adapted address whose function writes a pixel of it, and hands the address to a relay on b. While a process of a holds the pixmap, b's send writes the pixel. Once the one holder has ended, its `Down` seen before the send, the target faults with `foreign function epx:pixmap_put_pixel/4 raised error:badarg`. With that holder kept alive the test fails. What writing it met of Ernest's is three lines of `language_feedback.md`.

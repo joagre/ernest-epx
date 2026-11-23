@@ -41,9 +41,9 @@
 //
 //     ern build --source-root examples --build-root examples/build --load-path build \
 //         examples/sierpinski.ern
-//     ern run --load-path build --libs-dir lib examples/build/sierpinski.erc \
+//     ern run --load-path build --libs-dir erl examples/build/sierpinski.erc \
 //         build/sierpinski.ppm
-//     ern run --load-path build --libs-dir lib examples/build/sierpinski.erc \
+//     ern run --load-path build --libs-dir erl examples/build/sierpinski.erc \
 //         build/sierpinski.ppm show
 //
 

@@ -12,10 +12,12 @@
 /// opens the display `DISPLAY` names; where none can be opened, `open`
 /// faults.
 ///
-/// **A window's life.** A window lives while a process holds it, and the
-/// host frees it and takes it off the screen once none does; a window
-/// still open when the program ends goes with the program. `close` takes it
-/// off the screen at once. It stays on the node that made it.
+/// **A window's life.** A window lives while a process of its node holds
+/// it, and the host frees it and takes it off the screen once none does; a
+/// window still open when the program ends goes with the program. `close`
+/// takes it off the screen at once. It stays on the node that made it, and
+/// a call given one the host has freed faults as one given a freed pixmap
+/// does (`Epx`), with epx's function and `badarg` in the cause.
 ///
 /// **Shown later.** `show` and `showArea` hand the rectangle to epx's
 /// backend and answer before it is on the screen. The backend draws the

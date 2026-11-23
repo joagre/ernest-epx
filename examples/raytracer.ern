@@ -60,11 +60,11 @@
 //
 //     ern build --source-root examples --build-root examples/build --load-path build \
 //         examples/raytracer.ern
-//     time ern run --load-path build --libs-dir lib examples/build/raytracer.erc \
+//     time ern run --load-path build --libs-dir erl examples/build/raytracer.erc \
 //         build/raytracer.ppm 1
-//     time ern run --load-path build --libs-dir lib examples/build/raytracer.erc \
+//     time ern run --load-path build --libs-dir erl examples/build/raytracer.erc \
 //         build/raytracer.ppm 8
-//     ern run --load-path build --libs-dir lib examples/build/raytracer.erc \
+//     ern run --load-path build --libs-dir erl examples/build/raytracer.erc \
 //         build/raytracer.ppm 8 show
 //
 

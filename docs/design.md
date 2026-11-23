@@ -49,7 +49,7 @@ A pixmap is a rectangle of pixels held by epx outside any process. Its width, it
 
 A pixmap is not a value. A function that writes it changes it in place, and every process that holds it sees the change, a process it was sent to or that captured it among them. Nothing orders the writes of two processes but the order in which they run. epx takes no lock: two calls on one pixmap from two processes may interleave pixel by pixel, a read may see a write half done, and a function may read a clip half set (§4). `copy` makes a new pixmap, which shares nothing with the first.
 
-A pixmap lives while a process holds it or a sub-pixmap of it lives, and the host frees it once neither does; there is no `close`. A pixmap is bound to the node that made it (report §3.8, §3.11).
+A pixmap lives while a process of its node holds it or a sub-pixmap of it lives, and the host frees it once neither does; there is no `close`. A pixmap is bound to the node that made it (report §3.8, §3.11).
 
 `subPixmap` makes a sub-pixmap, a pixmap over the pixels of a rectangle of another, its parent: the rectangle cut to the parent (§4), the sub-pixmap's pixel at `0`, `0` the parent's at the cut rectangle's corner, its width and height the cut rectangle's, and its format the parent's. The two share the pixels: a write to either is read in the other, and two calls on the two interleave as two processes' calls on one pixmap do. A sub-pixmap taken of a sub-pixmap is cut to it, and is a sub-pixmap of every pixmap that one is a sub-pixmap of. Two pixmaps share pixels where one is a sub-pixmap of the other, or both are sub-pixmaps of one pixmap over rectangles that overlap.
 
@@ -134,6 +134,8 @@ An argument the library refuses faults the calling process before epx is called 
 
 Memory the host cannot allocate faults as a foreign function that raises does, with epx's function in the cause (report §7.4): a new pixmap's pixels, in `create`, `copy` and `toPpm`, with `Fault("foreign function epx:pixmap_create/3 raised error:badarg")` or `epx:pixmap_copy/1`'s; a sub-pixmap, in `subPixmap`, with `epx:pixmap_sub_pixmap/5`'s; and the bytes `getPixels` answers, in `getPixels` and `toPpm`, with `epx:pixmap_get_pixels/5`'s. `format` faults with `Fault("the pixmap's format is none of Format's")` on a pixmap that foreign code made in another format.
 
+A function given a pixmap the host has freed faults as a foreign function that raises does, with epx's function and `badarg` in the cause: `Fault("foreign function epx:pixmap_put_pixel/4 raised error:badarg")` in `putPixel`. Only an adapted address's function, run for a message from another node once no process of the pixmap's node holds it, can be given one (report §6.5).
+
 Nothing else faults but what §10 lists. A read outside the pixmap or its clip answers as §4 says, and a write outside the clip writes nothing.
 
 ## 6. The PPM writer
@@ -142,7 +144,7 @@ Nothing else faults but what §10 lists. A read outside the pixmap or its clip a
 
 ## 7. The context
 
-A context is epx's graphics context, of type `Context`: the colors, the styles and the widths the drawing functions draw with (§9). It is held by epx outside any process, as a pixmap is (§2). A setter changes it in place, and every process that holds it sees the change. `copy` makes a new context with the same keys, which shares nothing with the first. A context lives while a process holds it, and is bound to the node that made it (report §3.8, §3.11).
+A context is epx's graphics context, of type `Context`: the colors, the styles and the widths the drawing functions draw with (§9). It is held by epx outside any process, as a pixmap is (§2). A setter changes it in place, and every process that holds it sees the change. `copy` makes a new context with the same keys, which shares nothing with the first. A context lives while a process of its node holds it, and is bound to the node that made it (report §3.8, §3.11).
 
 A context has eight keys, each with a setter and a getter in `Epx.Gc`. A getter answers what its setter last set, or the key's default:
 
@@ -227,11 +229,11 @@ An argument the library refuses faults the calling process before epx is called 
 - a radius given to `drawRoundedRectangle` above 16,777,216: `Fault("a radius is beyond 16777216")`;
 - a `Color` with a channel outside 0 to 255, given to `setFillColor`, `setBorderColor` or `setForeground`: `Fault("a channel of a Color is outside 0 to 255")`.
 
-A getter of a style faults with `Fault("the context's style is none of Style's")` on a style that foreign code set and that is none of `Style`'s (§8). Memory the host cannot allocate for a new context faults as a foreign function that raises does, with epx's function in the cause: `Fault("foreign function epx:gc_create/0 raised error:badarg")`, or `epx:gc_copy/1`'s. Nothing else faults.
+A getter of a style faults with `Fault("the context's style is none of Style's")` on a style that foreign code set and that is none of `Style`'s (§8). Memory the host cannot allocate for a new context faults as a foreign function that raises does, with epx's function in the cause: `Fault("foreign function epx:gc_create/0 raised error:badarg")`, or `epx:gc_copy/1`'s. A function given a context the host has freed faults as one given a freed pixmap does (§5), with epx's function and `badarg` in the cause. Nothing else faults.
 
 ## 11. Windows
 
-`Epx.Window` shows pixmaps on the screen, each in a window, through epx's backend, a thread of epx's that draws on the display `DISPLAY` names. A window is epx's window, of type `Window` (§3). It is held by epx outside any process, as a pixmap is (§2). It lives while a process holds it, and the host frees it and takes it off the screen once none does; a window still open when the program ends goes with the program. It is bound to the node that made it (report §3.8, §3.11).
+`Epx.Window` shows pixmaps on the screen, each in a window, through epx's backend, a thread of epx's that draws on the display `DISPLAY` names. A window is epx's window, of type `Window` (§3). It is held by epx outside any process, as a pixmap is (§2). It lives while a process of its node holds it, and the host frees it and takes it off the screen once none does; a window still open when the program ends goes with the program. It is bound to the node that made it (report §3.8, §3.11).
 
 | Function | epx | What it does |
 |---|---|---|
@@ -274,7 +276,7 @@ An argument the library refuses faults the calling process before epx is called 
 
 `open` where no display can be opened faults with epx's cause, `Fault("foreign function epx:window_attach/1 raised error:{no_backend,default}")`, and where tree_db, which epx's application depends on, is not on the load path, with epx's cause from `epx:start/0`, a `badmatch` naming `tree_db.app`.
 
-Two processes that make the first `show` of one pixmap at once may each find it not attached, and the second to attach it faults with `Fault("foreign function epx:pixmap_attach/1 raised error:badarg")`. Or one may find it attached and have its draw reach the backend before the other's attach, which ends the node with a segmentation fault (`epx_bugs.md` 44). A program shows a pixmap from one process before others show it. Nothing else faults.
+Two processes that make the first `show` of one pixmap at once may each find it not attached, and the second to attach it faults with `Fault("foreign function epx:pixmap_attach/1 raised error:badarg")`. Or one may find it attached and have its draw reach the backend before the other's attach, which ends the node with a segmentation fault (`epx_bugs.md` 44). A program shows a pixmap from one process before others show it. A function given a window or a pixmap the host has freed faults as §5 says, with epx's function and `badarg` in the cause. Nothing else faults.
 
 ## Glossary
 

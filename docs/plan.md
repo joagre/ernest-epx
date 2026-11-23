@@ -6,19 +6,19 @@ Read *Where we are* first; the milestones to come follow in order, and the table
 
 ## Where we are
 
-The library is done: a 2-D library of pixmaps, pixels and the drawing functions, with its six examples, and no more of it is planned. Its last release is 0.2.0, 2026-10-25. The floor is 0.10, and epx is pinned at `3fdacef`.
+The library is done: a 2-D library of pixmaps, pixels and the drawing functions, with its six examples, and no more of it is planned. Its last release is 0.2.0, 2026-10-25. The floor is 0.11, and epx is pinned at `3fdacef`. The commits since `1f462f6` stay unpushed until Ernest releases 0.11.0, on the user's word.
 
-What is left: the release at Ernest's launch, milestone 11, with the sentences for the report's §6.5; and the defects epx has not fixed, milestone 9.
+What is left: the full review and the release at Ernest's launch, milestone 11; and the defects epx has not fixed, milestone 9.
 
 ## Milestone 11: the release at Ernest's launch
 
-The floor rises to the launch's minor, 0.11 or 0.12 as Ernest names it, when the reviews of Ernest's MVP 4.4 begin. Ernest's release is tagged; the same week ernest-template releases, then this library, then ernest-httpd; and the site, which lists the library, goes live last. Each step comes on the user's word. The release does not wait on milestone 9. Decided 2026-11-05 (the log's *The release at the launch*). The release is 0.3.0, since it adds `subPixmap`. Decided 2026-11-11 (the log's *The release read for readiness*).
+The full review comes first, run by [`full_review.md`](full_review.md) on the user's word, as Ernest's MVP 4.4 asks of each application.
 
-With the floor's rise, the sentences for the report's §6.5, which the launch's release brings. A pixmap, a context and a window each live while "a process of its node" holds it, in the design's §2, §7 and §11 and on the three pages. §5, §10 and §12 state that a function given one the host has freed faults with epx's `badarg` in the cause, citing §6.5. A test on two nodes holds both. Decided 2026-11-17 (the log's *A pixmap across nodes and under load*).
+The release follows Ernest's: Ernest's release is tagged; the same week ernest-template releases, then this library, then ernest-httpd; and the site, which lists the library, goes live last. Each step comes on the user's word. The release does not wait on milestone 9. Decided 2026-11-05 (the log's *The release at the launch*). The release is 0.3.0, since it adds `subPixmap`. Decided 2026-11-11 (the log's *The release read for readiness*).
 
-With the floor's rise too, the one line of `language_feedback.md` is checked against the archive: `++` is refused with the help ``write `<>` to concatenate``, Ernest's 251, and the line goes, the log citing the number, and the file with it (the log's *The suite on the 0.11.0 development archive*).
+A named decision, the user's, with the release: the archive `make release` writes carries epx's `priv/` with its C compiled on the machine that made the archive, or epx's C source and a target that compiles it where the archive is unpacked.
 
-Done 2026-11-10: the floor is 0.10, with the template's `v0.10.0` (the log's *The floor is 0.10*).
+Done 2026-11-10: the floor is 0.10, with the template's `v0.10.0` (the log's *The floor is 0.10*). Done 2026-11-23: the floor is 0.11, with the template's `v0.11.0`; the sentences for the report's §6.5 and their test on two nodes; and the `++` line of `language_feedback.md` gone, Ernest's 251 (the log's *The template's v0.11.0*, *The floor is 0.11*).
 
 ## Milestone 9: what epx has not fixed, after 0.2.0
 
