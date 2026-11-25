@@ -298,15 +298,15 @@ let startingFlock : Flock = {
     Flock(=leaders, =followers, =seed)
 }
 
-// The count of boids drawn from the seed, and the seed after them.
+// The seed after the count of boids drawn from it, and the boids.
 fn hatchedFrom(seed : Random.Seed, count : Int) : #(Random.Seed, List(Boid)) =
     List.mapFold(List.range(1, count), seed, fn(seed, _) = hatched(seed))
 
-// A boid drawn from the seed, and the seed after it.
+// The seed after a boid drawn from it, and the boid.
 fn hatched(seed : Random.Seed) : #(Random.Seed, Boid) = {
-    let #(across, seed) = Random.nextFloat(seed);
-    let #(down, seed) = Random.nextFloat(seed);
-    let #(turn, seed) = Random.nextFloat(seed);
+    let #(seed, across) = Random.nextFloat(seed);
+    let #(seed, down) = Random.nextFloat(seed);
+    let #(seed, turn) = Random.nextFloat(seed);
     let place = Vector(x = across * span, y = down * span);
     #(seed, Boid(=place, velocity = polar(2.0 * Float.pi * turn, slowest)))
 }
@@ -323,10 +323,11 @@ fn step(flock : Flock) : Flock = {
     Flock(=leaders, =followers, =seed)
 }
 
-// The leader a step further and the seed after it: its heading turned by a
-// random amount at the fastest speed, and back from the edges.
+// The seed after the leader's turn is drawn, and the leader a step further:
+// its heading turned by a random amount at the fastest speed, and back from
+// the edges.
 fn wandered(seed : Random.Seed, leader : Boid) : #(Random.Seed, Boid) = {
-    let #(turn, seed) = Random.nextFloat(seed);
+    let #(seed, turn) = Random.nextFloat(seed);
     let heading =
         Float.atan2(leader.velocity.y, leader.velocity.x) + wanderTurn * (2.0 * turn - 1.0);
     #(seed, moved(leader, polar(heading, fastest) + fromEdges(leader.place)))
