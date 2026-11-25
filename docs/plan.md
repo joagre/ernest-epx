@@ -8,7 +8,7 @@ Read *Where we are* first; the milestones to come follow in order, and the table
 
 The library is done: a 2-D library of pixmaps, pixels and the drawing functions, with its six examples, and no more of it is planned. Its last release is 0.2.0, 2026-10-25, and the full review is done. The floor is 0.11, and epx is pinned at `3fdacef`. The commits since `1f462f6` stay unpushed until Ernest releases 0.11.0, on the user's word.
 
-What is left: the full review and the release at Ernest's launch, milestone 11; and the defects epx has not fixed, milestone 9.
+What is left: the release at Ernest's launch, milestone 11; and the defects epx has not fixed, milestone 9.
 
 ## Milestone 11: the release at Ernest's launch
 
