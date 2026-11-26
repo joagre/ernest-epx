@@ -43,9 +43,11 @@ fn ranWith(environment : List(#(String, String))) : Either(String, String) = {
          "--libs-dir",
          "erl",
          "--main",
-         "NoBackend.opened",
+         "opened",
          "test/build/no_backend.erc"];
-    match Os.run(Os.Command(..Os.command("ern", arguments), =environment), 60000) {
+    match Os.run(Os.Command(..Os.command("ern", arguments),
+                            environment = Os.Inherited(environment)),
+                 60000) {
         Right(finished) when finished.status == 0 ->
             Right(String.fromUtf8Lossy(finished.stdout))
       | Right(finished) ->

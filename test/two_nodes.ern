@@ -202,8 +202,8 @@ fn ranOnTwoNodes(root : Path) : Either(String, Ran) = {
     Right(Ran(a = run, b = wrote))
 }
 
-// `ern config` run with the arguments, to its end.
-fn configured(arguments : List(String)) : Either(String, Unit) =
+// `ern config` run with the arguments, to its end: what it printed.
+fn configured(arguments : List(String)) : Either(String, String) =
     succeeded(["config"] <> arguments)
 
 // The port b listens on, from the line `listening on 127.0.0.1:port` it
@@ -246,23 +246,32 @@ fn rest(node : Address(Os.ProgramMsg)) : String =
       | Left(error) -> "(b's output not read to its end: " <> Io.show(error) <> ")\n"
     }
 
-// a's configuration given b as its one peer, at b's key and the port b
-// listens on: `ern config --peer-dir` lists no peer whose listen names port
-// 0.
+// a's configuration given b as its one peer, at the public key `ern config`
+// prints for b and the port b listens on: `ern config --peer-dir` lists no
+// peer whose listen names port 0.
 fn listed(a : String, b : String, port : Int) : Either(String, Unit) = {
     let own <- configuration(a);
-    let peer <- configuration(b);
-    let key <- Either.fromOptional(Map.get(peer, "public-key"), b <> " has no public-key");
+    let key <- publicKey(b);
     let entry =
         Json.Object(Map.fromList([#("name", Json.Text("b")),
                                   #("network-address",
                                     Json.Text("127.0.0.1:" <> Int.toString(port))),
-                                  #("public-key", key)]));
+                                  #("public-key", Json.Text(key))]));
     let file = Path(a) <> Path("ernest.conf");
     Fs.write(file,
              String.toUtf8(Json.format(Json.Object(Map.put(own, "peers", Json.Array([entry]))))),
              5000)
         |> Either.mapLeft(fn(error) = Path.toString(file) <> " was not written: " <> Io.show(error))
+}
+
+// The public key `ern config` prints for b's directory, which holds b's
+// private key.
+fn publicKey(b : String) : Either(String, String) = {
+    let printed <- configured(["--config-dir", b]);
+    if String.isEmpty(printed) then
+        Left("ern config --config-dir " <> b <> " printed nothing")
+    else
+        Right(printed)
 }
 
 // The fields of a directory's ernest.conf.
@@ -290,7 +299,7 @@ fn ranOn(a : String) : Either(String, Os.Finished) = {
          "--libs-dir",
          "erl",
          "--main",
-         "TwoNodes.observed",
+         "observed",
          "test/build/two_nodes.erc"];
     Os.run(Os.command("ern", arguments), 120000)
         |> Either.mapLeft(fn(error) = "the node a did not run to its end: " <> Io.show(error))
@@ -298,14 +307,14 @@ fn ranOn(a : String) : Either(String, Os.Finished) = {
 
 // b stopped by ern stop, which returns once the node has ended.
 fn stopped(b : String) : Either(String, Unit) =
-    succeeded(["stop", "--config-dir", b])
+    succeeded(["stop", "--config-dir", b]) |> Either.map(fn(_) = Unit)
 
-// `ern` run with the arguments, to its end with status 0.
-fn succeeded(arguments : List(String)) : Either(String, Unit) = {
+// `ern` run with the arguments, to its end with status 0: what it printed.
+fn succeeded(arguments : List(String)) : Either(String, String) = {
     let shown = "ern " <> String.join(arguments, " ");
     match Os.run(Os.command("ern", arguments), 60000) {
         Right(finished) when finished.status == 0 ->
-            Right(Unit)
+            Right(String.fromUtf8Lossy(finished.stdout))
       | Right(finished) ->
             Left(shown
                      <> " ended with status "

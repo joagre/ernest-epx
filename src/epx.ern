@@ -12,10 +12,11 @@
 /// and when it is run, and epx's `ebin` directory when it is run, which
 /// `ern run` and `ern test` take by `--libs-dir` from the directory that
 /// holds epx; epx finds its NIF in the `priv` directory beside its `ebin`.
-/// Run without epx's `ebin`, or with it and without its NIF, a call faults
-/// with a cause such as `foreign function epx:pixmap_create/3 raised
-/// error:undef`, the host writing first that it failed to load the NIF
-/// where that is missing.
+/// Run without epx's `ebin`, a call faults with a cause such as `foreign
+/// function epx:pixmap_create/3: no module epx on the load path`. Run with it
+/// and without its NIF, a call faults with a cause such as `foreign function
+/// epx:pixmap_create/3 raised error:undef`, the host writing first that it
+/// failed to load the NIF.
 ///
 /// **A pixmap's life.** A pixmap lives while a process of its node holds it or
 /// a sub-pixmap of it lives, and the host frees it once neither does: there is
