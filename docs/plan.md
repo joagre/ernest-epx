@@ -2,11 +2,11 @@
 
 The roadmap: what will be built, in what order, and what is built already. Why anything is the way it is belongs to [`log.md`](log.md), and how the program is arranged to [`design.md`](design.md).
 
-Read *Where we are* first; the milestones to come follow in order, and the table of the finished ones ends the page. A gap stands in the milestone whose item closes it, and a decision the user must make stands in its milestone as a named decision, never as "open".
+Read *Where we are* first; the milestones to come follow in order, and the table of the finished ones ends the page. A gap stands in the milestone whose item closes it, and a decision the user must make stands as `CLAUDE.md`'s *The work* says.
 
 ## Where we are
 
-The library is done: a 2-D library of pixmaps, pixels and the drawing functions, with its six examples, and no more of it is planned. Its last release is 0.2.0, 2026-10-25, and the full review is done. The floor is 0.11, and epx is pinned at `3fdacef`. The commits since `1f462f6` stay unpushed until Ernest releases 0.11.0, on the user's word.
+The library is done: a 2-D library of pixmaps, pixels and the drawing functions, with its six examples, and no more of it is planned. Its last release is 0.2.0, 2026-10-25, and the full review is done. The floor is 0.11, and epx is pinned at `3fdacef`.
 
 What is left: the release at Ernest's launch, milestone 11; and the defects epx has not fixed, milestone 9.
 
@@ -16,7 +16,7 @@ The release follows Ernest's: Ernest's release is tagged; the same week ernest-t
 
 A named decision, the user's, with the release: the archive `make release` writes carries epx's `priv/` with its C compiled on the machine that made the archive, or epx's C source and a target that compiles it where the archive is unpacked.
 
-Done 2026-11-23: the floor is 0.11, with the template's `v0.11.0`; the sentences for the report's §6.5 and their test on two nodes; and the `++` line of `language_feedback.md` gone, Ernest's 251 (the log's *The template's v0.11.0*, *The floor is 0.11*). Done 2026-11-23: the full review, its findings fixed, dropped, or left for the template and Ernest (the log's *The full review*).
+Done 2026-11-23: the floor is 0.11, with the template's `v0.11.0`; the sentences for the report's §6.5 and their test on two nodes; and the `++` line of `language_feedback.md` gone, Ernest's 251 (the log's *The template's v0.11.0*, *The floor is 0.11*). Done 2026-11-23: the full review, its findings fixed, dropped, or left for the template and Ernest (the log's *The full review*). Done 2026-11-27: the template's `v0.11.0` from its tag (the log's *The template's tag v0.11.0*).
 
 ## Milestone 9: what epx has not fixed, after 0.2.0
 
