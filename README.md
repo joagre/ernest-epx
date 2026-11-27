@@ -36,7 +36,7 @@ make examples
 
 The window shows a pixmap on the screen and takes nothing back from it, nothing of epx's events. Epx is a library and not a program: a program adds it to its load path, as *Using it* says.
 
-Its modules are `Epx`, over pixmaps and the drawing functions, `Epx.Gc`, over the graphics context they draw with, and `Epx.Window`, over the window that shows a pixmap. Their pages stand in the release's archive from 0.3.0 on: `docs/modules/epx.md`, `docs/modules/epx/gc.md` and `docs/modules/epx/window.md`, and the manual pages under `docs/man/man3/`, which `man -M docs/man Ernest.Epx.Gc` and the like read. In a checkout they stand under `build/` once `make doc` has written them. The last release is 0.2.0, and a checkout is the coming 0.3.0, which adds `subPixmap`.
+Its modules are `Epx`, over pixmaps and the drawing functions, `Epx.Gc`, over the graphics context they draw with, and `Epx.Window`, over the window that shows a pixmap. Their pages stand in the release's archive from 0.3.0 on: `docs/modules/epx.md`, `docs/modules/epx/gc.md` and `docs/modules/epx/window.md`, and the manual pages under `docs/man/man3/`, which `man -M docs/man Ernest.Epx.Gc` and the like read. In a checkout `make doc` writes them under `build/doc/` and `build/man/`. The last release is 0.2.0, and a checkout is the coming 0.3.0, which adds `subPixmap`.
 
 ## Using it
 
@@ -49,7 +49,7 @@ ern run --load-path <repo>/build --libs-dir <repo>/erl main.erc
 
 `main.ern` is a module whose `export fn main() : Unit` is the program's entry point, as Ernest's guide has it; without the `export`, `ern run` finds no `Main.main`.
 
-The archive `make release` writes, built on Linux x86-64 with the NIF compiled there, is a package as Ernest's report §11.9 has one: `epx-<version>/` holds `package.conf`, `VERSION`, `src/` and `build/`, and epx's compiled Erlang in `ebin/`, with epx's `priv/` beside it. A program names it by an entry of its own `package.conf`, with its name, its version and its digest, the checksum published beside the tag, and puts the archive under its `lib/`; `ern unpack` unpacks it there, `ern build` builds it, and a run loads it with no option. The archive's `make examples` stops, since the examples run from a clone.
+The archive `make release` writes, built on Linux x86-64 with the NIF compiled there, is a package as Ernest's report §11.9 has one: `epx-<version>/` holds `package.conf`, `VERSION`, `src/` and `build/`, and epx's compiled Erlang in `ebin/`, with epx's NIF beside it, `priv/epx_nif.so`, the one file of epx's `priv/` the library loads. A program names it by an entry of its own `package.conf`, with its name, its version and its digest, the checksum published beside the tag, and puts the archive under its `lib/`; `ern unpack` unpacks it there, `ern build` builds it, and a run loads it with no option. The archive's `make examples` stops, since the examples run from a clone.
 
 No published archive is such a package yet. The archive of 0.2.0, published beside its tag, https://github.com/joagre/ernest-epx/releases/download/v0.2.0/epx-0.2.0.tar.gz, was built on `ern 0.5` and runs on it alone: it holds no `package.conf`, no `VERSION` and no pages, so `ern unpack` refuses it. Until 0.3.0 is published, a program uses the library from a clone, as above.
 
@@ -59,14 +59,14 @@ It needs [Ernest](https://ernest-lang.org) on your `PATH`, of the release `packa
 
 ```
 make            # builds: epx under erl/ by its own make, then the library compiled
-make test       # the tests, test/, the examples and the documents' checks,
-                # each as the Makefile's header lists it
+make test       # the tests, test/, the examples, a dependent's build of the library
+                # and the documents' checks, each as the Makefile's header lists it
 make examples   # each program of examples/ built and run, what it writes under build/examples/
 make release    # with a release of ern and each file it carries committed: the
                 # archive, build/epx-VERSION.tar.gz, and its checksum beside it
 ```
 
-Clone with `--recursive`: epx is a git submodule under `erl/`, which `make lib` builds there by its own `make`, its NIF among it, with its `ebin` and `priv`, which the tests and the examples take by `--libs-dir erl`. `lib/` holds the packages `package.conf` names, and it names none. epx's NIF needs a C compiler and the X11 and xcb headers, and epx's own `make` prints warnings from its C and Erlang sources, which are expected. On a machine without `pkg-config` it also prints `pkg-config: not found`, also expected: epx then builds no Wayland backend, which it builds only where `pkg-config` finds Wayland's headers. `make doc` writes the module pages, CommonMark, and the manual pages, roff, under `build/`; `make format` lays the modules out, and `make clean` removes what `ern` built and what `make lib` unpacked under `lib/`, and leaves what epx's own `make` built under `erl/`.
+Clone with `--recursive`: epx is a git submodule under `erl/`, which `make lib` builds there by its own `make`, its NIF among it, with its `ebin` and `priv`, which the tests and the examples take by `--libs-dir erl`. `lib/` holds the packages `package.conf` names, and it names none. epx's NIF needs a C compiler and the X11 and xcb headers, and epx's own `make` prints warnings from its C and Erlang sources, which are expected. On a machine without `pkg-config` it also prints `pkg-config: not found`, also expected: epx then builds no Wayland backend, which it builds only where `pkg-config` finds Wayland's headers. `make doc` writes the module pages, CommonMark, under `build/doc/`, and the manual pages, roff, under `build/man/`; `make format` lays the modules out, and `make clean` removes what `ern` built and what `make lib` unpacked under `lib/`, and leaves what epx's own `make` built under `erl/`.
 
 ## The documents
 

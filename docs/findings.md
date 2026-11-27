@@ -1,10 +1,6 @@
 # Findings
 
-What is left of the full review of 2026-11-23, at `aeeb37d`, on `ern 0.11.0+93a13b13`, run as [`full_review.md`](full_review.md) runs it, with the readers K, C, D and W. Its other findings were fixed, dropped or carried to `language_feedback.md` (`log.md`, *The full review*), and the readers' lists stand whole in `822a2b1`. What stays is the template's, filed on its tracker, and two things that wait for the user.
-
-## The template's
-
-- D1's means: ernest-template#5, filed whole. 0.3.0 waits on it (`plan.md`, milestone 11).
+What is left of the full review of 2026-11-23, at `aeeb37d`, on `ern 0.11.0+93a13b13`, run as [`full_review.md`](full_review.md) runs it, with the readers K, C, D and W. Its other findings were fixed, dropped or carried to `language_feedback.md` (`log.md`, *The full review*), and the readers' lists stand whole in `822a2b1`. What stays is two things that wait for the user.
 
 ## For the user
 
