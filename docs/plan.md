@@ -14,7 +14,7 @@ What is left: the release at Ernest's launch, milestone 11; and the defects epx 
 
 The release follows Ernest's: Ernest's release is tagged; the same week ernest-template releases, then this library, then ernest-httpd; and the site, which lists the library, goes live last. Each step comes on the user's word. The release does not wait on milestone 9. Decided 2026-11-05 (the log's *The release at the launch*). Ernest's release is 0.12.0, and the floor rises to 0.12 on the candidate archive Ernest's session gives, where the line of `language_feedback.md` that points at Ernest's issue 1 is checked; that commit is pushed once 0.12.0 is published. Decided 2026-11-28 (the log's *Ernest's 0.12.0 at the launch*).
 
-The release is 0.3.0, since it adds `subPixmap`. Decided 2026-11-11 (the log's *The release read for readiness*). The archive's `priv/` carries epx's NIF alone, by the Makefile's `ERL_PRIV` (ernest-template#5); and the day 0.3.0 is published the 0.2.0 archive comes off its release on GitHub, on the user's word; `epx_bugs.md`'s 45 is filed at epx's tracker on the user's word too. Decided 2026-11-23 (the log's *The full review*).
+The release is 0.3.0, since it adds `subPixmap`. Decided 2026-11-11 (the log's *The release read for readiness*). The archive's `priv/` carries epx's NIF alone, by the Makefile's `ERL_PRIV` (ernest-template#5); and the day 0.3.0 is published the 0.2.0 archive comes off its release on GitHub, on the user's word. Decided 2026-11-23 (the log's *The full review*).
 
 The archive `make release` writes carries epx's NIF compiled on the machine that made it, and not epx's C source. Decided 2026-11-28 (the log's *The NIF compiled*).
 
@@ -23,6 +23,8 @@ Done 2026-11-23: the floor is 0.11, with the template's `v0.11.0`; the sentences
 ## Milestone 9: what epx has not fixed, after 0.2.0
 
 Each defect of `epx_bugs.md` left, 33's clamp of a channel and 39 to 45, goes as a commit of epx's fixes it and the pin moves; a fix that changes what the design states changes the design first, §2, §4, §5, §9, §11 or §12, then the page and the test. No release waits on one. Decided 2026-10-23 (the log's *The release waits on Ernest alone*). A release after the launch's follows a commit of epx's that moves the pin. Each move of the pin runs `make probe` on a display (design §11). Decided 2026-11-28 (the log's *The window's probe kept*).
+
+Each defect goes to epx as a pull request of ours, built in a clone of epx outside this repository: 45 first, in place of an issue, then those of issues 6 to 12 one at a time, each on the user's word, as are the fork, each push and each pull request. Decided 2026-11-28 (the log's *Pull requests for epx*).
 
 The seven are filed at epx's tracker, 2026-11-17, its issues 6 to 12 as `epx_bugs.md` names them, so that their author has each: 42 and 44 first, since each takes the node down within the library's bounds. A fix of 42 changes §2, §4 and §11 first, one of 44 §12, and one of 43 §9. Decided 2026-11-17 (the log's *A pixmap across nodes and under load*, *The calls from many processes*, *The reports filed at epx's tracker*).
 
