@@ -46,14 +46,10 @@
 /// its picture.
 ///
 /// **The close button.** A window reads no key and no button, and its close
-/// button does not close it. epx sends the process that opened the window a
-/// message no Ernest type names. A `receive` whose patterns each name a
-/// constructor leaves that message in the mailbox, where it stays; one whose
-/// pattern is a variable takes it as a message of the mailbox's type, and the
-/// program then holds a value that is none of that type's. So the process that
-/// opens a window must not `receive` with a variable pattern: a program opens a
-/// window in a process that receives nothing, or whose patterns each name a
-/// constructor, and closes it with `close`.
+/// button does nothing. epx sends what it sends of a window to the process that
+/// made it, a process of the library's own that ended once `open` had the
+/// window, so that no process takes it: a program receives as it would without
+/// a window, and closes the window with `close`.
 ///
 /// **Bounds.** A window's coordinates are from -32767 to 32767, and its
 /// width and height from 1 to 32767, one below 1 being 1. The place and
@@ -115,6 +111,14 @@
 /// since 0.2.0
 
 //
+// Types
+//
+
+// What `open` asks of the opener, the process of the library's own that
+// makes the window: the window, answered once it is made (design §11).
+type OpenerMsg = Open(Reply(Epx.Window))
+
+//
 // Opening and closing a window
 //
 
@@ -134,7 +138,9 @@
 /// function epx:window_attach/1 raised error:{no_backend,default}`, epx
 /// writing a warning report on standard error first. Faults where epx opens
 /// no backend that shows a window, with the cause `epx opened no backend
-/// that shows a window`.
+/// that shows a window`. Standard error carries either of these two faults
+/// twice: the process of the library's own that makes the window faults
+/// first, and then the caller, whose line names that process as its callee.
 ///
 /// ### Examples
 ///
@@ -146,10 +152,28 @@ export fn open(x : Int, y : Int, width : Int, height : Int) : Epx.Window = {
     let top = windowCoordinate(y);
     let columns = windowExtent(width);
     let rows = windowExtent(height);
+    // Made in the opener, which ends once it has answered, so that what epx
+    // sends of the window reaches no mailbox; the opener's fault faults
+    // `open` with its cause (design §11, §12).
+    let opener = spawn(fn() = answerOpen(left, top, columns, rows));
+    Address.callForever(opener, Open)
+}
+
+// The opener: it takes `open`'s request, answers it with the window it
+// makes, and ends (design §11).
+fn answerOpen(x : Int, y : Int, width : Int, height : Int) : Unit receiving OpenerMsg =
+    receive {
+        Open(reply) -> answer(reply, makeWindow(x, y, width, height))
+    }
+
+// The window made on the screen in the opener, epx's application started
+// first, its size fixed, and a fault where the backend shows nothing
+// (design §11, §12).
+fn makeWindow(x : Int, y : Int, width : Int, height : Int) : Epx.Window = {
     rawStart();
-    // No event flag: epx sends the window's maker no key and no button,
-    // its close button alone excepted (design §11).
-    let window = rawCreate(left, top, columns, rows);
+    // No event flag: epx sends the opener, the window's maker, no key and
+    // no button, its close button alone excepted (design §11).
+    let window = rawCreate(x, y, width, height);
     // Attached before the backend is read, so that a display epx could not
     // open faults with epx's own cause (design §12).
     rawAttach(window);
@@ -159,10 +183,10 @@ export fn open(x : Int, y : Int, width : Int, height : Int) : Epx.Window = {
         // The size hints epx's own askpass window sets, which the window
         // manager reads as a window it may not resize (design §11).
         rawAdjustSize(window,
-                      [#(Foreign.atom("min_width"), columns),
-                       #(Foreign.atom("max_width"), columns),
-                       #(Foreign.atom("min_height"), rows),
-                       #(Foreign.atom("max_height"), rows)]);
+                      [#(Foreign.atom("min_width"), width),
+                       #(Foreign.atom("max_width"), width),
+                       #(Foreign.atom("min_height"), height),
+                       #(Foreign.atom("max_height"), height)]);
         window
     }
 }
