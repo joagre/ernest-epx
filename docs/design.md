@@ -264,7 +264,7 @@ epx chooses the backend, and the library does not: the one `EPX_BACKEND` names, 
 
 The copy off the screen takes four bytes a pixel of the X server's memory, and a window whose copy the server cannot allocate shows nothing. Each request costs the backend a copy of the whole window to the screen and a round trip to the X server: requests made faster than the backend draws them wait in epx's queue, and are drawn after the program has gone on.
 
-`make test` runs with or without a display, and no test opens a window that shows. §12's refusals come before epx is called and are tested, those of `showArea` on a window `window_create/4` makes with no display, and so are `open`'s two faults, on epx's backend `none` and on a `DISPLAY` that names no X server; the rest of this section and of §12 is tried by hand before a release (`release.md`).
+`make test` runs with or without a display, and no test opens a window that shows. §12's refusals come before epx is called and are tested, those of `showArea` on a window `window_create/4` makes with no display, and so are `open`'s two faults, on epx's backend `none` and on a `DISPLAY` that names no X server; the rest of this section and of §12 is tried by hand before a release (`release.md`). `make probe`, run on a display, opens a window by `open` and makes a second itself, asks epx for a sync of the first and then of the second, and passes where the first message to reach it within 10 seconds is the second's `{epx_event, Window, synced}`. It runs before a release and at each move of epx's pin.
 
 ## 12. What the window functions fault
 

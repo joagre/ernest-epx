@@ -448,3 +448,19 @@ clean:
 	    done; \
 	done
 	rm -f lib/.unpack
+
+# This library's own target. probe/window.ern built against the library and
+# run on a display, which passes where nothing epx sends of a window reaches
+# the program that opened it (design §11). It runs in a checkout alone, since
+# an archive carries no probe/, and builds in a directory of mktemp's removed
+# however the step ends; the probe's status is make's.
+.PHONY: probe
+
+probe: all
+	@test -d probe || \
+	    { echo "make probe runs in a checkout of $(NAME), and this directory has no probe/"; exit 1; }
+	$(ERN) format --check probe
+	@built=$$(mktemp -d) || exit 1; \
+	trap 'rm -rf "$$built"' EXIT; trap 'exit 1' HUP INT TERM; \
+	$(ERN) build --source-root probe --build-root "$$built" --load-path build probe && \
+	$(ERN) run --load-path build $(RUN_LIBS) "$$built/window.erc"

@@ -22,7 +22,7 @@ Done 2026-11-23: the floor is 0.11, with the template's `v0.11.0`; the sentences
 
 ## Milestone 9: what epx has not fixed, after 0.2.0
 
-Each defect of `epx_bugs.md` left, 33's clamp of a channel and 39 to 45, goes as a commit of epx's fixes it and the pin moves; a fix that changes what the design states changes the design first, §2, §4, §5, §9, §11 or §12, then the page and the test. No release waits on one. Decided 2026-10-23 (the log's *The release waits on Ernest alone*). A release after the launch's follows a commit of epx's that moves the pin.
+Each defect of `epx_bugs.md` left, 33's clamp of a channel and 39 to 45, goes as a commit of epx's fixes it and the pin moves; a fix that changes what the design states changes the design first, §2, §4, §5, §9, §11 or §12, then the page and the test. No release waits on one. Decided 2026-10-23 (the log's *The release waits on Ernest alone*). A release after the launch's follows a commit of epx's that moves the pin. Each move of the pin runs `make probe` on a display (design §11). Decided 2026-11-28 (the log's *The window's probe kept*).
 
 The seven are filed at epx's tracker, 2026-11-17, its issues 6 to 12 as `epx_bugs.md` names them, so that their author has each: 42 and 44 first, since each takes the node down within the library's bounds. A fix of 42 changes §2, §4 and §11 first, one of 44 §12, and one of 43 §9. Decided 2026-11-17 (the log's *A pixmap across nodes and under load*, *The calls from many processes*, *The reports filed at epx's tracker*).
 

@@ -8,7 +8,8 @@ What a release runs to be ready, and nothing else. Between releases a change run
    - the window covered and uncovered, minimized and brought back, and resized by its corner and maximized, which its fixed size refuses;
    - whitted with `8 16 show`, boids' `show` and the clock face's `live`, watched for flicker and torn frames, and the gasket's `show`, whole at its first draw and gone at once on Enter;
    - the title bar, and the name and icon the desktop gives the window, which has no title;
-   - a run with neither `DISPLAY` nor `WAYLAND_DISPLAY` set, on the framebuffer, and what it puts on the screen.
+   - a run with neither `DISPLAY` nor `WAYLAND_DISPLAY` set, on the framebuffer, and what it puts on the screen;
+   - `make probe`, which passes where nothing epx sends of a window reaches the program that opened it (design §11).
 3. **The readers** of [`full_review.md`](full_review.md), run as it runs them, with its briefs: for a release before the program is first recommended to others, K, the cold reader; from that release on, C, the code reader, beside it, over `src/`.
 4. **The findings**, sorted and worked as [`full_review.md`](full_review.md)'s *The findings* says.
 5. **The round:** once the findings are fixed, K again over the diff, from the commit the review started on to the release's commit, of what it reads: the lines the review's own fixes wrote there and no reader has read. The session reads the code's lines back as each agent returns them (CLAUDE.md, *Honest reports*).

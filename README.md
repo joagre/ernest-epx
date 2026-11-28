@@ -62,6 +62,7 @@ make            # builds: epx under erl/ by its own make, then the library compi
 make test       # the tests, test/, the examples, a dependent's build of the library
                 # and the documents' checks, each as the Makefile's header lists it
 make examples   # each program of examples/ built and run, what it writes under build/examples/
+make probe      # on a display, in a checkout: what epx sends of a window tried (design §11)
 make release    # with a release of ern and each file it carries committed: the
                 # archive, build/epx-VERSION.tar.gz, and its checksum beside it
 ```

@@ -1,0 +1,108 @@
+//
+// Window: what epx sends of a window `Epx.Window.open` made
+//
+// epx sends what it sends of a window, its sync answers and its events, to
+// the process that made it. `open` makes its window in a process of the
+// library's own, which has ended by the time `open` answers, so that none of
+// it reaches the program. The probe opens window A by `open`, makes window B
+// in its own process, asks epx for a sync of A and then of B, and takes the
+// first message that reaches it: B's synced passes, and anything else faults
+// with what it was. It takes no arguments and runs on a display, as make
+// probe runs it.
+//
+
+// design §11: epx's backend answers the syncs in the order it takes them,
+// each to the process that made the window, so that where B's synced is the
+// first message to reach the probe, nothing of A's, whose sync came first,
+// reached it.
+export fn main() : Unit receiving Foreign.Term = {
+    let opened = Epx.Window.open(100, 100, 64, 64);
+    let made = madeHere(300, 100, 64, 64);
+    // No pixmap is shown: epx answers a sync whether or not anything was
+    // drawn in the window.
+    rawSync(opened);
+    rawSync(made);
+    // A limit on a hang, should epx answer neither sync: B's synced ends the
+    // wait as it arrives.
+    let first = receive {
+        message -> Some(message)
+      | after 10000 -> None
+    };
+    Epx.Window.close(opened);
+    Epx.Window.close(made);
+    match first {
+        Some(message) when message == synced(made) ->
+            Io.println("window B's synced came first: nothing epx sent of window A, which "
+                           <> "Epx.Window.open made, reached the probe")
+      | Some(message) ->
+            fault(described(message, opened, made) <> " reached the probe before window B's synced")
+      | None ->
+            fault("window B's synced did not come within 10000 ms")
+    }
+}
+
+// Window B, made and attached in the probe's own process, so that epx sends
+// the probe what it sends of B; `open` has started epx's application.
+fn madeHere(x : Int, y : Int, width : Int, height : Int) : Epx.Window = {
+    let window = rawCreate(x, y, width, height);
+    rawAttach(window);
+    window
+}
+
+// The message epx sends the window's maker in answer to its sync.
+fn synced(window : Epx.Window) : Foreign.Term =
+    Foreign.term(#(epxEvent, window, Foreign.atom("synced")))
+
+let epxEvent : Foreign.Term = Foreign.atom("epx_event")
+
+// What arrived, in words: an epx event by its window, A, B or another, and
+// the event as the host writes it, and any other message as the host writes
+// it.
+fn described(message : Foreign.Term, opened : Epx.Window, made : Epx.Window) : String =
+    match eventOf(message) {
+        Some(#(window, event)) -> windowName(window, opened, made) <> "'s " <> printed(event)
+      | None -> printed(message)
+    }
+
+// The window and the event of an epx event, `{epx_event, Window, Event}`.
+fn eventOf(message : Foreign.Term) : Optional(#(Foreign.Term, Foreign.Term)) =
+    if rawIsTuple(message) then eventIn(rawElements(message)) else None
+
+fn eventIn(elements : List(Foreign.Term)) : Optional(#(Foreign.Term, Foreign.Term)) =
+    match elements {
+        [tag, window, event] when tag == epxEvent -> Some(#(window, event))
+      | _ -> None
+    }
+
+fn windowName(window : Foreign.Term, opened : Epx.Window, made : Epx.Window) : String =
+    if window == Foreign.term(opened) then
+        "window A"
+    else if window == Foreign.term(made) then
+        "window B"
+    else
+        "the window " <> printed(window)
+
+// A term as the host writes it, on one line.
+fn printed(term : Foreign.Term) : String =
+    rawCharacters(rawFormat("~w", [term]))
+
+foreign fn rawCreate(x : Int, y : Int, width : Int, height : Int) : Epx.Window =
+    "epx:window_create/4"
+
+foreign fn rawAttach(window : Epx.Window) : Unit =
+    "epx:window_attach/1"
+
+foreign fn rawSync(window : Epx.Window) : Unit =
+    "epx:window_sync/1"
+
+foreign fn rawIsTuple(term : Foreign.Term) : Bool =
+    "erlang:is_tuple/1"
+
+foreign fn rawElements(tuple : Foreign.Term) : List(Foreign.Term) =
+    "erlang:tuple_to_list/1"
+
+foreign fn rawFormat(format : String, arguments : List(Foreign.Term)) : Foreign.Term =
+    "io_lib:format/2"
+
+foreign fn rawCharacters(characters : Foreign.Term) : String =
+    "unicode:characters_to_binary/1"
