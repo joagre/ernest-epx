@@ -672,3 +672,7 @@ The rest follows from those files. A library's archive carries its module pages 
 ## Ernest's 0.11.1 at the launch
 
 *2026-11-28.* Milestone 11 named no release of Ernest's, and its order begins at Ernest's tag, so with 0.11.0 published on 2026-11-26 a reader of the plan predicted 0.3.0 that week (principle 1). On the user's word, Ernest's release at the launch is 0.11.1, its last before the launch: the template, this library and ernest-httpd follow its tag, and 0.11.0 is not that release. 0.11.1 is of the minor Ernest's reviews read, so the floor stays 0.11 (*The floor is 0.11*). Ernest naming another release as its last before the launch would change it.
+
+## The findings closed
+
+*2026-11-28.* On the user's word, W's screen checks of *The full review* join the release's step 2, the window tried by hand, so that 0.3.0's round runs them where it runs the examples, and they stand in no file that waits on a review (principle 3). W's question of what reached the screen when it opened the framebuffer becomes a run on the framebuffer. `icon.png` is the library's icon on Ernest's site, which shows it where it lists projects written in Ernest, and `assets/README.md` says so, closing D32's last part. `findings.md` held these two lines alone and goes, so that the release's readers can run (`full_review.md`). A check of the step that a test of `make test` came to hold would leave the step.
