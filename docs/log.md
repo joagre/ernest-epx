@@ -668,3 +668,7 @@ The rest follows from those files. A library's archive carries its module pages 
 ## The port the host picks, kept
 
 *2026-11-28.* Ernest's way of giving two nodes a port, a port read from a listener on port 0 that is then closed and given to `--listen`, so that `ern config --peer-dir` lists the node, is not taken by `test/two_nodes.ern`, on the user's word. Between the close and the node's listen another program can take the port, a second `make test` among them, and the test would then fail for no fault of the library's. The test keeps b on the port the host picks and a's entry for b written with `Json`: sound first, then the simplest thing that holds it.
+
+## Ernest's 0.11.1 at the launch
+
+*2026-11-28.* Milestone 11 named no release of Ernest's, and its order begins at Ernest's tag, so with 0.11.0 published on 2026-11-26 a reader of the plan predicted 0.3.0 that week (principle 1). On the user's word, Ernest's release at the launch is 0.11.1, its last before the launch: the template, this library and ernest-httpd follow its tag, and 0.11.0 is not that release. 0.11.1 is of the minor Ernest's reviews read, so the floor stays 0.11 (*The floor is 0.11*). Ernest naming another release as its last before the launch would change it.
