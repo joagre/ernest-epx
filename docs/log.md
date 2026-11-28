@@ -718,3 +718,5 @@ The probe opens window A by `open`, makes window B in its own process, asks epx 
 ## 42 and 44
 
 *2026-11-28.* Of the defects left, 42 and 44 had no pull request, held for epx's author's view on locking, which no document said and no one had asked. On the user's word, 44's goes now: `pixmap_attach` marks a pixmap attached before it queues the attach, so another process's draw may reach the backend first, and a fix that orders the two, or a draw that skips a pixmap with no image yet, needs no lock. 42's waits on its author's word, which the user asks: the clip is four fields set with no lock, and how a pixmap is guarded against a set from another process is his design's to choose. Least surprise (§0's first principle) keeps both: each touches memory outside a pixmap or ends the node within the library's bounds (§4, §11, §12). His answer would change 42's.
+
+On the user's word the question goes to epx's issue 6 as a comment, the same day: a lock per pixmap in the NIF, each call copying the clip once under a lock, or none, with the rule the library states today (§4), that a pixmap's clip is not set while another process uses it.

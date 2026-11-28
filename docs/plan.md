@@ -28,7 +28,7 @@ Each defect goes to epx as a pull request of ours, built in a clone of epx outsi
 
 40 goes as none, since epx's author holds it a corner, and its report stays as the reason of the library's bound below 2 GiB (design §4). Decided 2026-11-28 (the log's *40 left to the library's bound*). 43 and 33 go as none too, corners by the same measure, their reports the reasons of §9's sentence and §10's fault. Decided 2026-11-28 (the log's *The corners left*).
 
-44's goes next, with the narrowest fix that needs no lock. 42's waits on epx's author's word on how a pixmap's clip is guarded against a set from another process, a lock of the NIF's for each pixmap or another way, which the user asks him. Decided 2026-11-28 (the log's *42 and 44*).
+44's goes next, with the narrowest fix that needs no lock. 42's waits on epx's author's word on how a pixmap's clip is guarded against a set from another process, a lock of the NIF's for each pixmap or another way, which epx's issue 6 asks him. Decided 2026-11-28 (the log's *42 and 44*).
 
 The seven are filed at epx's tracker, 2026-11-17, its issues 6 to 12 as `epx_bugs.md` names them, so that their author has each: 42 and 44 first, since each takes the node down within the library's bounds. A fix of 42 changes §2, §4 and §11 first, and one of 44 §12. Decided 2026-11-17 (the log's *A pixmap across nodes and under load*, *The calls from many processes*, *The reports filed at epx's tracker*).
 
