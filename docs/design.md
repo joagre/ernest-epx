@@ -276,7 +276,7 @@ An argument the library refuses faults the calling process before epx is called 
 
 `open` where no display can be opened faults with epx's cause, `Fault("foreign function epx:window_attach/1 raised error:{no_backend,default}")`, and where epx opened the backend `none` with `Fault("epx opened no backend that shows a window")`. Standard error then carries the fault twice: the opener's (§11), and then the caller's, which names the opener as its callee.
 
-Two processes that make the first `show` of one pixmap at once may each find it not attached, and the second to attach it faults with `Fault("foreign function epx:pixmap_attach/1 raised error:badarg")`. Or one may find it attached and have its draw reach the backend before the other's attach, which ends the node with a segmentation fault (`epx_bugs.md` 44). A program shows a pixmap from one process before others show it. A function given a window or a pixmap the host has freed faults as §5 says, with epx's function and `badarg` in the cause. Nothing else faults.
+Two processes that make the first `show` of one pixmap at once may each find it not attached, and the second to attach it faults with `Fault("foreign function epx:pixmap_attach/1 raised error:badarg")`, or, rarely, neither faults. Or one may find it attached and have its draw reach the backend before the other's attach, which ends the node with a segmentation fault (`epx_bugs.md` 44). A program shows a pixmap from one process before others show it. A function given a window or a pixmap the host has freed faults as §5 says, with epx's function and `badarg` in the cause. Nothing else faults.
 
 ## Glossary
 

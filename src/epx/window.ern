@@ -248,9 +248,9 @@ foreign fn rawAdjust(window : Epx.Window, parameters : List(#(Foreign.Term, Bool
 /// ### Errors
 ///
 /// Faults where two processes show one pixmap for its first time at once,
-/// in the one that comes second, with epx's cause: `foreign function
-/// epx:pixmap_attach/1 raised error:badarg`. Two such shows may end the node
-/// with a segmentation fault instead.
+/// in the one that comes second or, rarely, in neither, with epx's cause:
+/// `foreign function epx:pixmap_attach/1 raised error:badarg`. Two such
+/// shows may end the node with a segmentation fault instead.
 ///
 /// ### Examples
 ///
@@ -283,9 +283,9 @@ export fn show(window : Epx.Window, pixmap : Epx.Pixmap) : Unit =
 /// coordinate is beyond 16777216`, and on a width or a height above
 /// 16777216, with the cause `a width or height is beyond 16777216`. Faults
 /// where two processes show one pixmap for its first time at once, in the
-/// one that comes second, with epx's cause: `foreign function
-/// epx:pixmap_attach/1 raised error:badarg`. Two such shows may end the node
-/// with a segmentation fault instead.
+/// one that comes second or, rarely, in neither, with epx's cause: `foreign
+/// function epx:pixmap_attach/1 raised error:badarg`. Two such shows may
+/// end the node with a segmentation fault instead.
 ///
 /// ### Examples
 ///
