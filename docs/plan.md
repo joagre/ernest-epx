@@ -16,7 +16,7 @@ The release follows Ernest's: Ernest's release is tagged; the same week ernest-t
 
 The release is 0.3.0, since it adds `subPixmap`. Decided 2026-11-11 (the log's *The release read for readiness*). The archive's `priv/` carries epx's NIF alone, by the Makefile's `ERL_PRIV` (ernest-template#5); and the day 0.3.0 is published the 0.2.0 archive comes off its release on GitHub, on the user's word; `epx_bugs.md`'s 45 is filed at epx's tracker on the user's word too. Decided 2026-11-23 (the log's *The full review*).
 
-A named decision, the user's, with the release: the archive `make release` writes carries epx's `priv/` with its C compiled on the machine that made the archive, or epx's C source and a target that compiles it where the archive is unpacked.
+The archive `make release` writes carries epx's NIF compiled on the machine that made it, and not epx's C source. Decided 2026-11-28 (the log's *The NIF compiled*).
 
 Done 2026-11-23: the floor is 0.11, with the template's `v0.11.0`; the sentences for the report's §6.5 and their test on two nodes; and the `++` line of `language_feedback.md` gone, Ernest's 251 (the log's *The template's v0.11.0*, *The floor is 0.11*). Done 2026-11-23: the full review, its findings fixed, dropped, or left for the template and Ernest (the log's *The full review*). Done 2026-11-27: the template's `v0.11.0` from its tag (the log's *The template's tag v0.11.0*, *The template's tag at f1eb2bd*). Done 2026-11-27: the template's `v0.11.1`, the archive's `priv/` its NIF alone (the log's *The template's v0.11.1*).
 
