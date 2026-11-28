@@ -113,11 +113,11 @@ In an area function the source's pixel at `sourceX + i`, `sourceY + j` goes to t
 
 `getPixels` answers the bytes of the part of its rectangle within the pixmap, row by row from the top, and no bytes for a rectangle that has no pixels.
 
-`scroll` writes the source's pixels into the target shifted by `right` columns to the right, or to the left where it is below 0, and `down` rows down, or up where it is below 0, within the common area of the two, the smaller width by the smaller height from `0`, `0` of each; the target outside it is left as it was, but by a scroll of two amounts neither 0 into a larger target (below, `epx_bugs.md` 39), and a pixel crosses into the target's format.
+`scroll` writes the source's pixels into the target shifted by `right` columns to the right, or to the left where it is below 0, and `down` rows down, or up where it is below 0, within the common area of the two, the smaller width by the smaller height from `0`, `0` of each; the target outside it is left as it was, and a pixel crosses into the target's format.
 
 The part of the common area the shift uncovers is as the `Backfill` says (§3): `Wrapped` takes the shift modulo the common area's width and height, so a shift by a whole width or height copies the source as it is; `Filled(color)` fills the uncovered part with the color, the whole area where the shift reaches its width or height.
 
-The source and the target may be one pixmap. A scroll by 0 and 0 copies the common area into the target, as a wrap by a whole width or height does. A scroll by two amounts neither 0 into a target wider or taller than the source writes the common area shifted by `down` and then shifts the whole target by `right`, as `scroll(target, target, right, 0, backfill)` would, its wrap modulo the target's width (`epx_bugs.md` 39).
+The source and the target may be one pixmap. A scroll by 0 and 0 copies the common area into the target, as a wrap by a whole width or height does.
 
 ## 5. What faults
 
@@ -210,13 +210,13 @@ The shape's border is the shape less the shape inset by the border's width on ev
 
 An ellipse is the shape whose radii are half its width and half its height. A rounded rectangle's radii are `radiusX` and `radiusY`, one below 0 being 0 as a width or a height is (§4); with both 0 its corners are square. A shape whose width or height is 0 draws nothing, and one of width or height 1 is a line of pixels in the border's color, or in the fill's where there is a fill and no border.
 
-A polygon is the closed figure of its points, each joined to the next and the last to the first. With a fill it is the pixels within the figure by the even-odd rule as epx scans them, in the fill's color by the fill's style, and it may leave out pixels of the edges it draws with no fill (`epx_bugs.md` 45).
+A polygon is the closed figure of its points, each joined to the next and the last to the first. With a fill it is the pixels within the figure by the even-odd rule as epx scans them and the pixels of the edges it draws with no fill, each written once, in the fill's color by the fill's style.
 
 With no fill it is its edges, each a line from point to point in the foreground by the line's style and width, one pixel wide where the width is 0 or 1 as a triangle's edges are. Where the width is at most 1, the pixel at a point is written once; where two edges cross, or the width is above 1, a pixel two edges cover is written by each.
 
 A polygon of no points draws nothing. With a fill, one point is that pixel and two points the line between them, both ends among them, in the fill's color and one pixel wide whatever the line's width; with no fill, one point is a line of no length, that pixel where the line's width is at most 1, and two points the line between them, drawn as an edge is.
 
-A triangle with a fill is the pixels within its three corners as epx scans them, in the fill's color by the fill's style: it may leave out a corner and pixels of the edges it draws with no fill, and one whose corners lie on one row, or are one pixel, draws nothing (`epx_bugs.md` 45). With no fill it is its three edges, each a line from corner to corner in the foreground by the line's style, one pixel wide where the line's width is 0 or 1; where the width is above 1, which pixels the edges cover is not stated.
+A triangle with a fill is, on each row, every pixel from the leftmost to the rightmost of the pixels its three edges draw with no fill, each written once, in the fill's color by the fill's style: one whose corners lie on one row is the line between them, and one whose corners are one pixel is that pixel. With no fill it is its three edges, each a line from corner to corner in the foreground by the line's style, one pixel wide where the line's width is 0 or 1; where the width is above 1, which pixels the edges cover is not stated.
 
 A drawing function reads each key it needs as it runs, and may read one more than once. A key another process sets meanwhile is read before the change or after it at each read (§2), so that one draw may hold both values, each pixel one of them: a triangle's edges, each by the foreground and the line's style and width as it is drawn; a polygon's edges, each by the foreground and the line's width; and a polygon's fill, each row by the fill's style and color.
 
@@ -276,7 +276,7 @@ An argument the library refuses faults the calling process before epx is called 
 
 `open` where no display can be opened faults with epx's cause, `Fault("foreign function epx:window_attach/1 raised error:{no_backend,default}")`, and where epx opened the backend `none` with `Fault("epx opened no backend that shows a window")`. Standard error then carries the fault twice: the opener's (§11), and then the caller's, which names the opener as its callee.
 
-Two processes that make the first `show` of one pixmap at once may each find it not attached, and the second to attach it faults with `Fault("foreign function epx:pixmap_attach/1 raised error:badarg")`, or, rarely, neither faults. Or one may find it attached and have its draw reach the backend before the other's attach, which ends the node with a segmentation fault (`epx_bugs.md` 44). A program shows a pixmap from one process before others show it. A function given a window or a pixmap the host has freed faults as §5 says, with epx's function and `badarg` in the cause. Nothing else faults.
+Two processes that make the first `show` of one pixmap at once may each find it not attached, and the second to attach it faults with `Fault("foreign function epx:pixmap_attach/1 raised error:badarg")`, or, rarely, neither faults. Or one may find it attached and have its draw reach the backend before the other's attach, and that show then leaves the window as it was. A program shows a pixmap from one process before others show it. A function given a window or a pixmap the host has freed faults as §5 says, with epx's function and `badarg` in the cause. Nothing else faults.
 
 ## Glossary
 

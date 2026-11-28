@@ -1202,8 +1202,9 @@ let filledFewPoints =
                     ["R....", ".R...", "..R..", "...R.", "....R"]])
     })
 
-// design §9: a triangle with a fill is the pixels within its corners as epx
-// scans them, in the fill's color, this one's corners and edges among them;
+// design §9: a triangle with a fill is, on each row, every pixel from the
+// leftmost to the rightmost of its edges' pixels, in the fill's color, this
+// one's corners and edges among them;
 // with no fill it is its edges in the foreground, one pixel wide where the
 // line's width is 0 or 1.
 let triangles = Test.Case(name = "drawTriangle fills or draws its edges", run = fn() = {
@@ -1220,16 +1221,65 @@ let triangles = Test.Case(name = "drawTriangle fills or draws its edges", run = 
                [["RRRRR", "RRRR.", "RRR..", "RR...", "R...."], edges, edges])
 })
 
-// design §9: a triangle with a fill whose corners lie on one row draws
-// nothing, and so does one whose corners are one pixel.
-let flatTriangles = Test.Case(name = "a filled triangle on one row draws nothing", run = fn() = {
-    let drawn = fn(x1 : Int, x2 : Int, x3 : Int) : List(String) = {
-        let pixmap = blank(5, 3);
-        Epx.drawTriangle(pixmap, create(), x1, 1, x2, 1, x3, 1);
-        rows(pixmap)
-    };
-    Test.equal([drawn(0, 4, 2), drawn(2, 2, 2)], List.repeat([".....", ".....", "....."], 2))
-})
+// design §9: a triangle with a fill whose corners lie on one row is the
+// line between them, from the leftmost corner to the rightmost in whatever
+// order they come, and one whose corners are one pixel is that pixel.
+let flatTriangles =
+    Test.Case(name = "a filled triangle on one row is the line between its corners", run = fn() = {
+        let drawn = fn(x1 : Int, x2 : Int, x3 : Int) : List(String) = {
+            let pixmap = blank(5, 3);
+            Epx.drawTriangle(pixmap, create(), x1, 1, x2, 1, x3, 1);
+            rows(pixmap)
+        };
+        Test.equal([drawn(0, 4, 2), drawn(3, 1, 2), drawn(2, 2, 2)],
+                   [[".....", "RRRRR", "....."],
+                    [".....", ".RRR.", "....."],
+                    [".....", "..R..", "....."]])
+    })
+
+// design §9: a triangle and a polygon with a fill cover every pixel of the
+// edges they draw with no fill, and write each pixel once, as a blended
+// fill shows against a point blended once: `1` once, `2` twice. A
+// regression test, written after the code; it does not cover a polygon
+// whose edges cross.
+let filledCovered =
+    Test.Case(name = "a filled triangle or polygon covers its edges once", run = fn() = {
+        let translucent = Epx.Color(alpha = 128, red = 0, green = 0, blue = 0);
+        let point = create();
+        setLineStyle(point, Blend);
+        setForeground(point, translucent);
+        let blended = fn(count : Int) : Epx.Color = {
+            let pixmap = blank(1, 1);
+            List.forEach(List.range(1, count), fn(_) = Epx.drawPoint(pixmap, point, 0, 0));
+            Epx.getPixel(pixmap, 0, 0)
+        };
+        let mark = fn(pixmap : Epx.Pixmap, x : Int, y : Int) : String = {
+            let color = Epx.getPixel(pixmap, x, y);
+            if color == blended(1) then "1" else if color == blended(2) then "2" else letter(color)
+        };
+        let drawn =
+            fn(fill : Optional(Style), draw : (Epx.Pixmap, Epx.Context) -> Unit) : List(String) = {
+                let pixmap = blank(7, 7);
+                let context = create();
+                setFillStyle(context, fill);
+                setFillColor(context, translucent);
+                draw(pixmap, context);
+                let coordinates = List.range(0, 6);
+                List.map(coordinates,
+                         fn(y) = String.join(List.map(coordinates, fn(x) = mark(pixmap, x, y)), ""))
+            };
+        let triangle = fn(pixmap, context) = Epx.drawTriangle(pixmap, context, 0, 0, 6, 2, 2, 6);
+        let concave = [#(0, 0), #(6, 0), #(6, 6), #(3, 3), #(0, 6)];
+        let polygon = fn(pixmap, context) = Epx.drawPolygon(pixmap, context, concave);
+        Test.equal([drawn(None, triangle),
+                    drawn(Some(Blend), triangle),
+                    drawn(None, polygon),
+                    drawn(Some(Blend), polygon)],
+                   [["LL.....", "L.LLL..", ".L...LL", ".L...L.", ".L..L..", "..LL...", "..L...."],
+                    ["11.....", "11111..", ".111111", ".11111.", ".1111..", "..11...", "..1...."],
+                    ["LLLLLLL", "L.....L", "L.....L", "L..L..L", "L.L.L.L", "LL...LL", "L.....L"],
+                    ["1111111", "1111111", "1111111", "1111111", "111.111", "11...11", "1.....1"]])
+    })
 
 // design §9: every drawing function writes only within the clip. The
 // rounded rectangle's and the polygon's cases are regression cases, written

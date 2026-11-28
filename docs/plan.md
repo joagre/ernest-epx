@@ -6,7 +6,7 @@ Read *Where we are* first; the milestones to come follow in order, and the table
 
 ## Where we are
 
-The library is done: a 2-D library of pixmaps, pixels and the drawing functions, with its six examples, and no more of it is planned. Its last release is 0.2.0, 2026-10-25, and the full review is done. The floor is 0.11, and epx is pinned at `3fdacef`.
+The library is done: a 2-D library of pixmaps, pixels and the drawing functions, with its six examples, and no more of it is planned. Its last release is 0.2.0, 2026-10-25, and the full review is done. The floor is 0.11, and epx is pinned at `b043041`.
 
 What is left: the release at Ernest's launch, milestone 11; and the defects epx has not fixed, milestone 9.
 
@@ -22,15 +22,15 @@ Done 2026-11-23: the floor is 0.11, with the template's `v0.11.0`; the sentences
 
 ## Milestone 9: what epx has not fixed, after 0.2.0
 
-Each defect of `epx_bugs.md` left, 39, 41, 42 and 44 to 47, goes as a commit of epx's fixes it and the pin moves; a fix that changes what the design states changes the design first, §2, §4, §5, §9, §11 or §12, then the page and the test. No release waits on one. Decided 2026-10-23 (the log's *The release waits on Ernest alone*). A release after the launch's follows a commit of epx's that moves the pin. Each move of the pin runs `make probe` on a display (design §11). Decided 2026-11-28 (the log's *The window's probe kept*).
+Each defect of `epx_bugs.md` left, 42, goes as a commit of epx's fixes it and the pin moves; a fix that changes what the design states changes the design first, then the page and the test. No release waits on one. Decided 2026-10-23 (the log's *The release waits on Ernest alone*). A release after the launch's follows a commit of epx's that moves the pin. Each move of the pin runs `make probe` on a display (design §11). Decided 2026-11-28 (the log's *The window's probe kept*).
 
-Each defect goes to epx as a pull request of ours, built in a clone of epx outside this repository: 45 first, in place of an issue, then those of issues 6, 7, 9 and 10, and 46 and 47, which have no issue either, one at a time, each on the user's word, as are the fork, each push and each pull request. Decided 2026-11-28 (the log's *Pull requests for epx*). Done 2026-11-28: 45's, epx's pull request 13, 39's, its 14, 41's, its 15, 46's, its 16, 47's, its 17, and 44's, its 18.
+Each defect goes to epx as a pull request of ours, built in a clone of epx outside this repository: 45 first, in place of an issue, then those of issues 6, 7, 9 and 10, and 46 and 47, which have no issue either, one at a time, each on the user's word, as are the fork, each push and each pull request. Decided 2026-11-28 (the log's *Pull requests for epx*). Done 2026-11-28: 45's, epx's pull request 13, 39's, its 14, 41's, its 15, 46's, its 16, 47's, its 17, and 44's, its 18. epx merged the six the same day, and the pin moved to its `b043041` (the log's *The pin at b043041*). The round-up of 47's that the merge of 15 dropped goes as one more pull request of ours, on the user's word, and the pin moves again once epx merges it.
 
 40 goes as none, since epx's author holds it a corner, and its report stays as the reason of the library's bound below 2 GiB (design §4). Decided 2026-11-28 (the log's *40 left to the library's bound*). 43 and 33 go as none too, corners by the same measure, their reports the reasons of §9's sentence and §10's fault. Decided 2026-11-28 (the log's *The corners left*).
 
 42's waits on epx's author's word on how a pixmap's clip is guarded against a set from another process, a lock of the NIF's for each pixmap or another way, which epx's issue 6 asks him. Decided 2026-11-28 (the log's *42 and 44*). Done 2026-11-28: §12 and `Epx.Window`'s page say that, rarely, two first shows of one pixmap at once both attach and neither faults.
 
-The seven are filed at epx's tracker, 2026-11-17, its issues 6 to 12 as `epx_bugs.md` names them, so that their author has each: 42 and 44 first, since each takes the node down within the library's bounds. A fix of 42 changes §2, §4 and §11 first, and one of 44 §12. Decided 2026-11-17 (the log's *A pixmap across nodes and under load*, *The calls from many processes*, *The reports filed at epx's tracker*).
+The seven are filed at epx's tracker, 2026-11-17, its issues 6 to 12 as `epx_bugs.md` names them, so that their author has each: 42 and 44 first, since each takes the node down within the library's bounds. A fix of 42 changes §2, §4 and §11 first. Decided 2026-11-17 (the log's *A pixmap across nodes and under load*, *The calls from many processes*, *The reports filed at epx's tracker*).
 
 Done 2026-11-08: the fixes of `3fdacef` verified, its sentences written and the pin moved to it, and `subPixmap` built (the log's *The second fixes verified*, *The sentences for 3fdacef*, *The sentences for subPixmap*, *The subPixmap built*).
 

@@ -807,10 +807,7 @@ export foreign fn flip(pixmap : Pixmap) : Unit =
 /// The source and the target may be one pixmap; what a scroll writes where
 /// they are two that share pixels is not stated. A scroll by 0 and 0 copies
 /// the common area into the target, as a wrap by a whole width or height
-/// does. A scroll by two amounts neither 0 into a target wider or taller
-/// than the source writes the common area shifted by `down` and then
-/// shifts the whole target by `right`, as `scroll(target, target, right, 0,
-/// backfill)` would, its wrap modulo the target's width.
+/// does.
 ///
 /// ### Errors
 ///
@@ -1436,10 +1433,11 @@ foreign fn rawDrawRoundedRectangle(pixmap : Pixmap,
     "epx:pixmap_draw_roundrect/8"
 
 /// Draws the triangle of corners `x1`, `y1`, `x2`, `y2` and `x3`, `y3`, within
-/// the clip. With a fill, it is the pixels within the corners as epx scans
-/// them, in the context's fill's color by its fill's style: it may leave out a
-/// corner and pixels of the edges it draws with no fill, and one whose corners
-/// lie on one row, or are one pixel, draws nothing. With no fill, it is its
+/// the clip. With a fill, it is, on each row, every pixel from the leftmost to
+/// the rightmost of the pixels its three edges draw with no fill, each written
+/// once, in the context's fill's color by its fill's style: one whose corners
+/// lie on one row is the line between them, and one whose corners are one
+/// pixel is that pixel. With no fill, it is its
 /// three edges, each a line from corner to corner in the context's foreground
 /// by its line's style, one pixel wide where the line's width is 0 or 1; where
 /// the width is above 1, which pixels the edges cover is not stated. It reads
@@ -1492,10 +1490,10 @@ foreign fn rawDrawTriangle(pixmap : Pixmap,
 
 /// Draws the closed figure of the points, each joined to the next and the last
 /// to the first, within the clip. With a fill, it is the pixels within the
-/// figure by the even-odd rule as epx scans them, in the context's fill's color
-/// by its fill's style, and it may leave out pixels of the edges it draws with
-/// no fill. It reads the context's fill style and color, and with no fill its
-/// foreground, line style and line width.
+/// figure by the even-odd rule as epx scans them and the pixels of the edges it
+/// draws with no fill, each written once, in the context's fill's color by its
+/// fill's style. It reads the context's fill style and color, and with no fill
+/// its foreground, line style and line width.
 ///
 /// With no fill, it is its edges, each a line from point to point in the
 /// context's foreground by its line's style and width, one pixel wide where
@@ -2319,11 +2317,9 @@ let scrollCommon = Test.Case(name = "scroll writes within the common area", run 
                #([2, 1, 5, 4, 50, 50], rgb(2, 0, 0), before, [1, 2, 50], [1, 2, 50]))
 })
 
-// design §4: a scroll by two amounts neither 0 into a target wider or
-// taller than the source writes the common area shifted by `down` and then
-// shifts the whole target by `right`, its wrap modulo the target's width,
-// as `epx_bugs.md` 39 has it; into a target no larger, and by one amount 0
-// into a larger, the target outside the common area is left as it was. A
+// design §4: a scroll into a target wider or taller than the source writes
+// within the common area and leaves the target outside it as it was, by two
+// amounts neither 0 as by one amount 0, as into a target no larger. A
 // regression test, written after the code; it does not cover amounts below
 // 0.
 let scrollIntoLarger =
@@ -2348,9 +2344,9 @@ let scrollIntoLarger =
                     shifted(3, 2, 1, 0, Wrapped),
                     shifted(4, 4, 0, 1, filled),
                     reds(smaller)],
-                   [[9, 9, 9, 50, 9, 1, 2, 50, 9, 50, 50, 50, 9, 50, 50, 50],
-                    [50, 3, 4, 50, 50, 1, 2, 50, 50, 50, 50, 50, 50, 50, 50, 50],
-                    [9, 9, 9, 1, 9, 50],
+                   [[9, 9, 50, 50, 9, 1, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50],
+                    [4, 3, 50, 50, 2, 1, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50],
+                    [9, 9, 9, 1, 50, 50],
                     [2, 1, 50, 4, 3, 50],
                     [9, 9, 50, 50, 1, 2, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50],
                     [9, 9, 9, 1]])
