@@ -6,19 +6,19 @@ Read *Where we are* first; the milestones to come follow in order, and the table
 
 ## Where we are
 
-The library is done: a 2-D library of pixmaps, pixels and the drawing functions, with its six examples, and no more of it is planned. Its last release is 0.2.0, 2026-10-25, and the full review is done. The floor is 0.11, and epx is pinned at `1a7089a`.
+The library is done: a 2-D library of pixmaps, pixels and the drawing functions, with its six examples, and no more of it is planned. Its last release is 0.2.0, 2026-10-25, and the full review is done. The floor is 0.12, and epx is pinned at `1a7089a`.
 
 What is left: the release at Ernest's launch, milestone 11; and the defects epx has not fixed, milestone 9.
 
 ## Milestone 11: the release at Ernest's launch
 
-The release follows Ernest's: Ernest's release is tagged; the same week ernest-template releases, then this library, then ernest-httpd; and the site, which lists the library, goes live last. Each step comes on the user's word. The release does not wait on milestone 9. Decided 2026-11-05 (the log's *The release at the launch*). Ernest's release is 0.12.0, and the floor rises to 0.12 on the candidate archive Ernest's session gives, where the line of `language_feedback.md` that points at Ernest's issue 1 is checked; that commit is pushed once 0.12.0 is published. Decided 2026-11-28 (the log's *Ernest's 0.12.0 at the launch*).
+The release follows Ernest's: Ernest's release is tagged; the same week ernest-template releases, then this library, then ernest-httpd; and the site, which lists the library, goes live last. Each step comes on the user's word. The release does not wait on milestone 9. Decided 2026-11-05 (the log's *The release at the launch*). Ernest's release is 0.12.0. Decided 2026-11-28 (the log's *Ernest's 0.12.0 at the launch*). Done 2026-11-29: Ernest's 0.12.0, the template's `v0.12.0` and `v0.12.1`, and ernest-httpd's 0.2.0, which came before this library's.
 
 The release is 0.3.0, since it adds `subPixmap`. Decided 2026-11-11 (the log's *The release read for readiness*). The archive's `priv/` carries epx's NIF alone, by the Makefile's `ERL_PRIV` (ernest-template#5); and the day 0.3.0 is published the 0.2.0 archive comes off its release on GitHub, on the user's word. Decided 2026-11-23 (the log's *The full review*).
 
 The archive `make release` writes carries epx's NIF compiled on the machine that made it, and not epx's C source. Decided 2026-11-28 (the log's *The NIF compiled*).
 
-Done 2026-11-23: the floor is 0.11, with the template's `v0.11.0`; the sentences for the report's §6.5 and their test on two nodes; and the `++` line of `language_feedback.md` gone, Ernest's 251 (the log's *The template's v0.11.0*, *The floor is 0.11*). Done 2026-11-23: the full review, its findings fixed, dropped, or left for the template and Ernest (the log's *The full review*). Done 2026-11-27: the template's `v0.11.0` from its tag (the log's *The template's tag v0.11.0*, *The template's tag at f1eb2bd*). Done 2026-11-27: the template's `v0.11.1`, the archive's `priv/` its NIF alone (the log's *The template's v0.11.1*).
+Done 2026-11-23: the floor is 0.11, with the template's `v0.11.0`; the sentences for the report's §6.5 and their test on two nodes; and the `++` line of `language_feedback.md` gone, Ernest's 251 (the log's *The template's v0.11.0*, *The floor is 0.11*). Done 2026-11-23: the full review, its findings fixed, dropped, or left for the template and Ernest (the log's *The full review*). Done 2026-11-27: the template's `v0.11.0` from its tag (the log's *The template's tag v0.11.0*, *The template's tag at f1eb2bd*). Done 2026-11-27: the template's `v0.11.1`, the archive's `priv/` its NIF alone (the log's *The template's v0.11.1*). Done 2026-11-29: the template's `v0.12.1`, and the floor is 0.12, `language_feedback.md` gone with its two lines (the log's *The template's v0.12.1*, *The floor is 0.12*).
 
 ## Milestone 9: what epx has not fixed, after 0.2.0
 

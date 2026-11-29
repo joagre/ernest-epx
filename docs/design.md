@@ -136,7 +136,7 @@ Memory the host cannot allocate faults as a foreign function that raises does, w
 
 A function given a pixmap the host has freed faults as a foreign function that raises does, with epx's function and `badarg` in the cause: `Fault("foreign function epx:pixmap_put_pixel/4 raised error:badarg")` in `putPixel`. Only an adapted address's function, run for a message from another node once no process of the pixmap's node holds it, can be given one (report §6.5).
 
-Run without epx's `ebin` on the load path, a call faults with epx's function and the missing module in the cause (report §12.3), `Fault("foreign function epx:pixmap_create/3: no module epx on the load path")` for `create`. Run with it and without epx's NIF in the `priv` beside it, a call faults with epx's function and `undef` in the cause, `Fault("foreign function epx:pixmap_create/3 raised error:undef")` for `create`, the host writing a warning first.
+Run without epx's `ebin` on the load path, a call faults with epx's function and the missing module in the cause (report §12.3), `Fault("foreign function epx:pixmap_create/3: no module epx on the load path")` for `create`. Run with it and without epx's NIF in the `priv` beside it, a call faults with epx's function and its failed load in the cause (report §12.3), `Fault("foreign function epx:pixmap_create/3: epx's on_load function failed")` for `create`, the host writing why on standard error first.
 
 Nothing else faults but what §10 and §12 list. A read outside the pixmap or its clip answers as §4 says, and a write outside the clip writes nothing.
 

@@ -15,8 +15,8 @@
 /// Run without epx's `ebin`, a call faults with a cause such as `foreign
 /// function epx:pixmap_create/3: no module epx on the load path`. Run with it
 /// and without its NIF, a call faults with a cause such as `foreign function
-/// epx:pixmap_create/3 raised error:undef`, the host writing first that it
-/// failed to load the NIF.
+/// epx:pixmap_create/3: epx's on_load function failed`, the host writing
+/// first on standard error why the NIF did not load.
 ///
 /// **A pixmap's life.** A pixmap lives while a process of its node holds it or
 /// a sub-pixmap of it lives, and the host frees it once neither does: there is
