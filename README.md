@@ -36,7 +36,7 @@ make examples
 
 The window shows a pixmap on the screen and takes nothing back from it, nothing of epx's events. Epx is a library and not a program: a program adds it to its load path, as *Using it* says.
 
-Its modules are `Epx`, over pixmaps and the drawing functions, `Epx.Gc`, over the graphics context they draw with, and `Epx.Window`, over the window that shows a pixmap. Their pages stand in the release's archive from 0.3.0 on: `docs/modules/epx.md`, `docs/modules/epx/gc.md` and `docs/modules/epx/window.md`, and the manual pages under `docs/man/man3/`, which `man -M docs/man Ernest.Epx.Gc` and the like read. In a checkout `make doc` writes them under `build/doc/` and `build/man/`, with no `man3/`, so that `man -l build/man/epx/Ernest.Epx.Gc.3ern` and the like read them. The last release is 0.2.0, and a checkout is the coming 0.3.0, which adds `subPixmap`.
+Its modules are `Epx`, over pixmaps and the drawing functions, `Epx.Gc`, over the graphics context they draw with, and `Epx.Window`, over the window that shows a pixmap. Their pages stand in the release's archive from 0.3.0 on: `docs/modules/epx.md`, `docs/modules/epx/gc.md` and `docs/modules/epx/window.md`, and the manual pages under `docs/man/man3/`, which `man -M docs/man Ernest.Epx.Gc` and the like read. In a checkout `make doc` writes them under `build/doc/` and `build/man/`, with no `man3/`, so that `man -l build/man/Ernest.Epx.3ern` and `man -l build/man/epx/Ernest.Epx.Gc.3ern` read `Epx`'s page and `Epx.Gc`'s. The last release is 0.3.0, which adds `subPixmap`.
 
 ## Using it
 
@@ -53,6 +53,22 @@ The archive `make release` writes, built on Linux x86-64 with the NIF compiled t
 
 The archive of 0.3.0, published beside its tag with its checksum, is https://github.com/joagre/ernest-epx/releases/download/v0.3.0/epx-0.3.0.tar.gz, built with `ern 0.12.0`, the release its `package.conf` names. The archive of 0.2.0 was built with `ern 0.5` and is no package: it holds no `package.conf`, no `VERSION` and no pages, so `ern unpack` refuses it.
 
+A program's `package.conf` names it so, the digest being the one `epx-0.3.0.tar.gz.sha256` holds beside the archive:
+
+```
+{
+  "ernest": "0.12.0",
+  "packages": [
+    {
+      "name": "epx",
+      "version": "0.3.0",
+      "url": "https://github.com/joagre/ernest-epx/releases/download/v0.3.0/epx-0.3.0.tar.gz",
+      "sha256": "<the digest of epx-0.3.0.tar.gz.sha256>"
+    }
+  ]
+}
+```
+
 ## Building
 
 It needs [Ernest](https://ernest-lang.org) on your `PATH`, of the release `package.conf` names or a later one, `ern 0.12.0`, and, in a checkout, git; `make release` needs `sha256sum` too. Before Ernest's 1.0 a later release may refuse the library, and the library is then brought to that release. Where an earlier release is found, `ern build` names both; an `ern` before 0.11.0 stops `make` sooner, at `ern unpack`, with `ern: no job unpack`. `ERN=path/to/ern make` names another `ern`: its directory stands first on `PATH` for everything the build starts, so whatever names `ern` by its name, a test or an example's shell, runs that one too. A test or an example that names `ern` does not find an `ERN` whose file is called something else.
@@ -62,8 +78,9 @@ make            # builds: epx under erl/ by its own make, then the library compi
 make test       # the tests, test/, the examples, a dependent's build of the library
                 # and the documents' checks, each as the Makefile's header lists it
 make examples   # each program of examples/ built and run, what it writes under build/examples/
-make probe      # in a checkout, on a display, at a move of epx's pin: passes, saying so,
-                # where nothing epx sends of a window reaches its opener (design §11)
+make probe      # in a checkout, on a display, once erl/epx is moved to another commit
+                # of epx's: passes, saying so, where nothing epx sends of a window
+                # reaches its opener (design §11)
 make release    # with a release of ern and each file it carries committed: the
                 # archive, build/epx-VERSION.tar.gz, and its checksum beside it
 ```

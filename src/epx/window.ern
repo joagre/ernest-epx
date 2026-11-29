@@ -11,8 +11,9 @@
 /// epx chooses; where that backend shows no window, `open` faults.
 ///
 /// **The backend.** epx chooses it, and the library does not: the one the
-/// environment variable `EPX_BACKEND` names, `x11`, `wayland`, `fb` or `none`,
-/// a name epx was not built with being `none`, and otherwise X11 where `DISPLAY`
+/// environment variable `EPX_BACKEND` names where it is set, `x11`, `wayland`,
+/// `fb` or `none` in lower case, any other value, the empty one and a name epx
+/// was not built with among them, being `none`, and otherwise X11 where `DISPLAY`
 /// is set, Wayland where `WAYLAND_DISPLAY` is set and epx was built with it,
 /// the framebuffer `/dev/fb0` where neither `DISPLAY` nor `WAYLAND_DISPLAY` is
 /// set, and else none. `open` faults where `DISPLAY` names no X server, and

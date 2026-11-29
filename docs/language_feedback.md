@@ -8,3 +8,4 @@ What writing Ernest felt against the principles, a line each, kept as `CLAUDE.md
 - **`..` in a record or a list pattern is refused with no help.** Carried to Ernest as joagre/ernest#16, by its Feedback form, which holds the line whole.
 - **`ern test` names a type's example and its module's example alike.** Carried to Ernest as joagre/ernest#17, by its Feedback form, which holds the line whole.
 - **`ern doc --man` writes no `man3/`, so `man -M` finds none of a directory's pages.** Carried to Ernest as joagre/ernest#18, by its Feedback form, which holds the line whole.
+- **An unknown name that begins two names a module exports is told of neither, `List.fold`.** Carried to Ernest as joagre/ernest#19, by its Feedback form, which holds the line whole.

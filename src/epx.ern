@@ -21,9 +21,11 @@
 /// **A pixmap's life.** A pixmap lives while a process of its node holds it or
 /// a sub-pixmap of it lives, and the host frees it once neither does: there is
 /// no `close`. A process that drops it and lives on lets it go at a collection
-/// of its own, which a process that waits does not run. Its width, its height and its format are fixed when it is made,
-/// and every pixel of a pixmap `create` makes is 0 in every channel. It stays
-/// on the node that made it. An adapted address that crosses to another node
+/// of its own, which its pixels, held outside the process, do not bring
+/// nearer, and which a process that waits does not run: a program that draws
+/// many pictures in turn draws them into one pixmap. Its width, its height and
+/// its format are fixed when it is made, and every pixel of a pixmap `create`
+/// makes is 0 in every channel. It stays on the node that made it. An adapted address that crosses to another node
 /// keeps nothing alive of what its function captured: run for a message from
 /// there once no process of the pixmap's node holds it, the function is given a
 /// freed pixmap, and a call on it faults with epx's function and `badarg` in
@@ -101,8 +103,8 @@
 /// `toPpm` of a large pixmap, and `fillArea`, `getPixels`, `putPixels`,
 /// `copyArea` and the blends of a large rectangle. `scale` of an 8192 by
 /// 8192 pixmap holds its scheduler for seconds. A line of width 1, and the
-/// edges of a triangle or a polygon of width 1 drawn with no fill, are traced
-/// whole, the part outside the pixmap among them: a line from corner to
+/// edges of a triangle or a polygon of width 0 or 1 drawn with no fill, are
+/// traced whole, the part outside the pixmap among them: a line from corner to
 /// corner of the coordinates' bounds holds its scheduler for tens of
 /// milliseconds.
 ///
@@ -949,7 +951,8 @@ foreign fn rawAlphaArea(source : Pixmap,
 /// moves `a / 256` of the way to the source's, rounded down, where `a` is
 /// the source's alpha times `fade / 256`, rounded down, and at a fade of
 /// 255 the source's alpha itself. A fade of 0 leaves the target as it was,
-/// and one of 255 blends as `SrcBlend` does. From a source without alpha,
+/// and one of 255 from a source with alpha blends as `SrcBlend` does. From a
+/// source without alpha,
 /// `Rgb` or `Bgr`, each color channel of the target moves `fade / 256` of
 /// the way to the source's, rounded down, and the target's alpha is left as
 /// it was.
