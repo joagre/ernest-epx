@@ -1601,7 +1601,7 @@ fn inRgb(pixmap : Pixmap, columns : Int, rows : Int) : Pixmap =
 // The farthest from 0 a coordinate, a width or a height goes: epx turns
 // each into a float through the pixmap's transform, exact to 2^24 (design
 // §4).
-let limit : Int = 16777216
+let coordinateLimit : Int = 16777216
 
 // The bytes a pixmap stays below: epx's fill of an area computes the
 // address of its first pixel in an int (design §4, epx_bugs.md 40).
@@ -1609,12 +1609,15 @@ let byteLimit : Int = 2147483648
 
 // A coordinate as epx takes it, once it is within the limit (design §4).
 fn coordinate(value : Int) : Int =
-    if value < -limit || value > limit then fault("a coordinate is beyond 16777216") else value
+    if value < -coordinateLimit || value > coordinateLimit then
+        fault("a coordinate is beyond 16777216")
+    else
+        value
 
 // A width or a height as epx takes it: one below 0 is 0, and one past the
 // limit faults (design §4).
 fn extent(value : Int) : Int =
-    if value > limit then
+    if value > coordinateLimit then
         fault("a width or height is beyond 16777216")
     else if value < 0 then
         0
@@ -1624,13 +1627,21 @@ fn extent(value : Int) : Int =
 // A scroll's amount as epx takes it, once it is within the limit; past it
 // the amount faults with a cause of its own (design §5).
 fn scrollAmount(value : Int) : Int =
-    if value < -limit || value > limit then fault("a scroll's amount is beyond 16777216") else value
+    if value < -coordinateLimit || value > coordinateLimit then
+        fault("a scroll's amount is beyond 16777216")
+    else
+        value
 
 // A rounded rectangle's radius as epx takes it: one below 0 is 0, as a
 // width is, and one past the limit faults, with a cause of its own (design
 // §9, §10).
 fn radius(value : Int) : Int =
-    if value > limit then fault("a radius is beyond 16777216") else if value < 0 then 0 else value
+    if value > coordinateLimit then
+        fault("a radius is beyond 16777216")
+    else if value < 0 then
+        0
+    else
+        value
 
 // A color as epx takes it, `{A, R, G, B}`, once each channel is known to
 // be in range: epx takes a channel outside 0 to 255 as the nearer end
@@ -1773,6 +1784,48 @@ let faded = Test.Case(name = "fadeArea blends by the source's alpha scaled", run
                 Color(alpha = 191, red = 100, green = 100, blue = 100)])
 })
 
+// design §1: `fadeArea` from a source without alpha, `Rgb` or `Bgr`, moves
+// each color channel of the target `fade / 256` of the way to the
+// source's, rounded down, toward minus infinity, and leaves the target's
+// alpha as it was, in each format that holds alpha; at a fade of 255 it
+// gives what `blendArea` gives at an alpha of 255, the same rule's.
+let fadedWithoutAlpha = Test.Case(name = "fadeArea from a source without alpha", run = fn() = {
+    // The target's pixel once the blend has run from a source in the pair's
+    // first format into a target in its second.
+    let written =
+        fn(#(known, targetFormat) : #(Format, Format), blend : (Pixmap, Pixmap) -> Unit) : Color = {
+            let source = create(1, 1, known);
+            let target = create(1, 1, targetFormat);
+            fill(source, rgb(0, 255, 64));
+            fill(target, Color(alpha = 100, red = 255, green = 0, blue = 128));
+            blend(source, target);
+            getPixel(target, 0, 0)
+        };
+    let fadedBy =
+        fn(fade : Int) : (Pixmap, Pixmap) -> Unit =
+            fn(source, target) = fadeArea(source, target, fade, 0, 0, 0, 0, 1, 1);
+    let opaque =
+        fn(source : Pixmap, target : Pixmap) : Unit =
+            blendArea(source, target, 255, 0, 0, 0, 0, 1, 1);
+    let pairs =
+        List.flatMap([Rgb, Bgr],
+                     fn(known) =
+                         List.map([Argb, Rgba, Abgr, Bgra],
+                                  fn(targetFormat) = #(known, targetFormat)));
+    let faded =
+        List.map(pairs,
+                 fn(pair) = List.map([1, 100, 254, 255], fn(fade) = written(pair, fadedBy(fade))));
+    let moved =
+        fn(red : Int, green : Int, blue : Int) : Color = Color(alpha = 100, =red, =green, =blue);
+    Test.equal(#(faded, List.map(pairs, fn(pair) = written(pair, opaque))),
+               #(List.repeat([moved(254, 0, 127),
+                              moved(155, 99, 103),
+                              moved(1, 253, 64),
+                              moved(0, 254, 64)],
+                             8),
+                 List.repeat(moved(0, 254, 64), 8)))
+})
+
 // design §1: `shadowArea` darkens the target by the source's luminance.
 let shadowed = Test.Case(name = "shadowArea darkens by the luminance", run = fn() = {
     let shaded = fn(color : Color) : Color = {
@@ -1893,17 +1946,26 @@ let subPixmapEmpty = Test.Case(name = "a sub-pixmap outside its parent is empty"
 })
 
 // design §2: a pixmap lives while a sub-pixmap of it lives, once no process
-// holds it, a sub-pixmap of a sub-pixmap of it among them. A regression
-// test, written after the code; it does not cover when epx frees the
-// parent, which no test sees.
+// holds it, a sub-pixmap of a sub-pixmap of it among them. Pixmaps of the
+// parent's size and format, filled with another value, are made after the
+// process that held the parent ends and before the sub-pixmaps are read, so
+// that a parent freed too early whose memory one of them takes shows that
+// value. A regression test, written after the code; it does not see a
+// parent freed whose memory nothing takes, nor when epx frees the parent.
 let subPixmapOutlives = Test.Case(name = "a parent lives while a sub-pixmap does", run = fn() = {
     let held = Process.run(fn() = {
         let parent = numbered(3, 1);
         let middle = subPixmap(parent, 1, 0, 2, 1);
         #(subPixmap(parent, 0, 0, 1, 1), subPixmap(middle, 1, 0, 1, 1))
     });
-    Test.equal(Either.map(held, fn(#(left, inner)) = #(reds(left), reds(inner))),
-               Right(#([1], [3])))
+    let others = List.map(List.range(1, 8), fn(_) = {
+        let other = create(3, 1, Rgb);
+        fill(other, rgb(200, 0, 0));
+        other
+    });
+    Test.equal(#(Either.map(held, fn(#(left, inner)) = #(reds(left), reds(inner))),
+                 List.map(others, reds)),
+               #(Right(#([1], [3])), List.repeat([200, 200, 200], 8)))
 })
 
 // design §3: a pixmap is equal to itself and to no other, its copy among
@@ -2438,9 +2500,8 @@ let ppm = Test.Case(name = "toPpm writes a P6 file", run = fn() = {
     Test.equal(toPpm(pixmap), String.toUtf8("P6\n2 1\n255\n") <> <<1, 2, 3, 4, 5, 6>>)
 })
 
-// design §1, §6: `toPpm` writes the same file from a pixmap in `Rgb`, whose
-// own bytes it reads, as from the same pixels in each other format, which
-// it copies into `Rgb` first, a sub-pixmap's as a pixmap's.
+// design §1, §6: `toPpm` writes the same file from the same pixels in
+// every format, a sub-pixmap's as a pixmap's.
 let ppmEitherWay = Test.Case(name = "toPpm writes one file from every format", run = fn() = {
     let pixels = <<1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18>>;
     let file = String.toUtf8("P6\n3 2\n255\n") <> pixels;

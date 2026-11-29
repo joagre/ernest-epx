@@ -6,9 +6,9 @@ Read *Where we are* first; the milestones to come follow in order, and the table
 
 ## Where we are
 
-The library is done: a 2-D library of pixmaps, pixels and the drawing functions, with its six examples, and no more of it is planned. Its last release is 0.2.0, 2026-10-25, and the full review is done. The floor is 0.12, and epx is pinned at `1a7089a`.
+The library is done: a 2-D library of pixmaps, pixels and the drawing functions, with its six examples, and no more of it is planned. Its last release is 0.3.0, 2026-11-29, tagged and not yet published, and the full review is done. The floor is 0.12, and epx is pinned at `1a7089a`.
 
-What is left: the release at Ernest's launch, milestone 11; and the defects epx has not fixed, milestone 9.
+What is left: of milestone 11, the push of 0.3.0, its release on GitHub and the 0.2.0 archive off its own, each on the user's word, and then the site; and the defects epx has not fixed, milestone 9.
 
 ## Milestone 11: the release at Ernest's launch
 
@@ -19,6 +19,8 @@ The release is 0.3.0, since it adds `subPixmap`. Decided 2026-11-11 (the log's *
 The archive `make release` writes carries epx's NIF compiled on the machine that made it, and not epx's C source. Decided 2026-11-28 (the log's *The NIF compiled*).
 
 Done 2026-11-23: the floor is 0.11, with the template's `v0.11.0`; the sentences for the report's §6.5 and their test on two nodes; and the `++` line of `language_feedback.md` gone, Ernest's 251 (the log's *The template's v0.11.0*, *The floor is 0.11*). Done 2026-11-23: the full review, its findings fixed, dropped, or left for the template and Ernest (the log's *The full review*). Done 2026-11-27: the template's `v0.11.0` from its tag (the log's *The template's tag v0.11.0*, *The template's tag at f1eb2bd*). Done 2026-11-27: the template's `v0.11.1`, the archive's `priv/` its NIF alone (the log's *The template's v0.11.1*). Done 2026-11-29: the template's `v0.12.1`, and the floor is 0.12, `language_feedback.md` gone with its two lines (the log's *The template's v0.12.1*, *The floor is 0.12*).
+
+Done 2026-11-29: the release review of 0.3.0, its findings fixed, dropped, or carried to Ernest and the template, and the release tagged (the log's *The release review of 0.3.0*, *The release 0.3.0*).
 
 ## Milestone 9: what epx has not fixed, after 0.2.0
 

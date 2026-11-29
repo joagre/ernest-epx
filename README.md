@@ -51,7 +51,7 @@ ern run --load-path <repo>/build --libs-dir <repo>/erl main.erc
 
 The archive `make release` writes, built on Linux x86-64 with the NIF compiled there, is a package as Ernest's report §11.9 has one: `epx-<version>/` holds `package.conf`, `VERSION`, `src/` and `build/`, and epx's compiled Erlang in `ebin/`, with epx's NIF beside it, `priv/epx_nif.so`, the one file of epx's `priv/` the library loads. A program names it by an entry of its own `package.conf`, with its name, its version and its digest, the checksum published beside the tag, and puts the archive under its `lib/`; `ern unpack` unpacks it there, `ern build` builds it, and a run loads it with no option. The archive's `make examples` stops, since the examples run from a clone.
 
-No published archive is such a package yet. The archive of 0.2.0, published beside its tag, https://github.com/joagre/ernest-epx/releases/download/v0.2.0/epx-0.2.0.tar.gz, was built on `ern 0.5` and runs on it alone: it holds no `package.conf`, no `VERSION` and no pages, so `ern unpack` refuses it. Until 0.3.0 is published, a program uses the library from a clone, as above.
+The archive of 0.3.0, published beside its tag with its checksum, is https://github.com/joagre/ernest-epx/releases/download/v0.3.0/epx-0.3.0.tar.gz, built with `ern 0.12.0`, the release its `package.conf` names. The archive of 0.2.0 was built with `ern 0.5` and is no package: it holds no `package.conf`, no `VERSION` and no pages, so `ern unpack` refuses it.
 
 ## Building
 

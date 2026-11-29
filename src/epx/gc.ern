@@ -532,12 +532,12 @@ fn colorOf(channels : #(Int, Int, Int, Int)) : Epx.Color = {
 //
 
 // The farthest from 0 a width goes (design §4).
-let limit : Int = 16777216
+let coordinateLimit : Int = 16777216
 
 // A width as epx takes it: one below 0 is 0, and one past the limit
 // faults (design §7).
 fn extent(value : Int) : Int =
-    if value > limit then
+    if value > coordinateLimit then
         fault("a width or height is beyond 16777216")
     else if value < 0 then
         0
@@ -714,16 +714,18 @@ let solidAndBlend = Test.Case(name = "Solid writes the color, Blend blends it", 
                #(translucent, Epx.getPixel(target, 0, 0), Epx.getPixel(target, 0, 0)))
 })
 
-// design §8: Antialiased smooths a line of width 1 that is neither
-// horizontal nor vertical, and the edge of an ellipse's and a rounded
-// rectangle's fill where the border's width is 0, the first and the last
-// pixel of each row alone; Blend writes each pixel whole, and so does
-// Antialiased in a shape whose border's width is above 0. A regression
-// test, written after the code; it does not cover how much a pixel is
-// blended.
+// design §8, §9: Antialiased smooths a line of width 1 that is neither
+// horizontal nor vertical, a triangle's slanted edges with no fill among
+// them, and the edge of an ellipse's and a rounded rectangle's fill where
+// the border's width is 0, the first and the last pixel of each row alone;
+// it writes each pixel whole in a line wider than 1 and in a horizontal
+// line, and so does Blend everywhere, and Antialiased in a shape whose
+// border's width is above 0. A regression test, written after the code; it
+// does not cover how much a pixel is blended.
 let antialiased = Test.Case(name = "Antialiased smooths a thin line and a shape", run = fn() = {
-    // The line, the ellipse and the rounded rectangle drawn in black by the
-    // style at the border's width, each as its rows.
+    // The diagonal of width 1, the diagonal of width 2, the horizontal line,
+    // the triangle with no fill, the ellipse and the rounded rectangle drawn
+    // in black by the style at the border's width, each as its rows.
     let drawn = fn(style : Style, border : Int) : List(List(String)) = {
         let context = create();
         setLineStyle(context, style);
@@ -733,11 +735,19 @@ let antialiased = Test.Case(name = "Antialiased smooths a thin line and a shape"
         setBorderWidth(context, border);
         let line = blank(16, 6);
         Epx.drawLine(line, context, 0, 0, 15, 5);
+        let flat = blank(16, 3);
+        Epx.drawLine(flat, context, 0, 1, 15, 1);
         let ellipse = blank(16, 12);
         Epx.drawEllipse(ellipse, context, 1, 1, 13, 9);
         let rounded = blank(16, 12);
         Epx.drawRoundedRectangle(rounded, context, 1, 1, 13, 9, 4, 3);
-        List.map([line, ellipse, rounded], rows)
+        setFillStyle(context, None);
+        let triangle = blank(16, 12);
+        Epx.drawTriangle(triangle, context, 1, 1, 14, 1, 1, 10);
+        setLineWidth(context, 2);
+        let wide = blank(16, 8);
+        Epx.drawLine(wide, context, 0, 1, 15, 6);
+        List.map([line, wide, flat, triangle, ellipse, rounded], rows)
     };
     let blended =
         fn(picture : List(String)) : Bool =
@@ -751,8 +761,11 @@ let antialiased = Test.Case(name = "Antialiased smooths a thin line and a shape"
     Test.equal(#(List.map(drawn(Blend, 0), blended),
                  List.map(smoothed, blended),
                  List.map(drawn(Antialiased, 1), blended),
-                 List.all(List.drop(smoothed, 1), atEnds)),
-               #([false, false, false], [true, true, true], [true, false, false], true))
+                 List.all(List.drop(smoothed, 4), atEnds)),
+               #(List.repeat(false, 6),
+                 [true, false, false, true, true, true],
+                 [true, false, false, true, false, false],
+                 true))
 })
 
 // design §8: a style that foreign code set and that is none of Style's

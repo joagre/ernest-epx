@@ -382,16 +382,19 @@ fn withinReach(origin : Int, count : Int) : Int =
 //
 
 // The farthest from 0 a coordinate, a width or a height goes (design §4).
-let limit : Int = 16777216
+let coordinateLimit : Int = 16777216
 
 // A coordinate as epx takes it, once it is within the limit (design §4).
 fn coordinate(value : Int) : Int =
-    if value < -limit || value > limit then fault("a coordinate is beyond 16777216") else value
+    if value < -coordinateLimit || value > coordinateLimit then
+        fault("a coordinate is beyond 16777216")
+    else
+        value
 
 // A width or a height as epx takes it: one below 0 is 0, and one past the
 // limit faults (design §4).
 fn extent(value : Int) : Int =
-    if value > limit then
+    if value > coordinateLimit then
         fault("a width or height is beyond 16777216")
     else if value < 0 then
         0

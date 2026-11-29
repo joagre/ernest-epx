@@ -6,7 +6,7 @@ body:
     attributes:
       label: Version
       description: The program's release, or its commit.
-      placeholder: 0.1.0
+      placeholder: 0.3.0
     validations:
       required: true
   - type: input
