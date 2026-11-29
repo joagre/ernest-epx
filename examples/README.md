@@ -4,7 +4,7 @@ Complete programs that use the library, each larger than a doc block's example c
 
 ## Seeing them
 
-On a machine with a screen, once `make examples` has built them and with `ern` on your `PATH`, each one from the repository's root; the window closes on Enter:
+On a machine with a screen, once `make examples` has built them and with `ern` on your `PATH`, each one from the repository's root; the window closes on Enter, typed in the terminal the program runs in, since the window takes the keyboard and reads no key:
 
 ```
 ern run --load-path build --libs-dir erl examples/build/mandelbrot.erc build/examples/mandelbrot.ppm show
@@ -16,7 +16,7 @@ ern run --load-path build --libs-dir erl examples/build/whitted.erc build/exampl
 ern run --load-path build --libs-dir erl examples/build/boids.erc build/examples/boids.ppm show
 ```
 
-The ray tracers take a count of workers, 8 above, and Whitted's spheres a count of samples after it: 4 fills the window in well under a minute on eight workers, and 16, the picture at the top of the README, takes about five minutes, each row appearing as a worker finishes it.
+The ray tracers take a count of workers, 8 above, and Whitted's spheres a count of samples after it: on a laptop of four cores, 4 fills the window in well under a minute on eight workers, and 16, the picture at the top of the README, takes about five minutes, each row appearing as a worker finishes it.
 
 The word `show` opens a window of the picture's size before the program draws, shows the picture in it as the program's comment says, writes the file all the same, and leaves the window until Enter is pressed (`Epx.Window`); without the word nothing of the window happens, which is how `make examples` runs them. The clock's word `live` opens the window the same way and draws the face again at every whole second until Enter is pressed, writing the last face to the file. The boids' `show` animates in the same way, thirty frames a second, and writes the last frame once Enter is pressed.
 

@@ -36,7 +36,7 @@ make examples
 
 The window shows a pixmap on the screen and takes nothing back from it, nothing of epx's events. Epx is a library and not a program: a program adds it to its load path, as *Using it* says.
 
-Its modules are `Epx`, over pixmaps and the drawing functions, `Epx.Gc`, over the graphics context they draw with, and `Epx.Window`, over the window that shows a pixmap. Their pages stand in the release's archive from 0.3.0 on: `docs/modules/epx.md`, `docs/modules/epx/gc.md` and `docs/modules/epx/window.md`, and the manual pages under `docs/man/man3/`, which `man -M docs/man Ernest.Epx.Gc` and the like read. In a checkout `make doc` writes them under `build/doc/` and `build/man/`. The last release is 0.2.0, and a checkout is the coming 0.3.0, which adds `subPixmap`.
+Its modules are `Epx`, over pixmaps and the drawing functions, `Epx.Gc`, over the graphics context they draw with, and `Epx.Window`, over the window that shows a pixmap. Their pages stand in the release's archive from 0.3.0 on: `docs/modules/epx.md`, `docs/modules/epx/gc.md` and `docs/modules/epx/window.md`, and the manual pages under `docs/man/man3/`, which `man -M docs/man Ernest.Epx.Gc` and the like read. In a checkout `make doc` writes them under `build/doc/` and `build/man/`, with no `man3/`, so that `man -l build/man/epx/Ernest.Epx.Gc.3ern` and the like read them. The last release is 0.2.0, and a checkout is the coming 0.3.0, which adds `subPixmap`.
 
 ## Using it
 
@@ -47,7 +47,7 @@ ern build --load-path <repo>/build main.ern
 ern run --load-path <repo>/build --libs-dir <repo>/erl main.erc
 ```
 
-`main.ern` is a module whose `export fn main() : Unit` is the program's entry point, as Ernest's guide has it; without the `export`, `ern run` finds no `Main.main`.
+`main.ern` is a module whose `export fn main() : Unit` is the program's entry point, as Ernest's guide has it; without the `export`, `ern run` refuses it: `Main.main is a function Main keeps private; an entry point is an exported fn of no parameters whose result is Unit`.
 
 The archive `make release` writes, built on Linux x86-64 with the NIF compiled there, is a package as Ernest's report §11.9 has one: `epx-<version>/` holds `package.conf`, `VERSION`, `src/` and `build/`, and epx's compiled Erlang in `ebin/`, with epx's NIF beside it, `priv/epx_nif.so`, the one file of epx's `priv/` the library loads. A program names it by an entry of its own `package.conf`, with its name, its version and its digest, the checksum published beside the tag, and puts the archive under its `lib/`; `ern unpack` unpacks it there, `ern build` builds it, and a run loads it with no option. The archive's `make examples` stops, since the examples run from a clone.
 
@@ -62,18 +62,21 @@ make            # builds: epx under erl/ by its own make, then the library compi
 make test       # the tests, test/, the examples, a dependent's build of the library
                 # and the documents' checks, each as the Makefile's header lists it
 make examples   # each program of examples/ built and run, what it writes under build/examples/
-make probe      # on a display, in a checkout: what epx sends of a window tried (design §11)
+make probe      # in a checkout, on a display, at a move of epx's pin: passes, saying so,
+                # where nothing epx sends of a window reaches its opener (design §11)
 make release    # with a release of ern and each file it carries committed: the
                 # archive, build/epx-VERSION.tar.gz, and its checksum beside it
 ```
 
-Clone with `--recursive`: epx is a git submodule under `erl/`, which `make lib` builds there by its own `make`, its NIF among it, with its `ebin` and `priv`, which the tests and the examples take by `--libs-dir erl`. `lib/` holds the packages `package.conf` names, and it names none. epx's NIF needs a C compiler and the X11 and xcb headers, and epx's own `make` prints warnings from its C and Erlang sources, which are expected. On a machine without `pkg-config` it also prints `pkg-config: not found`, also expected: epx then builds no Wayland backend, which it builds only where `pkg-config` finds Wayland's headers. `make doc` writes the module pages, CommonMark, under `build/doc/`, and the manual pages, roff, under `build/man/`; `make format` lays the modules out, and `make clean` removes what `ern` built and what `make lib` unpacked under `lib/`, and leaves what epx's own `make` built under `erl/`.
+Clone with `--recursive`: epx is a git submodule under `erl/`, which `make lib` builds there by its own `make`, its NIF among it, with its `ebin` and `priv`, which the tests and the examples take by `--libs-dir erl`. `lib/` holds the packages `package.conf` names, and it names none. epx's NIF needs a C compiler and the X11 and xcb headers, on Debian and Ubuntu the packages `gcc`, `libx11-dev` and `libxcb1-dev`, and epx's own `make` prints warnings from its C and Erlang sources, which are expected.
+
+On a machine without `pkg-config` it also prints `pkg-config: not found`, also expected: epx then builds no Wayland backend, which it builds only where `pkg-config` finds Wayland's headers. `make doc` writes the module pages, CommonMark, under `build/doc/`, and the manual pages, roff, under `build/man/`; `make format` lays the modules out, and `make clean` removes what `ern` built and what `make lib` unpacked under `lib/`, and leaves what epx's own `make` built under `erl/`.
 
 ## The documents
 
 In the repository, `docs/README.md` says what each document is.
 
-The tests live in the modules they test, which `make test` runs, and `test/` holds two modules of tests run end to end with the checkout as their working directory, one on two nodes and one where epx opens no backend that shows a window; `tools/` holds the checker of the documents, and [`examples/`](examples/README.md) programs that use the library, which `make examples` builds and runs, and `make test` before its check of the documents.
+The tests live in the modules they test, which `make test` runs. In the repository, `test/` holds two modules of tests run end to end with the checkout as their working directory, one on two nodes and one where epx opens no backend that shows a window; `tools/` holds the checker of the documents, and [`examples/`](examples/README.md) programs that use the library, which `make examples` builds and runs, and `make test` before its check of the documents.
 
 ## License
 

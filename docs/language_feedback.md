@@ -4,3 +4,7 @@ What writing Ernest felt against the principles, a line each, kept as `CLAUDE.md
 
 - **A package's modules share no function that a program does not see.** Carried to Ernest as joagre/ernest#13, by its Feedback form, which holds the line whole.
 - **`Foreign` reads no tuple, and `Io.show` writes a foreign value as `<foreign>`.** Carried to Ernest as joagre/ernest#14, by its Feedback form, which holds the line whole.
+- **`Down(_, _)`'s help names fields `x` and `y`, which `Down` does not have.** Carried to Ernest as joagre/ernest#15, by its Defect form, which holds the line whole.
+- **`..` in a record or a list pattern is refused with no help.** Carried to Ernest as joagre/ernest#16, by its Feedback form, which holds the line whole.
+- **`ern test` names a type's example and its module's example alike.** Carried to Ernest as joagre/ernest#17, by its Feedback form, which holds the line whole.
+- **`ern doc --man` writes no `man3/`, so `man -M` finds none of a directory's pages.** Carried to Ernest as joagre/ernest#18, by its Feedback form, which holds the line whole.
