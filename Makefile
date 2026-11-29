@@ -30,9 +30,10 @@
 #                 docs/man/man3/
 #   make install  builds, then installs under PREFIX, /usr/local by default,
 #                 from a checkout or an unpacked archive alike: the launcher
-#                 in bin/, build/'s modules, package.conf, lib/'s packages and
-#                 the program's own Erlang in lib/NAME/, of its priv/ what
-#                 ERL_PRIV names, and the documents in share/doc/NAME/
+#                 in bin/, build/'s modules, package.conf, VERSION, lib/'s
+#                 packages and the program's own Erlang in lib/NAME/, of its
+#                 priv/ what ERL_PRIV names, and the documents in
+#                 share/doc/NAME/
 #   make uninstall  removes from PREFIX what make install put there, and then
 #                 share/doc, share, lib and bin under it, each where it is
 #                 empty
@@ -72,8 +73,12 @@ PREFIX     ?= /usr/local
 # package package.conf names, under lib/, for every job started here (report
 # §11.9). The program's own Erlang applications stand under erl/, each with
 # its ebin and the priv the host finds beside it, which ern test and ern run
-# take through --libs-dir erl; ern build and ern doc read no application.
-RUN_LIBS      = $(if $(ERL_DEPS),--libs-dir erl)
+# take through --libs-dir erl where erl/ stands. Where the program's own
+# Erlang stands in ebin/ at the top instead, as an unpacked archive has it,
+# they take it through --load-path ebin, as the launcher does. ern build and
+# ern doc read no application.
+RUN_LIBS      = $(strip $(if $(wildcard erl/.),--libs-dir erl) \
+                    $(if $(wildcard ebin/.),--load-path ebin))
 # The programs of examples/; what else stands under it is data, not built.
 EXAMPLES      = $(wildcard examples/*.ern)
 VERSION       = $(shell cat VERSION)
@@ -145,7 +150,7 @@ build: lib
 # examples wrote.
 test: all
 	@test -d tools || \
-	    { echo "make test runs in a checkout of $(NAME), and this directory has no tools/"; exit 1; }
+	    { echo "make test runs in a checkout of the repository; this directory has no tools/"; exit 1; }
 	$(strip $(ERN) format --check src tools $(wildcard test) $(if $(EXAMPLES),examples))
 	$(strip $(ERN) test $(RUN_LIBS) build)
 	$(ERN) build --source-root tools --build-root tools/build tools
@@ -419,6 +424,7 @@ install: all
 	rm -rf $(TREE) $(DOC_DIR)
 	mkdir -p $(PREFIX)/bin $(TREE) $(DOC_DIR)
 	cp package.conf $(TREE)/package.conf
+	cp VERSION $(TREE)/VERSION
 	cp bin/$(NAME) $(PREFIX)/bin/$(NAME)
 	@$(call ercs,.,$(TREE))
 	@$(call packages,$(TREE))
@@ -474,7 +480,7 @@ clean:
 
 probe: all
 	@test -d probe || \
-	    { echo "make probe runs in a checkout of $(NAME), and this directory has no probe/"; exit 1; }
+	    { echo "make probe runs in a checkout of the repository; this directory has no probe/"; exit 1; }
 	$(ERN) format --check probe
 	@built=$$(mktemp -d) || exit 1; \
 	trap 'rm -rf "$$built"' EXIT; trap 'exit 1' HUP INT TERM; \

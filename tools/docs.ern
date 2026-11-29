@@ -48,9 +48,10 @@
 // path with a wildcard or a metavariable, `*` or `<name>`, one holding a
 // space, which is a command line, one that ends in "/", and one under
 // docs/man/ or docs/modules/, which a library's archive alone holds, are
-// passed over; the plan, the findings, the logs and the proposals are left
-// out. Every prose paragraph past 150 words, which no reader takes in whole,
-// is listed on standard error for its writer to split at its turn, and the
+// passed over; the plan, the findings, the log, the template's own
+// template/log.md, which a copy removes, and the proposals are left out.
+// Every prose paragraph past 150 words, which no reader takes in whole, is
+// listed on standard error for its writer to split at its turn, and the
 // program ends with status 1; the log and the proposals are left out. A
 // paragraph ends at a blank line, at a fence, at a list item, and where a
 // list item's lines stop being indented past the item; one that begins with a
@@ -196,11 +197,25 @@ let design : String = "docs/design.md"
 
 let changes : String = "CHANGES.md"
 
+let plan : String = "docs/plan.md"
+
+let findings : String = "docs/findings.md"
+
 let logFile : String = "docs/log.md"
 
 let logDirectory : String = "docs/log/"
 
 let logIndex : String = "docs/log/README.md"
+
+// The template's own log, which a copy removes; in a copy it names nothing
+// and leaves nothing out.
+let templateLog : String = "template/log.md"
+
+let proposals : String = "docs/proposals/"
+
+let manPages : String = "docs/man/"
+
+let modulePages : String = "docs/modules/"
 
 // The directories the template's design, §3, names as a copy's when needed,
 // each a top whether git tracks a file under it or not; a directory added
@@ -348,9 +363,9 @@ fn findMissing(files : List(String), held : Held) : List(String) =
 // the tree their readers read, and a log the paths there when its entry was
 // written.
 fn namesTheTree(file : String) : Bool =
-    !List.contains(["docs/plan.md", "docs/findings.md", "template/log.md"], file)
+    !List.contains([plan, findings, templateLog], file)
         && !isLog(file)
-        && !String.startsWith(file, "docs/proposals/")
+        && !String.startsWith(file, proposals)
 
 // Each backticked path of the file's text that git does not hold, as a line
 // for standard error.
@@ -447,8 +462,8 @@ fn spanText(content : List(Char)) : String = {
 
 fn isPath(piece : String, tops : List(String)) : Bool =
     List.any(tops, fn(top) = String.startsWith(piece, top))
-        && !String.startsWith(piece, "docs/man/")
-        && !String.startsWith(piece, "docs/modules/")
+        && !String.startsWith(piece, manPages)
+        && !String.startsWith(piece, modulePages)
         && !String.contains(piece, "*")
         && !String.contains(piece, "<")
         && !String.contains(piece, " ")
@@ -528,7 +543,7 @@ fn findLongParagraphs(files : List(String)) : List(Paragraph) =
 // Whether a file states what holds now, and so has its paragraphs measured
 // and its commands read: the log is history and a proposal is thinking.
 fn isCurrent(file : String) : Bool =
-    !isLog(file) && !String.startsWith(file, "docs/proposals/")
+    !isLog(file) && !String.startsWith(file, proposals)
 
 // The paragraphs of the text past the measure. A paragraph ends at a blank
 // line, at a fence, at a list item, and where a list item's lines stop being
