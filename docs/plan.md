@@ -6,7 +6,7 @@ Read *Where we are* first; the milestones to come follow in order, and the table
 
 ## Where we are
 
-The library is done: a 2-D library of pixmaps, pixels and the drawing functions, with its six examples, and no more of it is planned. Its last release is 0.2.0, 2026-10-25, and the full review is done. The floor is 0.11, and epx is pinned at `b043041`.
+The library is done: a 2-D library of pixmaps, pixels and the drawing functions, with its six examples, and no more of it is planned. Its last release is 0.2.0, 2026-10-25, and the full review is done. The floor is 0.11, and epx is pinned at `1a7089a`.
 
 What is left: the release at Ernest's launch, milestone 11; and the defects epx has not fixed, milestone 9.
 
@@ -26,7 +26,7 @@ Each defect of `epx_bugs.md` left, 42, goes as a commit of epx's fixes it and th
 
 Each defect goes to epx as a pull request of ours, built in a clone of epx outside this repository: 45 first, in place of an issue, then those of issues 6, 7, 9 and 10, and 46 and 47, which have no issue either, one at a time, each on the user's word, as are the fork, each push and each pull request. Decided 2026-11-28 (the log's *Pull requests for epx*). Done 2026-11-28: 45's, epx's pull request 13, 39's, its 14, 41's, its 15, 46's, its 16, 47's, its 17, and 44's, its 18.
 
-epx merged the six the same day, and the pin moved to its `b043041` (the log's *The pin at b043041*). The round-up of 47's that the merge of 15 dropped goes as one more pull request of ours, epx's 19, opened the same day on the user's word, and the pin moves again once epx merges it.
+epx merged the six the same day, and the pin moved to its `b043041` (the log's *The pin at b043041*). The round-up of 47's that the merge of 15 dropped went as one more pull request of ours, epx's 19, opened the same day on the user's word; epx merged it, and the pin moved to its `1a7089a` 2026-11-29 (the log's *The pin at 1a7089a*).
 
 40 goes as none, since epx's author holds it a corner, and its report stays as the reason of the library's bound below 2 GiB (design §4). Decided 2026-11-28 (the log's *40 left to the library's bound*). 43 and 33 go as none too, corners by the same measure, their reports the reasons of §9's sentence and §10's fault. Decided 2026-11-28 (the log's *The corners left*).
 
