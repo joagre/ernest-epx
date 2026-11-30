@@ -49,14 +49,18 @@
 // space, which is a command line, one that ends in "/", and one under
 // docs/man/ or docs/modules/, which a library's archive alone holds, are
 // passed over; the plan, the findings, the log, the template's own
-// template/log.md, which a copy removes, and the proposals are left out.
-// Every prose paragraph past 150 words, which no reader takes in whole, is
-// listed on standard error for its writer to split at its turn, and the
-// program ends with status 1; the log and the proposals are left out. A
-// paragraph ends at a blank line, at a fence, at a list item, and where a
-// list item's lines stop being indented past the item; one that begins with a
-// heading, a table row or a tag, indented or not, is no prose. Fenced code is
-// read as neither.
+// template/log.md, which a copy removes, and the proposals are left out. Of
+// CHANGES.md, the lines above its first release section, a heading
+// `## version, date`, are held, and the first section's only while its
+// version is not the tracked VERSION's, trimmed; every other section is left
+// out. Where git does not track VERSION, the first section is held. Every
+// prose paragraph past 150 words, which no reader takes in whole, is listed
+// on standard error for its writer to split at its turn, and the program
+// ends with status 1; the log and the proposals are left out. A paragraph
+// ends at a blank line, at a fence, at a list item, and where a list item's
+// lines stop being indented past the item; one that begins with a heading, a
+// table row or a tag, indented or not, is no prose. Fenced code is read as
+// neither.
 //
 // A command in a fenced block, an Ernest block aside, gives its description
 // after `#`, so that the block pastes as shell: a line that begins with make,
@@ -196,6 +200,8 @@ let readme : String = "README.md"
 let design : String = "docs/design.md"
 
 let changes : String = "CHANGES.md"
+
+let versionFile : String = "VERSION"
 
 let plan : String = "docs/plan.md"
 
@@ -353,10 +359,23 @@ fn decoded(source : String, bytes : Bytes) : Either(String, String) =
 //
 
 // Each backticked path of the files that name the tree that git does not
-// hold, once, as a line for standard error.
-fn findMissing(files : List(String), held : Held) : List(String) =
-    List.unique(List.flatMap(List.filter(files, namesTheTree),
-                             fn(file) = missingIn(file, readText(file), held)))
+// hold, once, as a line for standard error; of the changes, those of the
+// lines that name it alone.
+fn findMissing(files : List(String), held : Held) : List(String) = {
+    let missing = fn(file : String) = {
+        let text = readText(file);
+        if file == changes then
+            missingInChanges(text, readVersion(held), held)
+        else
+            missingIn(file, text, held)
+    };
+    List.unique(List.flatMap(List.filter(files, namesTheTree), missing))
+}
+
+// The release VERSION holds, trimmed, or `None` where git does not track it;
+// the program ends where it cannot be read or is not UTF-8.
+fn readVersion(held : Held) : Optional(String) =
+    if Set.contains(held.paths, versionFile) then Some(String.trim(readText(versionFile))) else None
 
 // Whether a file's paths name the tree as it stands, and so are checked: the
 // plan and a proposal name paths not yet written, the findings the paths of
@@ -370,7 +389,47 @@ fn namesTheTree(file : String) : Bool =
 // Each backticked path of the file's text that git does not hold, as a line
 // for standard error.
 fn missingIn(file : String, text : String, held : Held) : List(String) =
-    List.filterMap(pathsIn(text, held.tops),
+    unheldOf(file, pathsIn(text, held.tops), held)
+
+// Each backticked path of the changes' text that git does not hold, as a line
+// for standard error, of the lines that name the tree alone: those above the
+// first release section, and the first section's while its version is not
+// the release given.
+fn missingInChanges(text : String, version : Optional(String), held : Held) : List(String) = {
+    let count = currentLineCount(String.lines(text), version);
+    unheldOf(changes,
+             List.filter(pathsIn(text, held.tops), fn(#(lineNumber, _)) = lineNumber <= count),
+             held)
+}
+
+// The count of the changes' lines, from the first, that name the tree: a
+// released note names the files of its release, and the note being written,
+// the first, those of the tree.
+fn currentLineCount(lines : List(String), version : Optional(String)) : Int = {
+    let #(preamble, sections) = List.splitWhile(lines, fn(line) = !isNoteHeading(line));
+    match sections {
+        heading :: rest when Some(headingVersion(heading)) != version -> {
+            let #(section, _) = List.splitWhile(rest, fn(line) = !isNoteHeading(line));
+            List.size(preamble) + 1 + List.size(section)
+        }
+      | _ ->
+            List.size(preamble)
+    }
+}
+
+// The version a release section's heading, "## version, date", names.
+fn headingVersion(heading : String) : String = {
+    let title = Optional.withDefault(String.stripPrefix(heading, "## "), heading);
+    match String.splitOnce(title, ",") {
+        Some(#(version, _)) -> String.trim(version)
+      | None -> String.trim(title)
+    }
+}
+
+// Each of the paths, with the number of the line its span opens on, that git
+// does not hold, as a line for standard error naming the file.
+fn unheldOf(file : String, paths : List(#(Int, String)), held : Held) : List(String) =
+    List.filterMap(paths,
                    fn(#(lineNumber, path)) =
                        if Set.contains(held.paths, path) then
                            None
@@ -1056,10 +1115,13 @@ fn untitled(line : String) : String =
 // The notes' lines by index: the lines from the first heading "## " on, the
 // headings left out.
 fn notesIn(lines : List(#(Int, String))) : List(#(Int, String)) = {
-    let isHeading = fn(#(_, line) : #(Int, String)) = String.startsWith(line, "## ");
-    let #(_, notes) = List.splitWhile(lines, fn(indexed) = !isHeading(indexed));
-    List.filter(notes, fn(indexed) = !isHeading(indexed))
+    let #(_, notes) = List.splitWhile(lines, fn(#(_, line)) = !isNoteHeading(line));
+    List.filter(notes, fn(#(_, line)) = !isNoteHeading(line))
 }
+
+// Whether the line of the changes is a release section's heading.
+fn isNoteHeading(line : String) : Bool =
+    String.startsWith(line, "## ")
 
 // What a comment names from its word on: a milestone, a step or an item with
 // its number, a finding by its name, the plan's file or the findings', or a
@@ -1726,6 +1788,40 @@ let holdsTheCopyTops = Test.Case(name = "holds a path under a copy's top", run =
     let held = heldOf(["README.md", "src/a.ern"]);
     Test.equal(missingIn("f.md", "`deploy/README.md` and `deploy/`\n", held),
                ["f.md:1: `deploy/README.md` names nothing"])
+})
+
+// Of CHANGES.md, the lines above the first release section are held, and
+// the first section's while its version is not VERSION's, or where git does
+// not track VERSION; once it is, the first section is passed over, and an
+// older section always is. Another document is held whole, and a CHANGES.md
+// with no release section is held whole.
+let holdsTheNoteWritten =
+    Test.Case(name = "holds the paths of the note being written", run = fn() = {
+        let held = heldOf(["README.md", "src/a.ern"]);
+        let text =
+            "# Changes\n\nAs `test/gone.ern` says.\n\n## 0.2.0, 2026-11-07\n\n- `src/new.ern`\n\n"
+                <> "## 0.1.0, 2026-11-02\n\n- `src/old.ern`\n";
+        let preamble = "CHANGES.md:3: `test/gone.ern` names nothing";
+        let written = "CHANGES.md:7: `src/new.ern` names nothing";
+        Test.equal(#(missingInChanges(text, Some("0.1.0"), held),
+                     missingInChanges(text, None, held),
+                     missingInChanges(text, Some("0.2.0"), held),
+                     missingInChanges("# Changes\n\n`src/b.ern`\n", Some("0.2.0"), held),
+                     missingIn("f.md", text, held)),
+                   #([preamble, written],
+                     [preamble, written],
+                     [preamble],
+                     ["CHANGES.md:3: `src/b.ern` names nothing"],
+                     ["f.md:3: `test/gone.ern` names nothing",
+                      "f.md:7: `src/new.ern` names nothing",
+                      "f.md:11: `src/old.ern` names nothing"]))
+    })
+
+// A release section's heading names its version before its comma, trimmed,
+// and a heading with no comma names its text.
+let readsAHeadingsVersion = Test.Case(name = "reads a release heading's version", run = fn() = {
+    Test.equal(List.map(["## 0.2.0, 2026-11-07", "## 0.3.0 ,x", "## 0.4.0"], headingVersion),
+               ["0.2.0", "0.3.0", "0.4.0"])
 })
 
 // The plan, the findings, the logs and the proposals have no path checked,
