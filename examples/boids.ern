@@ -216,8 +216,8 @@ fn write(name : String, pixmap : Epx.Pixmap) : Unit =
         Right(_) ->
             Unit
       | Left(error) -> {
-            let cause = Io.errorText(error);
-            Io.printlnError("boids: \{name}: \{cause}");
+            let errorText = Io.errorText(error);
+            Io.printlnError("boids: \{name}: \{errorText}");
             Os.exit(1)
         }
     }

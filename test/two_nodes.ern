@@ -146,8 +146,8 @@ let freedForPeer =
                 let removed = removedTree(root);
                 match #(ran, removed) {
                     #(_, Left(error)) -> {
-                        let cause = Io.errorText(error);
-                        Test.Failed("\{root} was not removed: \{cause}")
+                        let errorText = Io.errorText(error);
+                        Test.Failed("\{root} was not removed: \{errorText}")
                     }
                   | #(Left(reason), _) ->
                         Test.Failed("the run on two nodes ended: " <> Io.show(reason))
@@ -222,8 +222,8 @@ fn listening(node : Address(Os.ProgramMsg), written : String) : Either(String, #
               | Right(Os.Exited(status)) ->
                     Left("the node b exited with status \{status}: \{written}")
               | Left(error) -> {
-                    let cause = Io.errorText(error);
-                    Left("the node b did not say where it listens: \{cause}: \{written}")
+                    let errorText = Io.errorText(error);
+                    Left("the node b did not say where it listens: \{errorText}: \{written}")
                 }
             }
     }
@@ -258,8 +258,8 @@ fn listed(a : String, b : String, port : Int) : Either(String, Unit) = {
              String.toUtf8(Json.format(Json.Object(Map.put(own, "peers", Json.Array([entry]))))),
              5000)
         |> Either.mapLeft(fn(error) = {
-            let cause = Io.errorText(error);
-            "\{file} was not written: \{cause}"
+            let errorText = Io.errorText(error);
+            "\{file} was not written: \{errorText}"
         })
 }
 
@@ -279,8 +279,8 @@ fn configuration(directory : String) : Either(String, Map(String, Json.Value)) =
     let bytes <-
         Fs.read(file, 5000)
             |> Either.mapLeft(fn(error) = {
-                let cause = Io.errorText(error);
-                "\{file} was not read: \{cause}"
+                let errorText = Io.errorText(error);
+                "\{file} was not read: \{errorText}"
             });
     match Json.parse(String.fromUtf8Lossy(bytes)) {
         Right(Json.Object(fields)) -> Right(fields)
@@ -321,8 +321,8 @@ fn succeeded(arguments : List(String)) : Either(String, String) = {
             Left("\{shown} ended with status \{finished.status}: \{stderr}")
         }
       | Left(error) -> {
-            let cause = Io.errorText(error);
-            Left("\{shown} did not run: \{cause}")
+            let errorText = Io.errorText(error);
+            Left("\{shown} did not run: \{errorText}")
         }
     }
 }

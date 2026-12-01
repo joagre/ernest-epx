@@ -315,8 +315,8 @@ fn render(command : Command, window : Optional(Epx.Window)) : Unit receiving Dow
         Right(_) ->
             Unit
       | Left(error) -> {
-            let cause = Io.errorText(error);
-            Io.printlnError("whitted: \{command.name}: \{cause}");
+            let errorText = Io.errorText(error);
+            Io.printlnError("whitted: \{command.name}: \{errorText}");
             Os.exit(1)
         }
     }
