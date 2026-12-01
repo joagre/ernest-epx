@@ -246,7 +246,8 @@ fn render(name : String, count : Int, window : Optional(Epx.Window)) : Unit rece
         Right(_) ->
             Unit
       | Left(error) -> {
-            Io.printlnError("raytracer: " <> name <> ": " <> Io.show(error));
+            let cause = Io.errorText(error);
+            Io.printlnError("raytracer: \{name}: \{cause}");
             Os.exit(1)
         }
     }

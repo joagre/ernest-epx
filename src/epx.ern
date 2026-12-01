@@ -1580,7 +1580,7 @@ export fn rgb(red : Int, green : Int, blue : Int) : Color =
 export fn toPpm(pixmap : Pixmap) : Bytes = {
     let columns = width(pixmap);
     let rows = height(pixmap);
-    let header = "P6\n" <> Int.toString(columns) <> " " <> Int.toString(rows) <> "\n255\n";
+    let header = "P6\n\{columns} \{rows}\n255\n";
     String.toUtf8(header) <> getPixels(inRgb(pixmap, columns, rows), 0, 0, columns, rows)
 }
 

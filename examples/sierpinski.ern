@@ -81,7 +81,8 @@ fn write(name : String, pixmap : Epx.Pixmap) : Unit =
         Right(_) ->
             Unit
       | Left(error) -> {
-            Io.printlnError("sierpinski: " <> name <> ": " <> Io.show(error));
+            let cause = Io.errorText(error);
+            Io.printlnError("sierpinski: \{name}: \{cause}");
             Os.exit(1)
         }
     }

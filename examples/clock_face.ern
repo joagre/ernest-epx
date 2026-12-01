@@ -125,7 +125,8 @@ fn write(name : String, pixmap : Epx.Pixmap) : Unit =
         Right(_) ->
             Unit
       | Left(error) -> {
-            Io.printlnError("clock_face: " <> name <> ": " <> Io.show(error));
+            let cause = Io.errorText(error);
+            Io.printlnError("clock_face: \{name}: \{cause}");
             Os.exit(1)
         }
     }

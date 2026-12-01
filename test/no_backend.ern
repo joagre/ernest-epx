@@ -57,12 +57,11 @@ fn ranWith(environment : List(#(String, String))) : Either(String, String) = {
                  60000) {
         Right(finished) when finished.status == 0 ->
             Right(String.fromUtf8Lossy(finished.stdout))
-      | Right(finished) ->
-            Left("ern run ended with status "
-                     <> Int.toString(finished.status)
-                     <> ": "
-                     <> String.fromUtf8Lossy(finished.stderr))
+      | Right(finished) -> {
+            let stderr = String.fromUtf8Lossy(finished.stderr);
+            Left("ern run ended with status \{finished.status}: \{stderr}")
+        }
       | Left(error) ->
-            Left("ern run did not run: " <> Io.show(error))
+            Left("ern run did not run: " <> Io.errorText(error))
     }
 }

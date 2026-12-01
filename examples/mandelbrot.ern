@@ -90,7 +90,8 @@ fn write(name : String, pixmap : Epx.Pixmap) : Unit =
         Right(_) ->
             Unit
       | Left(error) -> {
-            Io.printlnError("mandelbrot: " <> name <> ": " <> Io.show(error));
+            let cause = Io.errorText(error);
+            Io.printlnError("mandelbrot: \{name}: \{cause}");
             Os.exit(1)
         }
     }
