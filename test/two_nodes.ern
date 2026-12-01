@@ -172,8 +172,9 @@ fn compared(nodes : Ran) : Test.Result = {
             Test.Passed
       | Test.Failed(what) -> {
             let stderr = String.fromUtf8Lossy(nodes.a.stderr);
-            Test.Failed("\{what}\nthe node a wrote on standard error:\n\{stderr}"
-                            <> "the node b wrote on standard error:\n\{nodes.b}")
+            Test.Failed("\{what}\n"
+                            <> "the node a wrote on standard error:\n"
+                            <> "\{stderr}the node b wrote on standard error:\n\{nodes.b}")
         }
     }
 }
