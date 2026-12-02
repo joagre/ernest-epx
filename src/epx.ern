@@ -25,12 +25,12 @@
 /// nearer, and which a process that waits does not run: a program that draws
 /// many pictures in turn draws them into one pixmap. Its width, its height and
 /// its format are fixed when it is made, and every pixel of a pixmap `create`
-/// makes is 0 in every channel. It stays on the node that made it. An adapted address that crosses to another node
-/// keeps nothing alive of what its function captured: run for a message from
-/// there once no process of the pixmap's node holds it, the function is given a
-/// freed pixmap, and a call on it faults with epx's function and `badarg` in
-/// the cause, such as `foreign function epx:pixmap_put_pixel/4 raised
-/// error:badarg`.
+/// makes is 0 in every channel. It stays on the node that made it. An adapted
+/// address that crosses to another node keeps nothing alive of what its
+/// function captured: run for a message from there once no process of the
+/// pixmap's node holds it, the function is given a freed pixmap, and a call on
+/// it faults with epx's function and `badarg` in the cause, such as `foreign
+/// function epx:pixmap_put_pixel/4 raised error:badarg`.
 ///
 /// **In place and shared.** A pixmap is not a value. `fill`, `putPixel` and
 /// every other function that writes change it in place, and every process
