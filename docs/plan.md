@@ -8,7 +8,21 @@ Each milestone to come says what is left, what is decided and what is done, each
 
 The library is done: a 2-D library of pixmaps, pixels and the drawing functions, with its six examples, and no more of it is planned. Its last release is 0.3.0, 2026-11-29, and the full review is done. The floor is 0.13, on Ernest's candidate of 0.13.0, and epx is pinned at `1a7089a`.
 
-What is left: 42, the one defect epx has not fixed, milestone 9, which waits on epx's author. The commits that raise the floor to 0.13 and write the sources with string interpolation and `errorText` are pushed once Ernest publishes 0.13.0 and `make test` passes on its archive; a release that carries them waits for that one (*The floor is 0.13*).
+What is left: the release the day Ernest publishes 0.13.0, milestone 13, and 42, the one defect epx has not fixed, milestone 9, which waits on epx's author.
+
+## Milestone 13: the release on the day of Ernest's 0.13.0
+
+**Left.** The release 0.4.0, as `docs/release.md` runs it, at once after the template's tag that gives a library's `make install` and `make uninstall` by `ern install` and `ern uninstall`, the template's issue 20, which comes out the day Ernest publishes 0.13.0. Before it, the commits that raise the floor to 0.13 are pushed, once `make test` passes on 0.13.0's published archive. 2026-12-02 (*The floor is 0.13*).
+
+**Decided.**
+
+- A release the day Ernest publishes 0.13.0, on the user's word, since the library's first user is told that day to type `make install` in it: Ernest's 0.13.0 first, then the template's tag, then this release. 2026-12-02 (*The floor is 0.13*).
+- The floor is 0.13, and the sources are written with string interpolation and `errorText`, by 0.13.0's style guide. 2026-12-01 (*The floor is 0.13*).
+
+**Done.**
+
+- 2026-12-01: the floor 0.13 and the rewrite committed, `make test` passing on Ernest's candidates, and Ernest's 33 and 34 filed, 33 taken and 34 not (*The floor is 0.13*).
+- 2026-12-02: the published 0.3.0 built and run as a dependency on a candidate of 0.13.0 (*The floor is 0.13*).
 
 ## Milestone 9: what epx has not fixed, after 0.2.0
 
