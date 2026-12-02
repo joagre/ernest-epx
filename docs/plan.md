@@ -32,8 +32,8 @@ What is left: the release the day Ernest publishes 0.13.0, milestone 13, and 42,
 
 - Each defect of `epx_bugs.md` left goes as a commit of epx's that fixes it, and the pin moves; a fix that changes what the design states changes the design first, then the page and the test. No release waits on one. 2026-10-23 (*The release waits on Ernest alone*).
 - A fix of 42 changes §2, §4 and §11 first. 2026-11-17 (*A pixmap across nodes and under load*, *The calls from many processes*, *The reports filed at epx's tracker*).
-- Each defect goes to epx as a pull request of ours, built in a clone of epx outside this repository, one at a time, each on the user's word, as are the fork, each push and each pull request: 45 first, in place of an issue, then those of issues 6, 7, 9 and 10, and 46 and 47, which have no issue either. 2026-11-28 (*Pull requests for epx*).
-- A release after the launch's follows a commit of epx's that moves the pin, and each move of the pin runs `make probe` on a display (design §11). 2026-11-28 (*The window's probe kept*).
+- Each defect goes to epx as a pull request of ours, built in a clone of epx outside this repository, one at a time, each on the user's word, as are the fork, each push and each pull request; 42's, for epx's issue 6, is the one left. 2026-11-28 (*Pull requests for epx*).
+- A commit of epx's that moves the pin is followed by a release, and each move of the pin runs `make probe` on a display (design §11). 2026-11-28 (*The window's probe kept*).
 - 40 goes as none, since epx's author holds it a corner, and its report stays as the reason of the library's bound below 2 GiB (design §4). 2026-11-28 (*40 left to the library's bound*). 43 and 33 go as none too, corners by the same measure, their reports the reasons of §9's sentence and §10's fault. 2026-11-28 (*The corners left*).
 
 **Done.**
