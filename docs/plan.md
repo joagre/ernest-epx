@@ -12,7 +12,11 @@ What is left: the release the day Ernest publishes 0.13.0, milestone 13, and 42,
 
 ## Milestone 13: the release on the day of Ernest's 0.13.0
 
-**Left.** The release 0.4.0, as `docs/release.md` runs it, at once after the template's tag that gives a library's `make install` and `make uninstall` by `ern install` and `ern uninstall`, the template's issue 20, which comes out the day Ernest publishes 0.13.0. Before it, the commits that raise the floor to 0.13 are pushed, once `make test` passes on 0.13.0's published archive. 2026-12-02 (*The floor is 0.13*).
+**Left.**
+
+- The release 0.4.0, as `docs/release.md` runs it, at once after the template's tag that gives a library's `make install` and `make uninstall` by `ern install` and `ern uninstall`, the template's issue 20, which comes out the day Ernest publishes 0.13.0. Before it, the commits that raise the floor to 0.13 are pushed, once `make test` passes on 0.13.0's published archive. 2026-12-02 (*The floor is 0.13*).
+- With the push, each line of `language_feedback.md` whose issue 0.13.0's notes answer goes, the log citing it: Ernest's 14, 15, 17, 18 and 33, each seen answered on a candidate. 2026-12-03 (*The floor is 0.13*).
+- Before the release's window step, the probe writes a term by `Io.show`, which 0.13.0 makes write a foreign value as the host writes it, and its two foreign functions that wrote one, `io_lib:format/2` and `unicode:characters_to_binary/1`, go; the two that take a tuple apart stay, since Ernest's 14 takes no tuple reader. 2026-12-03 (*The floor is 0.13*).
 
 **Decided.**
 
