@@ -20,7 +20,7 @@
 #                 wherever erl/ stands, each Erlang application under erl/
 #                 built by its own make
 #   make doc      the module pages, CommonMark under build/doc/, and the
-#                 manual pages, roff under build/man/
+#                 manual pages, roff in one directory, build/man/man3/
 #   make format   lays every module out
 #   make release  the archive, build/NAME-VERSION.tar.gz, staged in
 #                 stage/NAME-VERSION/, and its checksum beside it: its
@@ -31,20 +31,24 @@
 #   make install  builds, then installs under PREFIX, /usr/local by default,
 #                 from a checkout or an unpacked archive alike: the launcher
 #                 in bin/, build/'s modules, package.conf, VERSION, lib/'s
-#                 packages and the program's own Erlang in lib/NAME/, of its
+#                 packages and the program's Erlang in lib/NAME/, of its
 #                 priv/ what ERL_PRIV names, and the documents in
-#                 share/doc/NAME/
+#                 share/doc/NAME/; a library's builds, then enters the
+#                 package into the installation of the ern that runs, by ern
+#                 install, and takes no PREFIX
 #   make uninstall  removes from PREFIX what make install put there, and then
 #                 share/doc, share, lib and bin under it, each where it is
-#                 empty
+#                 empty; a library's takes the package out of the
+#                 installation of the ern that runs, by ern uninstall
 #   make clean    removes what the build wrote, stage/ among it, and each
 #                 package ern unpack wrote under lib/ beside its archive; it
 #                 leaves the archives, the links under lib/, and what each
 #                 Erlang application under erl/ built
 
 NAME        = epx
-# The program's own Erlang applications, each a submodule under erl/ of its
-# own name, in build order.
+# The Erlang applications under erl/, each of its own name, in build order:
+# a submodule for each the program stands on, and the program's own Erlang,
+# tracked, as the application of the program's name.
 ERL_DEPS    = epx
 # What of erl/NAME/priv/ the archive and the installation carry, and nothing
 # else of it: files or directories under it, each at its own path there, or
@@ -66,14 +70,15 @@ RUN_NEEDS   =
 # example's shell, runs that one too; a file not called ern is not reached so.
 ERN        ?= ern
 export PATH := $(if $(findstring /,$(ERN)),$(abspath $(dir $(ERN))):)$(PATH)
-# Where make install puts the program and make uninstall removes it from.
+# Where an application's make install puts the program and make uninstall
+# removes it from; a library's refuses one given.
 PREFIX     ?= /usr/local
 
 # Ernest's own libraries stand on every job's load path, and so does each
 # package package.conf names, under lib/, for every job started here (report
-# §11.9). The program's own Erlang applications stand under erl/, each with
+# §11.9). The program's Erlang applications stand under erl/, each with
 # its ebin and the priv the host finds beside it, which ern test and ern run
-# take through --libs-dir erl where erl/ stands. Where the program's own
+# take through --libs-dir erl where erl/ stands. Where the program's
 # Erlang stands in ebin/ at the top instead, as an unpacked archive has it,
 # they take it through --load-path ebin, as the launcher does. ern build and
 # ern doc read no application.
@@ -108,6 +113,12 @@ SOURCES       = $(if $(wildcard .git),$(shell $(GIT) ls-files src))
 # An installation's own directories under PREFIX, beside its launcher.
 TREE          = $(PREFIX)/lib/$(NAME)
 DOC_DIR       = $(PREFIX)/share/doc/$(NAME)
+# Whether the program is a library, with no launcher at bin/NAME: yes, or
+# nothing.
+LIBRARY      := $(shell test -x bin/$(NAME) || echo yes)
+# A PREFIX given to a library, on make's command line or in the environment,
+# which make install and make uninstall refuse; the default is not given.
+PREFIX_GIVEN  = $(and $(LIBRARY),$(filter command line environment%,$(origin PREFIX)))
 
 .PHONY: all lib build test examples run doc format release install uninstall clean
 
@@ -200,8 +211,9 @@ run: all $(RUN_NEEDS)
 
 # The module pages, a CommonMark document for each module under build/doc/
 # at its module's path and their index, build/doc/index.md, and then the
-# manual pages, each in roff under build/man/ at its module's path,
-# build/man/Ernest.Name.3ern for the module Name (report §11.4).
+# manual pages, each in roff in one directory, build/man/man3/, as
+# build/man/man3/Ernest.Name.3ern for the module Name, where man -M build/man
+# finds them (report §11.4).
 doc: all
 	$(ERN) doc --doc-root build/doc src
 	$(ERN) doc --man --doc-root build/man src
@@ -274,7 +286,7 @@ carried = ! $(narrowed) || \
 	        { echo "ERL_PRIV names $(strip $(ERL_PRIV)), and erl/$(NAME) has no priv/"; exit 1; }; \
 	fi
 
-# The program's own Erlang copied into $(1) as a package holds it (report
+# The program's Erlang copied into $(1) as a package holds it (report
 # §11.9). Where erl/ stands and ERL_DEPS names an application, every
 # application's ebin goes into one ebin/, and into priv/ beside it each path
 # ERL_PRIV names of erl/NAME/priv/, at its own path, where the host finds it
@@ -300,7 +312,7 @@ erlang = if test -n "$(ERL_DEPS)" && test -d erl; then \
 # The archive unpacks to NAME-VERSION/, a package as report §11.9 has one, so
 # that ern unpack takes it: package.conf and VERSION, the launcher where
 # there is one, the sources of SOURCES and the compiled modules, the program's
-# own Erlang at its top, the packages under lib/, the documents of DOCS, and
+# Erlang at its top, the packages under lib/, the documents of DOCS, and
 # the Makefile, so that make, make run and make install run in it; every
 # member a directory or a regular file. One shape for an application and a
 # library, so that any archive can be a dependency. Its checksum stands
@@ -323,11 +335,12 @@ erlang = if test -n "$(ERL_DEPS)" && test -d erl; then \
 # ERL_DEPS names no application NAME, ERL_DEPS empty among them, and a path
 # it names that the build did not make.
 #
-# A library's archive carries its pages too, from build/doc/ and build/man/,
-# the one copy a checkout holds: the module pages under docs/modules/ at
-# their paths, with the index as its README, and the manual pages under
-# docs/man/man3/, one directory, where man -M docs/man finds them. An
-# application's archive carries neither.
+# A library's archive carries its pages too, from build/doc/ and
+# build/man/man3/, the one copy a checkout holds: the module pages under
+# docs/modules/ at their paths, with the index as its README, and the manual
+# pages under docs/man/man3/, one directory, where man -M docs/man finds them.
+# A page under build/man/ outside man3/, which an ern before 0.13.0 wrote, is
+# not carried. An application's archive carries neither.
 release:
 	@version=$$($(ERN) --version) || exit 1; \
 	case $$version in *-dev|*+*) \
@@ -361,10 +374,8 @@ release:
 	    pages=stage/$(NAME)-$(VERSION)/docs; \
 	    mkdir -p $$pages/modules $$pages/man/man3 && \
 	    cp -RL build/doc/. $$pages/modules/ && \
-	    mv $$pages/modules/index.md $$pages/modules/README.md || exit 1; \
-	    for page in $$(find build/man -name '*.3ern'); do \
-	        cp $$page $$pages/man/man3/ || exit 1; \
-	    done; \
+	    mv $$pages/modules/index.md $$pages/modules/README.md && \
+	    cp -RL build/man/man3/. $$pages/man/man3/ || exit 1; \
 	fi
 	tar -czf build/$(NAME)-$(VERSION).tar.gz -C stage $(NAME)-$(VERSION)
 	cd build && sha256sum $(NAME)-$(VERSION).tar.gz > $(NAME)-$(VERSION).tar.gz.sha256
@@ -390,6 +401,12 @@ adopted = test -L $(TREE) || test -f $(TREE)/package.conf || \
 emptied = test ! -d $(TREE) || test -L $(TREE) || \
 	find $(TREE) -mindepth 1 -maxdepth 1 ! -name package.conf -exec rm -rf {} +
 
+# A PREFIX given to a library refused, before anything is built or written:
+# a package goes into the tree of the ern that installs it (report §11.9).
+prefixed = test -z "$(PREFIX_GIVEN)" || \
+	{ echo "$(NAME) is a library, which ern install enters into the installation" \
+	    "of the ern that runs: PREFIX is not taken"; exit 1; }
+
 # What make builds, installed: an installation already there replaced
 # whole, so that no module of an older one is left. Before anything under
 # PREFIX is removed or written, it refuses another application's priv/ and
@@ -405,8 +422,33 @@ emptied = test ! -d $(TREE) || test -L $(TREE) || \
 # build compiles nothing again, so that an archive installs as it was
 # compiled, and under another ern it builds them again from the sources the
 # archive carries.
-install: all
-	@test -x bin/$(NAME) || { echo "$(NAME) is a library: nothing to install"; exit 1; }
+#
+# A library's install builds it too, then enters it into the installation of
+# the ern that runs, by ern install (report §11.9). It refuses a PREFIX given
+# first, and then another application's priv/ and ERL_PRIV as make release
+# does. From a checkout it gives ern install a tree staged in
+# stage/NAME-VERSION/ as make release stages one: package.conf, VERSION, the
+# sources of SOURCES and the program's Erlang, emptied first and removed
+# however the step ends, with stage/ where nothing else stands in it. From an
+# unpacked archive it gives the archive's own directory, which holds those at
+# its top.
+install: $(if $(PREFIX_GIVEN),,all)
+ifeq ($(LIBRARY),yes)
+	@$(prefixed)
+	@$(privs)
+	@$(carried)
+	@if test -e .git; then \
+	    trap 'rm -rf stage/$(NAME)-$(VERSION); rmdir stage 2>/dev/null' EXIT; \
+	    trap 'exit 1' HUP INT TERM; \
+	    rm -rf stage/$(NAME)-$(VERSION) && mkdir -p stage/$(NAME)-$(VERSION) && \
+	    tar chf - $(SOURCES) VERSION package.conf | tar xf - -C stage/$(NAME)-$(VERSION) && \
+	    $(call erlang,stage/$(NAME)-$(VERSION)) && \
+	    echo "$(ERN) install stage/$(NAME)-$(VERSION)" && \
+	    $(ERN) install stage/$(NAME)-$(VERSION); \
+	else \
+	    echo "$(ERN) install ." && $(ERN) install .; \
+	fi
+else
 	@test -f build/$(NAME).erc || \
 	    { echo "build/$(NAME).erc is not there: make builds it from src/$(NAME).ern"; exit 1; }
 	@if test -e $(TREE) || test -L $(TREE); then \
@@ -430,6 +472,7 @@ install: all
 	@$(call packages,$(TREE))
 	@$(call erlang,$(TREE))
 	tar cf - $(DOCS) | tar xf - -C $(DOC_DIR)
+endif
 
 # What make install put under PREFIX removed: the launcher, lib/NAME and
 # share/doc/NAME, once lib/NAME is found an installation, empty or holding
@@ -439,7 +482,14 @@ install: all
 # package.conf last, as make install removes them. Then share/doc, share,
 # lib and bin under PREFIX go, deepest first, each where it is empty,
 # whoever made it; PREFIX itself stays.
+#
+# A library's uninstall refuses a PREFIX given, and then takes the package out
+# of the installation of the ern that runs, by ern uninstall NAME.
 uninstall:
+ifeq ($(LIBRARY),yes)
+	@$(prefixed)
+	$(ERN) uninstall $(NAME)
+else
 	@test -e $(TREE) || test -L $(TREE) || \
 	    { echo "no installation of $(NAME) under $(PREFIX)"; exit 1; }
 	@$(installation) || \
@@ -451,6 +501,7 @@ uninstall:
 	@for dir in $(PREFIX)/share/doc $(PREFIX)/share $(PREFIX)/lib $(PREFIX)/bin; do \
 	    rmdir $$dir 2>/dev/null || true; \
 	done
+endif
 
 # What the build, make doc, make examples and make release wrote goes, stage/
 # among it, and so does each package ern unpack wrote under lib/, a directory

@@ -21,7 +21,7 @@ Each fact has one owner, and every other document points at it.
 - **`docs/log.md`**, or `docs/log/` once split by day: why the design and the plan say what they say. Never normative.
 - **[`docs/plan.md`](docs/plan.md)**: what is built next, and where we are.
 - **The code and its tests**: what is built.
-- **[`CHANGES.md`](CHANGES.md)**: each release's note, newest first.
+- **[`CHANGES.md`](CHANGES.md)**: what the next release changes for a user, written by each item's build in its commit.
 - **`known_issues.md`**, under `docs/` from its first line: what is known to be wrong or missing and not planned, a line each.
 - **`language_feedback.md`**, under `docs/` from its first line: what writing Ernest felt against the principles, a line each, kept as *The work* says.
 - **`findings.md`**, under `docs/` while a review's findings are open: the findings, a line each until it is done, dropped or planned.

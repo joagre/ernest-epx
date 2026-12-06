@@ -11,7 +11,7 @@ What each document of this repository is. [`README.md`](../README.md) says what 
 - **[`agents.md`](agents.md)**: how a session works with its agents: the brief, an agent's report, what is checked before and after, and the model each job gets.
 - **`proposals/`, `language_feedback.md`, `known_issues.md` and `findings.md`**: as `CLAUDE.md`'s *Where a fact lives* says, each under `docs/` while it holds anything.
 - **[`CLAUDE.md`](../CLAUDE.md)**: the working rules.
-- **[`CHANGES.md`](../CHANGES.md)**: each release's note, newest first, from the release after 0.2.0 on.
+- **[`CHANGES.md`](../CHANGES.md)**: each release's note, newest first, from the release after 0.2.0 on, the next release's written by each item's build in its commit.
 - **[`SECURITY.md`](../SECURITY.md)**: how a security hole is reported, privately and not in an issue.
 - **[`epx_bugs.md`](epx_bugs.md)**: the defects found in epx that its pinned commit has not fixed, each a report for its tracker.
 - **[`THIRD_PARTY_LICENSES`](../THIRD_PARTY_LICENSES)**: epx's license, which the release archive carries with its compiled code.

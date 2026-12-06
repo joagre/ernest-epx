@@ -1,6 +1,11 @@
 # Changes
 
-Each release's note, newest first, from the release after 0.2.0 on; the release step writes a release's section before its tag and copies it to the release on GitHub, so that the note is written once (`docs/release.md`). In the repository, `docs/release.md` says what a section holds.
+Each release's note, newest first, from the release after 0.2.0 on. Between releases the next release's section stands first, headed `## x.y.z, unreleased`, and each change writes its lines there in its commit; the release step dates the heading before its tag and copies the section to the release on GitHub, so that the note is written once (`docs/release.md`). In the repository, `docs/release.md` says what a section holds.
+
+## 0.4.0, unreleased
+
+- `make install`, in a checkout or the unpacked archive, enters the library into the installation of the `ern` that runs, by `ern install`, and a program with no `package.conf` of its own then loads it with no option; `make uninstall` takes it out: README, *Using it*, *Building*.
+- In a checkout `make doc` writes the manual pages under `build/man/man3/`, which `man -M build/man` reads: README.
 
 ## 0.3.0, 2026-11-29
 
