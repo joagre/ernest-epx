@@ -37,9 +37,9 @@
 /// and a write another process makes meanwhile may be seen half done. Any
 /// process that holds a window and a pixmap may show the one in the other.
 ///
-/// **The first show.** A pixmap is shown for its first time by one process
-/// before any other shows it. Two processes that show one pixmap for its
-/// first time at once may fault the one that comes second, or have one of
+/// **The first show.** A program shows a pixmap for its first time from one
+/// process before any other shows it. Two processes that show one pixmap for
+/// its first time at once may fault the one that comes second, or have one of
 /// them leave the window as it was.
 ///
 /// **No flicker.** The backend draws into a copy of the window kept off the

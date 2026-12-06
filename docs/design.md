@@ -55,7 +55,7 @@ A pixmap lives while a process of its node holds it or a sub-pixmap of it lives,
 
 A sub-pixmap of a rectangle wholly outside its parent, or of width or height 0, has width and height 0 and no pixels.
 
-The library starts no process of its own, and no function receives or names a mailbox (report Appendix E.0 shape rule 5).
+The library keeps no process of its own: the one `open` starts ends before `open` answers (§11). No function receives or names a mailbox (report Appendix E.0 shape rule 5).
 
 ## 3. The types
 
@@ -204,7 +204,7 @@ A horizontal or vertical line wider than 1 is the rectangle that runs from one e
 
 A rectangle is its border and its fill. The border is the outermost pixels of the rectangle, the border's width of them on each side, in the border's color by the border's style; the fill is the rest, in the fill's color by the fill's style. With a fill, a border of width 0 is none. With no fill, the border alone is drawn, one pixel wide where its width is 0. A border wider than the rectangle's width or height writes nothing outside the rectangle.
 
-An ellipse and a rounded rectangle are shapes. A shape is the rectangle at `x`, `y` of `width` and `height` with each corner a quarter of an ellipse of radii `radiusX` and `radiusY`, a radius above half its side, `radiusX` the width's and `radiusY` the height's, being that half, 2.5 for a side of 5. A pixel is within the shape where its center is, the point half a pixel right of and below the pixel's own coordinates.
+An ellipse and a rounded rectangle are shapes. A shape is the rectangle at `x`, `y` of `width` and `height` with each corner a quarter of an ellipse of radii `radiusX` and `radiusY`. A radius above half its side, `radiusX` against the width and `radiusY` against the height, is that half, 2.5 for a side of 5. A pixel is within the shape where its center is, the point half a pixel right of and below the pixel's own coordinates.
 
 The shape's border is the shape less the shape inset by the border's width on every side, each radius less the border's width, one below 0 being 0; the fill is the shape within the border. With a fill, a border of width 0 is none. With no fill, the border alone is drawn, one pixel wide where its width is 0. A border whose width doubled reaches the shape's width or height is the whole shape.
 

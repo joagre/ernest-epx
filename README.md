@@ -89,9 +89,9 @@ make install    # builds, then enters the library into the installation of the e
 make uninstall  # takes the library out of that installation, by ern uninstall
 ```
 
-Clone with `--recursive`: epx is a git submodule under `erl/`, which `make lib` builds there by its own `make`, its NIF among it, with its `ebin` and `priv`, which the tests and the examples take by `--libs-dir erl`. `lib/` holds the packages `package.conf` names, and it names none. epx's NIF needs a C compiler and the X11 and xcb headers, on Debian and Ubuntu the packages `gcc`, `libx11-dev` and `libxcb1-dev`, and epx's own `make` prints warnings from its C and Erlang sources, which are expected.
+Clone with `--recursive`: epx is a git submodule under `erl/`, which `make lib` builds there by its own `make`, its NIF among it, with its `ebin` and `priv`, which the tests and the examples take by `--libs-dir erl`. `lib/` holds the packages `package.conf` names, and it names none. epx's NIF needs a C compiler and the X11 and xcb headers, on Debian and Ubuntu the packages `gcc`, `libx11-dev` and `libxcb1-dev`, and epx's own `make` may print warnings from its C and Erlang sources, which are expected.
 
-On a machine without `pkg-config` it also prints `pkg-config: not found`, also expected: epx then builds no Wayland backend, which it builds only where `pkg-config` finds Wayland's headers. `make doc` writes the module pages, CommonMark, under `build/doc/`, and the manual pages, roff, under `build/man/man3/`; `make format` lays the modules out, and `make clean` removes what `ern` built and what `make lib` unpacked under `lib/`, and leaves what epx's own `make` built under `erl/`.
+On a machine without `pkg-config` it also prints `pkg-config: not found`, also expected: epx then builds no Wayland backend, which it builds only where `pkg-config` finds Wayland's headers. `make doc` writes the module pages, CommonMark, under `build/doc/`, and the manual pages, roff, under `build/man/man3/`; `make format` lays the modules out, and `make clean` removes what `ern` built, the archive `make release` wrote among it, and what `make lib` unpacked under `lib/`, and leaves what epx's own `make` built under `erl/`.
 
 ## The documents
 

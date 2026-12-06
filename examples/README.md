@@ -4,7 +4,7 @@ Complete programs that use the library, each larger than a doc block's example c
 
 ## Seeing them
 
-On a machine with a screen, once `make examples` has built them and with `ern` on your `PATH`, each one from the repository's root, or from an unpacked archive's top with `--load-path ebin` in place of `--libs-dir erl`; the window closes on Enter, typed in the terminal the program runs in: the window takes the keyboard when it opens and reads no key, so click the terminal first:
+On a machine with a screen, once `make examples` has built them and with `ern` on your `PATH`, each one from the repository's root. The window closes on Enter, typed in the terminal the program runs in; it takes the keyboard when it opens and reads no key, so click the terminal first:
 
 ```
 ern run --load-path build --libs-dir erl examples/build/mandelbrot.erc build/examples/mandelbrot.ppm show
@@ -33,7 +33,7 @@ Each file begins with a comment that says what the program does, what to look at
 | [`whitted.ern`](whitted.ern) | a glass sphere and a mirror sphere over a checkered floor, ray traced by the count of workers named after the file with the count of samples named after that, each 1 where none is, and written to the file named as a PPM image | Cook's distributed ray tracing over a seed from `Random`, each ray of a pixel drawing its own point of the light and its own scattered reflection; each row traced from its own seed, so that the picture is the same whatever the count of workers; refraction and Fresnel beside reflection; the acting half of `raytracer.ern` unchanged | *In place and shared*, *Rectangles*, `putPixels`, `toPpm`, `Epx.Window.showArea` |
 | [`boids.ern`](boids.ern) | a flock of 150 boids steering by separation, alignment and cohesion, five of them leaders the others chase, all turning back from the edges, flown 200 steps and written to the file named as a PPM image, or with `show` animated in a window at 30 frames a second until Enter | the flock a list threaded through a recursive loop in one process, a pure `step` from one flock to the next with the leaders' seed carried in it, a starting flock from a fixed seed of `Random`, a trail kept by fading the last frame over the sky with `fadeArea`, a boid drawn as a triangle along its heading, two pixmaps shown in turn and how far that protects a frame, and each frame's due time on the clock, a late frame waiting 0 in a `receive` with `after` and moving no frame after it | `Epx.Gc`'s *The keys*, `drawTriangle`, `fadeArea`, `toPpm`, `Epx.Window.show`, `Epx.Window`'s *Shown later* and *A call's cost* |
 
-Each is built with the library on the load path, `--load-path build`, and run with epx beside it, `--libs-dir erl`, as its first comment shows; in an unpacked archive, `--load-path ebin` takes epx from the archive's top instead.
+Each is built with the library on the load path, `--load-path build`, and run with epx beside it, `--libs-dir erl`, as its first comment shows. In an unpacked archive whose top keeps its name, `epx-<version>` or `epx`, `--load-path ebin` takes epx from that top instead: epx finds its NIF by the name of the directory that holds its `ebin`.
 
 ## The pictures
 

@@ -10,13 +10,13 @@
 ///
 /// A program puts the library's build on its load path when it is compiled
 /// and when it is run, and epx's `ebin` directory when it is run, which
-/// `ern run` and `ern test` take by `--libs-dir` from the directory that
-/// holds epx; epx finds its NIF in the `priv` directory beside its `ebin`.
-/// Run without epx's `ebin`, a call faults with a cause such as `foreign
-/// function epx:pixmap_create/3: no module epx on the load path`. Run with it
-/// and without its NIF, a call faults with a cause such as `foreign function
-/// epx:pixmap_create/3: epx's on_load function failed`, the host writing
-/// first on standard error why the NIF did not load.
+/// `ern run`, `ern test` and `ern shell` take by `--libs-dir` from the
+/// directory that holds epx; epx finds its NIF in the `priv` directory beside
+/// its `ebin`. Run without epx's `ebin`, a call faults with a cause such as
+/// `foreign function epx:pixmap_create/3: no module epx on the load path`.
+/// Run with it and without its NIF, a call faults with a cause such as
+/// `foreign function epx:pixmap_create/3: epx's on_load function failed`, the
+/// host writing first on standard error why the NIF did not load.
 ///
 /// **A pixmap's life.** A pixmap lives while a process of its node holds it or
 /// a sub-pixmap of it lives, and the host frees it once neither does: there is
@@ -1366,11 +1366,11 @@ foreign fn rawDrawEllipse(pixmap : Pixmap,
     "epx:pixmap_draw_ellipse/6"
 
 /// Draws the rectangle at `x`, `y` with rounded corners, within the clip:
-/// each corner a quarter of an ellipse of radii `radiusX` and `radiusY`, a
-/// radius above half its side, `radiusX` the width's and `radiusY` the
-/// height's, being that half, 2.5 for a side of 5; with both radii 0 the
-/// corners are square. A pixel is within the rounded rectangle where its
-/// center is, the point half a pixel right of and below the pixel's own
+/// each corner a quarter of an ellipse of radii `radiusX` and `radiusY`. A
+/// radius above half its side, `radiusX` against the width and `radiusY`
+/// against the height, is that half, 2.5 for a side of 5, and with both radii
+/// 0 the corners are square. A pixel is within the rounded rectangle where
+/// its center is, the point half a pixel right of and below the pixel's own
 /// coordinates. It reads the context's fill style and color and its border
 /// style, color and width.
 ///

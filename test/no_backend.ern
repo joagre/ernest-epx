@@ -3,7 +3,7 @@
 //
 // epx chooses its backend when its application starts, from the
 // environment variable EPX_BACKEND, and from DISPLAY where that is unset.
-// The test runs this module's `opened` on a node of its own three times,
+// The test runs this module's `opened` in a program of its own three times,
 // once with EPX_BACKEND=none, the backend that shows nothing, once with
 // EPX_BACKEND=bogus, a backend epx was not built with, and once with
 // EPX_BACKEND=x11 and a DISPLAY that names no X server, so that no run
@@ -39,7 +39,7 @@ let noBackend = Test.Case(name = "open faults where no backend shows a window", 
                 Right(Io.show(onNoServer) <> "\n")])
 })
 
-// `opened` run to its end on a node of its own, on the library's build and
+// `opened` run to its end in a program of its own, on the library's build and
 // epx's Erlang, with the variables set: what it printed, or why it did not
 // end with status 0, with what it wrote on its standard error.
 fn ranWith(environment : List(#(String, String))) : Either(String, String) = {
