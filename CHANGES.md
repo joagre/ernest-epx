@@ -14,7 +14,7 @@ The other changes, each where it is read:
 
 - `make install`, in a checkout or the unpacked archive, enters the library into the installation of the `ern` that runs, by `ern install`, and a program with no `package.conf` of its own then loads it with no option; `make uninstall` takes it out: README, *Using it*, *Building*.
 - In a checkout `make doc` writes the manual pages under `build/man/man3/`, which `man -M build/man` reads: README.
-- An example that cannot write its picture says why in words, `not found`, where it wrote `Io.NotFound`: each example's first comment.
+- An example that cannot write its picture says why in words, `sierpinski: /x/y.ppm: not found`, where it wrote `Io.NotFound`, and ends with status 1, as its first comment says.
 
 ## 0.3.0, 2026-11-29
 

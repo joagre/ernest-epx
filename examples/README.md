@@ -4,7 +4,7 @@ Complete programs that use the library, each larger than a doc block's example c
 
 ## Seeing them
 
-On a machine with a screen, once `make examples` has built them and with `ern` on your `PATH`, each one from the repository's root. The window closes on Enter, typed in the terminal the program runs in; it takes the keyboard when it opens and reads no key, so click the terminal first:
+On a machine with a screen, once `make examples` has built them and with `ern` on your `PATH`, each one runs from the repository's root as below, or from an unpacked archive's top as the end of this section says. The window closes on Enter, typed in the terminal the program runs in; it takes the keyboard when it opens and reads no key, so click the terminal first:
 
 ```
 ern run --load-path build --libs-dir erl examples/build/mandelbrot.erc build/examples/mandelbrot.ppm show
