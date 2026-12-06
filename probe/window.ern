@@ -60,8 +60,8 @@ let epxEvent : Foreign.Term = Foreign.atom("epx_event")
 // it.
 fn described(message : Foreign.Term, opened : Epx.Window, made : Epx.Window) : String =
     match eventOf(message) {
-        Some(#(window, event)) -> windowName(window, opened, made) <> "'s " <> printed(event)
-      | None -> printed(message)
+        Some(#(window, event)) -> windowName(window, opened, made) <> "'s " <> Io.show(event)
+      | None -> Io.show(message)
     }
 
 // The window and the event of an epx event, `{epx_event, Window, Event}`.
@@ -80,11 +80,7 @@ fn windowName(window : Foreign.Term, opened : Epx.Window, made : Epx.Window) : S
     else if window == Foreign.term(made) then
         "window B"
     else
-        "the window " <> printed(window)
-
-// A term as the host writes it, on one line.
-fn printed(term : Foreign.Term) : String =
-    rawCharacters(rawFormat("~w", [term]))
+        "the window " <> Io.show(window)
 
 foreign fn rawCreate(x : Int, y : Int, width : Int, height : Int) : Epx.Window =
     "epx:window_create/4"
@@ -100,9 +96,3 @@ foreign fn rawIsTuple(term : Foreign.Term) : Bool =
 
 foreign fn rawElements(tuple : Foreign.Term) : List(Foreign.Term) =
     "erlang:tuple_to_list/1"
-
-foreign fn rawFormat(format : String, arguments : List(Foreign.Term)) : Foreign.Term =
-    "io_lib:format/2"
-
-foreign fn rawCharacters(characters : Foreign.Term) : String =
-    "unicode:characters_to_binary/1"
