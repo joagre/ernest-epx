@@ -36,7 +36,7 @@ make examples
 
 The window shows a pixmap on the screen and takes nothing back from it, nothing of epx's events. Epx is a library and not a program: a program adds it to its load path, as *Using it* says.
 
-Its modules are `Epx`, over pixmaps and the drawing functions, `Epx.Gc`, over the graphics context they draw with, and `Epx.Window`, over the window that shows a pixmap. Their pages stand in the release's archive from 0.3.0 on: `docs/modules/epx.md`, `docs/modules/epx/gc.md` and `docs/modules/epx/window.md`, and the manual pages under `docs/man/man3/`, which `man -M docs/man Ernest.Epx.Gc` and the like read. In a checkout `make doc` writes them under `build/doc/` and `build/man/man3/`, which `man -M build/man Ernest.Epx.Gc` and the like read. The last release is 0.3.0, which adds `subPixmap`.
+Its modules are `Epx`, over pixmaps and the drawing functions, `Epx.Gc`, over the graphics context they draw with, and `Epx.Window`, over the window that shows a pixmap. Their pages stand in the release's archive from 0.3.0 on: `docs/modules/epx.md`, `docs/modules/epx/gc.md` and `docs/modules/epx/window.md`, and the manual pages under `docs/man/man3/`, which `man -M docs/man Ernest.Epx.Gc` and the like read. In a checkout `make doc` writes them under `build/doc/` and `build/man/man3/`, which `man -M build/man Ernest.Epx.Gc` and the like read. The last release is 0.4.0, which `make install` enters into the installation of the `ern` that runs.
 
 ## Using it
 
@@ -53,19 +53,19 @@ ern run --load-path <repo>/build --libs-dir <repo>/erl main.erc
 
 The archive `make release` writes, built on Linux x86-64 with the NIF compiled there, is a package as Ernest's report §11.9 has one: `epx-<version>/` holds `package.conf`, `VERSION`, `src/` and `build/`, and epx's compiled Erlang in `ebin/`, with epx's NIF beside it, `priv/epx_nif.so`, the one file of epx's `priv/` the library loads. A program names it by an entry of its own `package.conf`, with its name, its version and its digest, the checksum published beside the tag, and puts the archive under its `lib/`; `ern unpack` unpacks it there, `ern build` builds it, and a run loads it with no option. In the archive, `make examples` builds and runs the examples, with epx's `ebin` at the archive's top on the load path.
 
-The archive of 0.3.0, published beside its tag with its checksum, is https://github.com/joagre/ernest-epx/releases/download/v0.3.0/epx-0.3.0.tar.gz, built with `ern 0.12.0`, the release its `package.conf` names.
+The archive of 0.4.0, published beside its tag with its checksum, is https://github.com/joagre/ernest-epx/releases/download/v0.4.0/epx-0.4.0.tar.gz, built with `ern 0.13.0`, the release its `package.conf` names.
 
-A program's `package.conf` names it so, the digest being the one `epx-0.3.0.tar.gz.sha256` holds beside the archive:
+A program's `package.conf` names it so, the digest being the one `epx-0.4.0.tar.gz.sha256` holds beside the archive:
 
 ```
 {
-  "ernest": "0.12.0",
+  "ernest": "0.13.0",
   "packages": [
     {
       "name": "epx",
-      "version": "0.3.0",
-      "url": "https://github.com/joagre/ernest-epx/releases/download/v0.3.0/epx-0.3.0.tar.gz",
-      "sha256": "<the digest of epx-0.3.0.tar.gz.sha256>"
+      "version": "0.4.0",
+      "url": "https://github.com/joagre/ernest-epx/releases/download/v0.4.0/epx-0.4.0.tar.gz",
+      "sha256": "<the digest of epx-0.4.0.tar.gz.sha256>"
     }
   ]
 }

@@ -6,15 +6,15 @@ Each milestone to come says what is left, what is decided and what is done, each
 
 ## Where we are
 
-The library is done: a 2-D library of pixmaps, pixels and the drawing functions, with its six examples, and no more of it is planned. Its last release is 0.3.0, 2026-11-29, and the full review is done. The floor is 0.13, on Ernest's 0.13.0, and epx is pinned at `1a7089a`.
+The library is done: a 2-D library of pixmaps, pixels and the drawing functions, with its six examples, and no more of it is planned. Its last release is 0.4.0, 2026-12-06, and the full review is done. The floor is 0.13, on Ernest's 0.13.0, and epx is pinned at `1a7089a`.
 
-What is left: the release the day Ernest publishes 0.13.0, milestone 13, and 42, the one defect epx has not fixed, milestone 9, which waits on epx's author.
+What is left: the end of the release 0.4.0, milestone 13, and 42, the one defect epx has not fixed, milestone 9, which waits on epx's author.
 
 ## Milestone 13: the release on the day of Ernest's 0.13.0
 
 **Left.**
 
-- The release 0.4.0, as `docs/release.md` runs it. 2026-12-02 (*The floor is 0.13*).
+- The release 0.4.0's round, its tag and its archive, as `docs/release.md` runs them, and on the user's word the push and the release on GitHub. 2026-12-02 (*The floor is 0.13*).
 
 **Decided.**
 
