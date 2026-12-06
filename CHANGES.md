@@ -4,8 +4,17 @@ Each release's note, newest first, from the release after 0.2.0 on. Between rele
 
 ## 0.4.0, unreleased
 
+The fourth release, built with `ern 0.13.0`, from Ernest's archive `ern-0.13.0.tar.gz`, where 0.3.0 was built with `ern 0.12.0`, and the first that `make install` enters into the installation of the `ern` that runs. The library's functions and their pages say what 0.3.0's said; epx is pinned at its `1a7089a`, as in 0.3.0.
+
+**Moving from 0.3.0.** What a program of 0.3.0 changes:
+
+- Ernest is installed anew, `ern 0.13.0`, the release `package.conf` names, and a program of `ern 0.12.0` changes as Ernest's own notes say, its `CHANGES.md`, installed under `share/doc/ernest/`: README, *Building*.
+
+The other changes, each where it is read:
+
 - `make install`, in a checkout or the unpacked archive, enters the library into the installation of the `ern` that runs, by `ern install`, and a program with no `package.conf` of its own then loads it with no option; `make uninstall` takes it out: README, *Using it*, *Building*.
 - In a checkout `make doc` writes the manual pages under `build/man/man3/`, which `man -M build/man` reads: README.
+- An example that cannot write its picture says why in words, `not found`, where it wrote `Io.NotFound`: each example's first comment.
 
 ## 0.3.0, 2026-11-29
 
