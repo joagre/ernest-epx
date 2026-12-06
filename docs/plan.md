@@ -8,26 +8,7 @@ Each milestone to come says what is left, what is decided and what is done, each
 
 The library is done: a 2-D library of pixmaps, pixels and the drawing functions, with its six examples, and no more of it is planned. Its last release is 0.4.0, 2026-12-06, and the full review is done. The floor is 0.13, on Ernest's 0.13.0, and epx is pinned at `1a7089a`.
 
-What is left: the end of the release 0.4.0, milestone 13, and 42, the one defect epx has not fixed, milestone 9, which waits on epx's author.
-
-## Milestone 13: the release on the day of Ernest's 0.13.0
-
-**Left.**
-
-- The release 0.4.0's round, its tag and its archive, as `docs/release.md` runs them, and on the user's word the push and the release on GitHub. 2026-12-02 (*The floor is 0.13*).
-
-**Decided.**
-
-- A release the day Ernest publishes 0.13.0, on the user's word, since the library's first user is told that day to type `make install` in it: Ernest's 0.13.0 first, then the template's tag, then this release. 2026-12-02 (*The floor is 0.13*).
-- The floor is 0.13, and the sources are written with string interpolation and `errorText`, by 0.13.0's style guide. 2026-12-01 (*The floor is 0.13*).
-
-**Done.**
-
-- 2026-12-01: the floor 0.13 and the rewrite committed, `make test` passing on Ernest's candidates, and Ernest's 33 and 34 filed, 33 taken and 34 not (*The floor is 0.13*).
-- 2026-12-02: the published 0.3.0 built and run as a dependency on a candidate of 0.13.0 (*The floor is 0.13*).
-- 2026-12-06: Ernest's 0.13.0 published, `make test` passing on its archive, and `language_feedback.md` gone, each of its lines, Ernest's 14 to 19 and 33, answered by the release and seen on its installation (*The floor is 0.13*). The commits that raise the floor pushed, on the user's word, and the template's `v0.13.0` and `v0.13.1` taken, which give a library's `make install` and `make uninstall` by `ern install` and `ern uninstall` (*The template's v0.13.0 and v0.13.1*), its `v0.13.2`, by which a library's `make release` works on 0.13.0 (*The template's v0.13.2*), its `v0.13.3`, the README's paragraph on installing where only root may write (*The template's v0.13.3*), and its `v0.13.4`, that paragraph made to promise only what holds (*The template's v0.13.4*).
-- 2026-12-06: the probe writes a term by `Io.show`, and its two foreign functions that wrote one, `io_lib:format/2` and `unicode:characters_to_binary/1`, gone; the two that take a tuple apart stay, since Ernest's 14 takes no tuple reader (*The floor is 0.13*).
-- 2026-12-06: the release review of 0.4.0 at `7e1ff80`, K and C, and its findings worked on the user's word: eight fixed by a sentence, §2 and §9 among them, two to the template as its 27 and 28, and two to Ernest as its 61 and 62 (*The release review of 0.4.0*).
+What is left: 42, the one defect epx has not fixed, milestone 9, which waits on epx's author.
 
 ## Milestone 9: what epx has not fixed, after 0.2.0
 
@@ -64,3 +45,4 @@ What is left: the end of the release 0.4.0, milestone 13, and 42, the one defect
 | Milestone 10 | the flock, `examples/boids.ern`, and the window at animation speed: no wait for the backend | 2026-11-06 | *The flock* |
 | Milestone 11 | the release at Ernest's launch, each step on the user's word: Ernest's 0.12.0, the template's `v0.12.0` and `v0.12.1`, ernest-httpd's 0.2.0, then this library's 0.3.0, which adds `subPixmap`; on the way, the floor 0.11 and then 0.12, the template's `v0.11.0` and `v0.11.1`, the sentences for the report's §6.5 and their test on two nodes, the full review and the release's, and the archive's `priv/` epx's NIF alone, compiled on the machine that made it; the 0.2.0 archive off its release, and the site live last | 2026-11-29 | *The release at the launch*, *Ernest's 0.12.0 at the launch*, *The release read for readiness*, *The full review*, *The NIF compiled*, *The template's v0.11.0*, *The floor is 0.11*, *The template's tag v0.11.0*, *The template's tag at f1eb2bd*, *The template's v0.11.1*, *The template's v0.12.1*, *The floor is 0.12*, *The release review of 0.3.0*, *The release 0.3.0* |
 | Milestone 12 | the calls from many processes, run under the address sanitizer: the clip against each function that reads one, a context's setters against a draw, and a pixmap shown and dropped; 42 found wider, and 43 and 44 reported | 2026-11-17 | *A pixmap across nodes and under load*, *The calls from many processes* |
+| Milestone 13 | the release 0.4.0 on the day of Ernest's 0.13.0: the floor 0.13, the template's `v0.13.0` to `v0.13.4`, `make install` by `ern install`, and the probe writing by `Io.show` | 2026-12-06 | *The floor is 0.13*, *The template's v0.13.0 and v0.13.1*, *The template's v0.13.2*, *The template's v0.13.3*, *The template's v0.13.4*, *The release review of 0.4.0*, *The release 0.4.0* |
