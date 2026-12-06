@@ -25,7 +25,7 @@ What is left: the release the day Ernest publishes 0.13.0, milestone 13, and 42,
 
 - 2026-12-01: the floor 0.13 and the rewrite committed, `make test` passing on Ernest's candidates, and Ernest's 33 and 34 filed, 33 taken and 34 not (*The floor is 0.13*).
 - 2026-12-02: the published 0.3.0 built and run as a dependency on a candidate of 0.13.0 (*The floor is 0.13*).
-- 2026-12-06: Ernest's 0.13.0 published, `make test` passing on its archive, and `language_feedback.md` gone, each of its lines, Ernest's 14 to 19 and 33, answered by the release and seen on its installation (*The floor is 0.13*). The commits that raise the floor pushed, on the user's word, and the template's `v0.13.0` and `v0.13.1` taken, which give a library's `make install` and `make uninstall` by `ern install` and `ern uninstall` (*The template's v0.13.0 and v0.13.1*).
+- 2026-12-06: Ernest's 0.13.0 published, `make test` passing on its archive, and `language_feedback.md` gone, each of its lines, Ernest's 14 to 19 and 33, answered by the release and seen on its installation (*The floor is 0.13*). The commits that raise the floor pushed, on the user's word, and the template's `v0.13.0` and `v0.13.1` taken, which give a library's `make install` and `make uninstall` by `ern install` and `ern uninstall` (*The template's v0.13.0 and v0.13.1*), and its `v0.13.2`, by which a library's `make release` works on 0.13.0 (*The template's v0.13.2*).
 - 2026-12-06: the probe writes a term by `Io.show`, and its two foreign functions that wrote one, `io_lib:format/2` and `unicode:characters_to_binary/1`, gone; the two that take a tuple apart stay, since Ernest's 14 takes no tuple reader (*The floor is 0.13*).
 
 ## Milestone 9: what epx has not fixed, after 0.2.0

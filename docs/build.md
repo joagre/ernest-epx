@@ -14,7 +14,7 @@ One Makefile at the top. The variables an application edits stand first, and the
 
 **The least release.** `package.conf`'s `ernest` is the least release the program is written for, and `ern build` refuses an earlier `ern` in its own words (§11.9). Until Ernest's 1.0 a later release may refuse the program, until the program rises to it. A development build passes where its three numbers do, since the applications are written against Ernest's unreleased builds to drive the language.
 
-**The pages.** `doc` writes the module pages, CommonMark, under `build/doc/` with their index, `build/doc/index.md`, and then the manual pages, roff, in one directory, `build/man/man3/`, where `man -M build/man` finds them, by `ern doc`'s `--doc-root` (§11.4).
+**The pages.** `doc` writes the module pages, CommonMark, under `build/doc/` with their listing, `build/doc/_index.md`, and then the manual pages, roff, in one directory, `build/man/man3/`, where `man -M build/man` finds them, by `ern doc`'s `--doc-root` (§11.4).
 
 **Test.** `test` runs in a checkout alone, since the checker of the documents stands under `tools/`, which an archive does not carry, and refuses elsewhere. It builds a dependent too, in a temporary directory it removes: a `package.conf` that names the program, `lib/<name>` linked to the checkout, and one module, so that a module of the program that a dependent's `ern build` refuses fails the program's own `test` (§11.9). It names each package under the checkout's `lib/` too, by its directory and its `VERSION`, linked there, since a dependent names every package the program does.
 
@@ -46,7 +46,7 @@ The program's Erlang stands at the archive's top, as a package's does: every app
 
 An archive carries the user's documents alone, each where it exists: `README.md`, `LICENSE`, `THIRD_PARTY_LICENSES`, `ACKNOWLEDGMENTS.md`, `CHANGES.md`, `docs/design.md`, `examples/`, `deploy/` and `assets/`, whose pictures the documents may show. The way of working stays in the repository: `CLAUDE.md`, the plan, the log, this page, `docs/release.md`, `docs/full_review.md` and `docs/agents.md`. `release` writes the archive's checksum beside it, `build/<name>-<version>.tar.gz.sha256`, and the two are published together.
 
-A library's archive also carries its pages, from `build/doc/` and `build/man/man3/`, the one copy a checkout holds: the module pages under `docs/modules/` at their paths, their index as the README, and the manual pages under `docs/man/man3/`, one directory, where `man -M` finds them. A dependent's `lib/` then holds the pages of the release it stands on. An application's archive carries neither.
+A library's archive also carries its pages, which `ern doc` writes from the committed sources into the stage, so that no page an earlier `ern` left under `build/` is carried: the module pages under `docs/modules/` at their paths, their listing as the README, and the manual pages under `docs/man/man3/`, one directory, where `man -M` finds them. A dependent's `lib/` then holds the pages of the release it stands on. An application's archive carries neither.
 
 ## The installation
 
