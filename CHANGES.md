@@ -2,6 +2,10 @@
 
 Each release's note, newest first, from the release after 0.2.0 on. Between releases the next release's section stands first, headed `## x.y.z, unreleased`, and each change writes its lines there in its commit; the release step dates the heading before its tag and copies the section to the release on GitHub, so that the note is written once (`docs/release.md`). In the repository, `docs/release.md` says what a section holds.
 
+## 0.4.1, unreleased
+
+- The archive's `ebin/` holds epx's `.beam` files and its `.app` file alone, where 0.4.0's held epx's `.gitignore` too.
+
 ## 0.4.0, 2026-12-06
 
 The fourth release, built with `ern 0.13.0`, from Ernest's archive `ern-0.13.0.tar.gz`, where 0.3.0 was built with `ern 0.12.0`, and the first that `make install` enters into the installation of the `ern` that runs. The library's functions and their pages say what 0.3.0's said; epx is pinned at its `1a7089a`, as in 0.3.0.

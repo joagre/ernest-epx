@@ -194,8 +194,11 @@ test: all
 # Each program of examples/ built with the program on its load path, then run
 # with one argument, build/examples/NAME followed by EXAMPLE_SUFFIX, which it
 # writes; a program that ends with a status other than 0 fails the target.
+# Where examples/ holds no program, it says so and succeeds.
 examples: all
-	@test -n "$(EXAMPLES)" || { echo "no program under examples/: nothing to build"; exit 1; }
+ifeq ($(EXAMPLES),)
+	@echo "no program under examples/: nothing to build"
+else
 	$(ERN) build --source-root examples --build-root examples/build --load-path build examples
 	@mkdir -p build/examples
 	@for program in examples/build/*.erc; do \
@@ -204,6 +207,7 @@ examples: all
 	        build/examples/$$name$(EXAMPLE_SUFFIX) || exit 1; \
 	    echo "examples/$$name.ern wrote build/examples/$$name$(EXAMPLE_SUFFIX)"; \
 	done
+endif
 
 run: all $(RUN_NEEDS)
 	@test -x bin/$(NAME) || { echo "$(NAME) is a library: nothing to run"; exit 1; }
@@ -221,28 +225,43 @@ doc: all
 format:
 	$(strip $(ERN) format src tools $(wildcard test) $(if $(EXAMPLES),examples))
 
+# What find selects under the directory $(1) copied into the directory $(2)
+# at its path under $(1): a directory made, or merged with one that stands
+# there, and a file copied by cp -fL, its link copied through, into its
+# directory, made where it is not, replacing a file that stands there, one
+# that cannot be written among them. The copy belongs to whoever runs make,
+# as cp makes it. A path that does not copy fails find, and with it the step.
+copy = -exec sh -c 'from=$$1 to=$$2; shift 2; for path; do \
+	    rel=./$${path\#"$$from"/}; \
+	    if test -d "$$path"; then mkdir -p "$$to/$$rel"; \
+	    else mkdir -p "$$to/$${rel%/*}" && cp -fL "$$path" "$$to/$$rel"; fi || exit 1; \
+	done' sh $(1) $(2) {} +
+
 # The compiled modules of the package $(1), each .erc of its build/, where
 # the pages and what the examples wrote stand too, copied into $(2)/build at
-# their paths, links copied through. Every copy of the compiled modules is
-# made so, the program's and each package's, into the archive and into the
-# installation.
+# their paths, links copied through. A name that begins with a dot is passed
+# over at any depth, with all under it, as ern build passes it over. Every
+# copy of the compiled modules is made so, the program's and each package's,
+# into the archive and into the installation.
 ercs = if test -d $(1)/build; then \
 	    mkdir -p $(2)/build && \
-	    (cd $(1)/build && find . -name '*.erc' | tar chf - -T -) | tar xf - -C $(2)/build || \
-	        exit 1; \
+	    find $(1)/build -name '.?*' -prune -o -name '*.erc' $(call copy,$(1),$(2)) || exit 1; \
 	fi
 
 # The packages under lib/ copied into $(1)/lib, each as report §11.9 has a
 # package: its package.conf, VERSION, src/, ebin/ and priv/, each where it
-# stands, and the compiled modules of its build/, links copied through.
-# Nothing else of it is copied: no name that begins with a dot, .git/ among
-# them, no archive and no lib/ of its own.
+# stands, and the compiled modules of its build/, links copied through and
+# empty directories kept. A name that begins with a dot is passed over at
+# any depth, with all under it, as ern install passes it over. Nothing else
+# of the package is copied: no archive and no lib/ of its own.
 packages = for dir in lib/*/; do \
 	    test -d "$$dir" || continue; \
 	    dir=$${dir%/}; \
 	    mkdir -p $(1)/$$dir || exit 1; \
 	    for part in package.conf VERSION src ebin priv; do \
-	        test ! -e $$dir/$$part || cp -RL $$dir/$$part $(1)/$$dir/ || exit 1; \
+	        test ! -e $$dir/$$part || \
+	            find -L $$dir/$$part -name '.?*' -prune -o $(call copy,$$dir,$(1)/$$dir) || \
+	            exit 1; \
 	    done; \
 	    $(call ercs,$$dir,$(1)/$$dir); \
 	done
@@ -255,15 +274,21 @@ narrowed = { test -e .git || { test -n "$(ERL_DEPS)" && test -d erl; }; }
 # Another application's priv/ under erl/ refused, before anything is written,
 # since the host finds a package's priv/ only for the application named NAME,
 # and, where ERL_PRIV is read, a path it names that leaves priv/, absolute or
-# through a .. component.
+# through a .. component, and one with a component that begins with a dot,
+# since a package carries no such name. A component that is . alone is no
+# name: . names the whole, and ./ adds nothing to a path.
 privs = for app in $(ERL_DEPS); do \
 	    test ! -e erl/$$app/priv || test $$app = $(NAME) || \
 	        { echo "erl/$$app has a priv/, which the host finds here only for the" \
 	            "application $(NAME): make $$app a package"; exit 1; }; \
 	done; \
 	! $(narrowed) || for path in $(PRIV_PATHS); do \
-	    case /$$path/ in //*|*/../*) \
+	    case /$$path/ in \
+	    //*|*/../*) \
 	        echo "ERL_PRIV names $$path, which is not under erl/$(NAME)/priv/"; exit 1 ;; \
+	    */.[!/]*) \
+	        echo "ERL_PRIV names $$path, which holds a name that begins with a dot," \
+	            "and a package carries no such name"; exit 1 ;; \
 	    esac; \
 	done
 
@@ -287,27 +312,37 @@ carried = ! $(narrowed) || \
 	fi
 
 # The program's Erlang copied into $(1) as a package holds it (report
-# §11.9). Where erl/ stands and ERL_DEPS names an application, every
-# application's ebin goes into one ebin/, and into priv/ beside it each path
-# ERL_PRIV names of erl/NAME/priv/, at its own path, where the host finds it
-# by the directory's name; privs and carried have refused the rest. Each path
-# is copied into its directory under priv/, a directory merged with what
-# stands there and a file replaced, so that a path beside . or under another
-# one named is copied again over itself. Elsewhere, an unpacked archive or a
-# checkout with ERL_DEPS empty, its ebin/ and priv/ as they stand.
-erlang = if test -n "$(ERL_DEPS)" && test -d erl; then \
-	    for app in $(ERL_DEPS); do \
-	        mkdir -p $(1)/ebin && cp -RL erl/$$app/ebin/. $(1)/ebin/ || exit 1; \
-	    done; \
+# §11.9). Into one ebin/ go the .beam files and the .app file at the top of
+# each ebin, links copied through, and nothing else of it, no name that
+# begins with a dot among them. Where erl/ stands and ERL_DEPS names an
+# application, the ebin is every application's, and into priv/ beside it
+# goes each path ERL_PRIV names of erl/NAME/priv/, at its own path, where
+# the host finds it by the directory's name; privs and carried have refused
+# the rest. Each path is copied by copy to its own path under priv/, a
+# directory merged with what stands there and a file replaced, so that a
+# path beside . or under another one named is copied again over itself.
+# Elsewhere, an unpacked archive or a checkout with ERL_DEPS empty, the ebin
+# is its ebin/, and its priv/ is copied whole by copy. Under either priv/,
+# links are copied through, and a name that begins with a dot is passed over
+# at any depth, with all under it, as a package's is; . alone is no such
+# name, so that the . ERL_PRIV names copies the whole.
+erlang = { if test -n "$(ERL_DEPS)" && test -d erl; then \
+	    ebins="$(patsubst %,erl/%/ebin,$(ERL_DEPS))"; \
 	    for path in $(PRIV_PATHS); do \
-	        dir=$(1)/priv/$$(dirname "$$path") && mkdir -p "$$dir" && \
-	            cp -fRL "erl/$(NAME)/priv/$$path" "$$dir/" || exit 1; \
+	        find -L "erl/$(NAME)/priv/$$path" -name '.?*' -prune -o \
+	            $(call copy,erl/$(NAME)/priv,$(1)/priv) || exit 1; \
 	    done; \
 	else \
-	    for part in ebin priv; do \
-	        test ! -d $$part || cp -RL $$part $(1)/$$part || exit 1; \
+	    ebins=; test ! -d ebin || ebins=ebin; \
+	    test ! -d priv || \
+	        find -L ./priv -name '.?*' -prune -o $(call copy,.,$(1)) || exit 1; \
+	fi; \
+	for dir in $$ebins; do \
+	    mkdir -p $(1)/ebin && cp -L $$dir/*.beam $(1)/ebin/ || exit 1; \
+	    for file in $$dir/*.app; do \
+	        test ! -f "$$file" || cp -L "$$file" $(1)/ebin/ || exit 1; \
 	    done; \
-	fi
+	done; }
 
 # The archive unpacks to NAME-VERSION/, a package as report §11.9 has one, so
 # that ern unpack takes it: package.conf and VERSION, the launcher where
@@ -329,11 +364,12 @@ erlang = if test -n "$(ERL_DEPS)" && test -d erl; then \
 # document of DOCS, package.conf, VERSION, the Makefile, the launcher, and
 # the ebin/ and priv/ at the top where ERL_DEPS is empty; another
 # application's priv/ under erl/; and a path ERL_PRIV names that leaves
-# priv/, absolute or through a .. component. Once make test has built erl/,
-# and before the stage is written, it refuses an empty ERL_PRIV where
-# erl/NAME has a priv/, one that names a path where it has none or where
-# ERL_DEPS names no application NAME, ERL_DEPS empty among them, and a path
-# it names that the build did not make.
+# priv/, absolute or through a .. component, or that holds a name that
+# begins with a dot. Once make test has built erl/, and before the stage is
+# written, it refuses an empty ERL_PRIV where erl/NAME has a priv/, one that
+# names a path where it has none or where ERL_DEPS names no application
+# NAME, ERL_DEPS empty among them, and a path it names that the build did
+# not make.
 #
 # A library's archive carries its pages too, which ern doc writes from the
 # committed sources into the stage, so that no page an earlier ern left under
