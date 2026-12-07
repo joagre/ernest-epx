@@ -507,7 +507,7 @@ else
 	@$(call ercs,.,$(TREE))
 	@$(call packages,$(TREE))
 	@$(call erlang,$(TREE))
-	tar cf - $(DOCS) | tar xf - -C $(DOC_DIR)
+	@$(if $(DOCS),find -L $(DOCS) $(call copy,.,$(DOC_DIR)))
 endif
 
 # What make install put under PREFIX removed: the launcher, lib/NAME and
