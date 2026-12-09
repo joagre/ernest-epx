@@ -867,6 +867,10 @@ The tag `v0.4.0`, signed, is at `924a13b`, after the template's `v0.13.4`, which
 
 *2026-12-09.* On the user's word the library takes the template's `v0.13.11` from `v0.13.10`, the template's answer to what *The template's v0.13.8 to v0.13.10* told it. `known_issues.md`'s opening names `docs/release.md`'s step by its title, *The readers*, where this library wrote the fourth, and `docs/release.md`'s note says before *The release* sets `VERSION`, where it said step 8, so that neither holds a number this library's window step shifts. Nothing a user meets changes, and `CHANGES.md` gains no line.
 
+## The template's v0.13.12
+
+*2026-12-09.* On the user's word the log names the template's `v0.13.12`, over `v0.13.11`, and nothing changes. The tag changes the line of the template's `docs/README.md` that kept a known issue until the user takes it up, and has a copy that holds that line change it. This library's `docs/README.md` never held it, since it names `known_issues.md` by `CLAUDE.md`'s *Where a fact lives*.
+
 ## The plan, the known issues and epx's reports read again
 
 *2026-12-02.* On the user's word, the plan, `known_issues.md` and `epx_bugs.md` are read for what no longer holds. Two sentences of milestone 9 did not. The pull requests' order, 45 first and then those of epx's issues 6, 7, 9 and 10, and 46 and 47, is cut to the one left, 42's for issue 6, since the rest are merged (*The pin at b043041*, *The pin at 1a7089a*). A release after the launch's was said to follow a commit of epx's that moves the pin, which milestone 13's release does not; it now reads that a move of the pin is followed by a release, each move running `make probe` (*The window's probe kept*). Both known issues hold: Ernest's issue 20 is open, and `Markdown.parse` on the candidate of 0.13.0 still gives no block its line; and every format the library makes takes three or four bytes a pixel, so only a pixmap foreign code made meets `toPpm`'s or `show`'s fault. `epx_bugs.md`'s four reports are epx's four open issues, 6, 11, 8 and 12, and the code each names stands as it says at the pin, `1a7089a`, with the design's sections it cites saying what it says.
