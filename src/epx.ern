@@ -1564,10 +1564,13 @@ export fn rgb(red : Int, green : Int, blue : Int) : Color =
 ///
 /// ### Errors
 ///
-/// Faults where the host cannot allocate the copy or the file's bytes,
-/// with epx's cause: `foreign function epx:pixmap_create/3 raised
-/// error:badarg` or `foreign function epx:pixmap_get_pixels/5 raised
-/// error:badarg`.
+/// Faults where the host cannot allocate the copy or the file's bytes, with
+/// epx's cause: `foreign function epx:pixmap_create/3 raised error:badarg` or
+/// `foreign function epx:pixmap_get_pixels/5 raised error:badarg`. A pixmap
+/// that foreign code made past *Bounds* faults too: one wider or higher than
+/// 16777216 with the cause `a width or height is beyond 16777216`. One in a
+/// format of fewer than three bytes a pixel, whose copy in `Rgb` reaches 2
+/// GiB, faults with the cause `the pixmap's bytes reach 2 GiB`.
 ///
 /// ### Examples
 ///

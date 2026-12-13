@@ -260,10 +260,12 @@ foreign fn rawAdjust(window : Epx.Window, parameters : List(#(Foreign.Term, Bool
 ///
 /// ### Errors
 ///
-/// Faults where two processes show one pixmap for its first time at once,
-/// in the one that comes second or, rarely, in neither, with epx's cause:
-/// `foreign function epx:pixmap_attach/1 raised error:badarg`. One of two
-/// such shows may instead leave the window as it was, with no fault.
+/// Faults where two processes show one pixmap for its first time at once, in
+/// the one that comes second or, rarely, in neither, with epx's cause:
+/// `foreign function epx:pixmap_attach/1 raised error:badarg`. One of two such
+/// shows may instead leave the window as it was, with no fault. Faults on a
+/// pixmap that foreign code made wider or higher than 16777216, with the cause
+/// `a width or height is beyond 16777216`.
 ///
 /// ### Examples
 ///

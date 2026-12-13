@@ -132,6 +132,8 @@ An argument the library refuses faults the calling process before epx is called 
 - a `fade` outside 0 to 255, given to `fadeArea`: `Fault("the fade is outside 0 to 255")`;
 - bytes given to `putPixels` that are not `width` times `height` pixels in the format, a width or a height below 0 being 0 (§4): `Fault("the bytes are not width times height pixels in the format")`.
 
+`toPpm` of a pixmap that foreign code made past §4's bounds faults as `create` and `getPixels` refuse it: one wider or higher than 16,777,216 with `Fault("a width or height is beyond 16777216")`, and one in a format of fewer than three bytes a pixel, where its copy in `Rgb` reaches 2 GiB, with `Fault("the pixmap's bytes reach 2 GiB")`.
+
 Memory the host cannot allocate faults as a foreign function that raises does, with epx's function in the cause (report §7.4): a new pixmap's pixels, in `create`, `copy` and `toPpm` of a pixmap of another format than `Rgb`, with `Fault("foreign function epx:pixmap_create/3 raised error:badarg")` or `epx:pixmap_copy/1`'s; a sub-pixmap, in `subPixmap`, with `epx:pixmap_sub_pixmap/5`'s; and the bytes `getPixels` answers, in `getPixels` and `toPpm`, with `epx:pixmap_get_pixels/5`'s. `format` faults with `Fault("the pixmap's format is none of Format's")` on a pixmap that foreign code made in another format.
 
 A function given a pixmap the host has freed faults as a foreign function that raises does, with epx's function and `badarg` in the cause: `Fault("foreign function epx:pixmap_put_pixel/4 raised error:badarg")` in `putPixel`. Only an adapted address's function, run for a message from another node once no process of the pixmap's node holds it, can be given one (report §6.5).
@@ -275,6 +277,8 @@ An argument the library refuses faults the calling process before epx is called 
 - a coordinate given to `open` outside −32,767 to 32,767: `Fault("a window's coordinate is beyond 32767")`;
 - a width or a height given to `open` above 32,767: `Fault("a window's width or height is beyond 32767")`;
 - a coordinate given to `showArea` outside −16,777,216 to 16,777,216: `Fault("a coordinate is beyond 16777216")`, and a width or a height above 16,777,216: `Fault("a width or height is beyond 16777216")`.
+
+`show` of a pixmap that foreign code made wider or higher than 16,777,216 faults as `showArea` refuses it, with `Fault("a width or height is beyond 16777216")`.
 
 `open` where epx cannot open the backend it chose faults with epx's cause, `Fault("foreign function epx:window_attach/1 raised error:{no_backend,default}")`, and where epx opened the backend `none` with `Fault("epx opened no backend that shows a window")`. Standard error then carries the fault twice: the opener's (§11), and then the caller's, which names the opener as its callee.
 
