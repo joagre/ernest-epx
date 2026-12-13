@@ -73,19 +73,19 @@ A program's `package.conf` names it so, the digest being the one `epx-0.5.0.tar.
 
 ## Building
 
-It needs [Ernest](https://ernest-lang.org) on your `PATH`: `ern 0.14.0`, the release this library's `package.conf` names, or a later one. A checkout needs git too, and `make release` needs `sha256sum`. Before Ernest's 1.0 a later release may refuse the library, and the library is then brought to that release. An older `ern` stops `make` with a line that names both releases. One before 0.11.0 stops it with `ern: no job unpack`. `ERN=path/to/ern make` names another `ern`, and its directory stands first on `PATH` for everything the build starts. If that file is named `ern`, a test or an example that starts `ern` by its name gets that one too.
+It needs [Ernest](https://ernest-lang.org) on your `PATH`: `ern 0.14.0`, the release this repository's `package.conf` names, or a later one. A checkout needs git too, and `make release` needs `sha256sum`. Before Ernest's 1.0 a later release may refuse the library, and the library is then brought to that release. An older `ern` stops `make` with a line that names both releases. One before 0.11.0 stops it with `ern: no job unpack`. `ERN=path/to/ern make` names another `ern`, and its directory stands first on `PATH` for everything the build starts.
 
 Where only root may write, as under `/usr/local`, `make` runs first as yourself, and `sudo env PATH="$PATH" make install` after it, so that nothing in the checkout is compiled again and its files stay yours. `make uninstall` runs as `sudo env PATH="$PATH" make uninstall`. `env PATH="$PATH"` gives root your `ern` and `erl`, which its own `PATH` may lack. Where you built with `ERN=path/to/ern`, each `sudo` line ends with the same `ERN=path/to/ern`.
 
 ```
 make            # builds: epx under erl/ by its own make, then the library compiled
-make test       # the tests, test/, the examples, a dependent's build of the library
-                # and the documents' checks, each as the Makefile's header lists it
+make test       # in a checkout: every module's tests, test/ and the examples where they exist,
+                # a dependent's build of the library, and the check of the documents
 make examples   # each program of examples/ built and run, what it writes under build/examples/
 make probe      # in a checkout, on a display, once erl/epx is moved to another commit
                 # of epx's: checks that no message epx sends about a window reaches
                 # the program that opened it (docs/design.md §11)
-make release    # the archive, build/epx-VERSION.tar.gz, and its checksum beside it;
+make release    # make test, then the archive, build/epx-VERSION.tar.gz, and its checksum beside it;
                 # needs a released ern, and every file it carries committed
 make install    # builds, then enters the library and its manual pages into the installation of the ern that runs, by ern install
 make uninstall  # takes the library and its pages out of that installation, by ern uninstall
@@ -99,7 +99,7 @@ On a machine without `pkg-config` it also prints `pkg-config: not found`, also e
 
 In the repository, `docs/README.md` says what each document is.
 
-The tests live in the modules they test, which `make test` runs. In the repository, `test/` holds two modules of tests run end to end with the checkout as their working directory. One runs on two nodes, and one where epx opens no backend that shows a window. `tools/` holds the checker of the documents. [`examples/`](examples/README.md) holds programs that use the library, which `make examples` builds and runs, and which `make test` runs before its check of the documents.
+The tests live in the modules they test, which `make test` runs. In the repository, `test/` holds two modules of tests run end to end with the checkout as their working directory, and `make test` runs them too. One runs on two nodes, and one where epx opens no backend that shows a window. `tools/` holds the checker of the documents, which `make test` runs last. [`examples/`](examples/README.md) holds programs that use the library, which `make examples` builds and runs, and which `make test` runs before its check of the documents.
 
 ## License
 

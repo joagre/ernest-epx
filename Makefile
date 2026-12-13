@@ -1,7 +1,9 @@
 # The program's build and tests: one Makefile, the targets of every
 # application begun from ernest-template, beside any a copy adds of its own.
-# The variables an application edits stand first; the rest is the same
-# everywhere but for those targets.
+# The variables an application edits stand first, below this list, and say
+# what make run and make examples take. The rest is the same everywhere but
+# for the targets a copy adds. Where a target works otherwise for a library,
+# a line that begins `a library:` says how.
 #
 #   make          builds: lib/ filled, and the program compiled after each
 #                 package package.conf names
@@ -11,10 +13,11 @@
 #                 documents, the design's citations, and the project's history
 #                 kept out of the comments and what a user reads
 #   make examples each program of examples/ built and run, what it writes
-#                 under build/examples/
+#                 under build/examples/; where examples/ holds no program, it
+#                 says so and succeeds
 #   make run      runs the program through its launcher with the arguments
-#                 RUN_ARGS names, after the targets RUN_NEEDS names, none by
-#                 default
+#                 RUN_ARGS names, after the targets RUN_NEEDS names
+#                 a library: has nothing to run, and says so
 #   make lib      fills lib/: each package package.conf names unpacked there
 #                 from its archive by ern unpack, and then, in a checkout and
 #                 wherever erl/ stands, each Erlang application under erl/
@@ -22,24 +25,26 @@
 #   make doc      the module pages, CommonMark under build/doc/, and the
 #                 manual pages, roff in one directory, build/man/man3/
 #   make format   lays every module out
-#   make release  the archive, build/NAME-VERSION.tar.gz, staged in
-#                 stage/NAME-VERSION/, and its checksum beside it: its
+#   make release  in a checkout: the archive, build/NAME-VERSION.tar.gz, staged
+#                 in stage/NAME-VERSION/, and its checksum beside it: its
 #                 refusals first, then make test and make doc, then those
-#                 that need erl/ built; a library's carries the module pages
-#                 under docs/modules/ and the manual pages under
-#                 docs/man/man3/
+#                 that need erl/ built
+#                 a library: the archive also carries the module pages under
+#                 docs/modules/ and the manual pages under docs/man/man3/
 #   make install  builds, then installs under PREFIX, /usr/local by default,
 #                 from a checkout or an unpacked archive alike: the launcher
 #                 in bin/, build/'s modules, package.conf, VERSION, lib/'s
 #                 packages and the program's Erlang in lib/NAME/, of its
 #                 priv/ what ERL_PRIV names, and the documents in
-#                 share/doc/NAME/; a library's builds, then enters the
-#                 package and its manual pages into the installation of the
-#                 ern that runs, by ern install, and takes no PREFIX
+#                 share/doc/NAME/
+#                 a library: builds, then enters the package and its manual
+#                 pages into the installation of the ern that runs, by ern
+#                 install, and takes no PREFIX
 #   make uninstall  removes from PREFIX what make install put there, and then
 #                 share/doc, share, lib and bin under it, each where it is
-#                 empty; a library's takes the package and its pages out of
-#                 the installation of the ern that runs, by ern uninstall
+#                 empty
+#                 a library: takes the package and its pages out of the
+#                 installation of the ern that runs, by ern uninstall
 #   make clean    removes what the build wrote, stage/ among it, and each
 #                 package ern unpack wrote under lib/ beside its archive; it
 #                 leaves the archives, the links under lib/, and what each
@@ -109,7 +114,7 @@ DOCS          = $(strip \
                         $(foreach dir,$(EXAMPLES_MADE),! -path '$(dir)/*') 2>/dev/null))))
 # The sources make release takes: the files git tracks under src/, since a
 # release is made in a checkout alone, where make test runs. Elsewhere git
-# is not asked, since make expands the recipe before make test refuses.
+# is not asked, since make expands the recipe before make release refuses.
 SOURCES       = $(if $(wildcard .git),$(shell $(GIT) ls-files src))
 # An installation's own directories under PREFIX, beside its launcher.
 TREE          = $(PREFIX)/lib/$(NAME)
@@ -359,8 +364,9 @@ erlang = { if test -n "$(ERL_DEPS)" && test -d erl; then \
 # stage/ where nothing else stands in it.
 #
 # Its refusals come first, before make test and make doc run, under make -j
-# too: a development build of ern, whose version text has -dev or +commit
-# after the version (report §11.7); in a checkout, a tracked file changed and
+# too: outside a checkout, where tools/ does not stand, before anything else;
+# a development build of ern, whose version text has -dev or +commit after
+# the version (report §11.7); in a checkout, a tracked file changed and
 # not committed, or a file the archive would carry that git does not track,
 # ignored or not: one under src/, whose module ern build would compile, a
 # document of DOCS, package.conf, VERSION, the Makefile, the launcher, and
@@ -380,6 +386,9 @@ erlang = { if test -n "$(ERL_DEPS)" && test -d erl; then \
 # docs/man/man3/, one directory, where man -M docs/man finds them. An
 # application's archive carries neither.
 release:
+	@test -d tools || \
+	    { echo "make release runs in a checkout of the repository;" \
+	        "this directory has no tools/"; exit 1; }
 	@version=$$($(ERN) --version) || exit 1; \
 	case $$version in *-dev|*+*) \
 	    echo "a release is not made with a development build of ern," \
