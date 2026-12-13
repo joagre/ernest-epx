@@ -316,7 +316,7 @@ fn render(command : Command, window : Option(Epx.Window)) : Unit = {
     let ended =
         Process.runEach(List.range(0, count - 1),
                         fn(index) = renderRows(pixmap, window, command.samples, index, count));
-    List.forEach(ended, fn(worker) = match worker {
+    List.forEach(ended, fn(outcome) = match outcome {
         Right(_) ->
             Unit
       | Left(reason) -> {

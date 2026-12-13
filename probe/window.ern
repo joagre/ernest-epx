@@ -43,7 +43,7 @@ export fn main() : Unit receiving Foreign.Term = {
 
 // Window B, made and attached in the probe's own process, so that epx sends
 // the probe what it sends of B; `open` has started epx's application.
-fn madeHere(x : Int, y : Int, width : Int, height : Int) : Epx.Window = {
+fn madeHere(x : Int, y : Int, width : Int, height : Int) : Epx.Window receiving Foreign.Term = {
     let window = rawCreate(x, y, width, height);
     rawAttach(window);
     window
@@ -82,13 +82,20 @@ fn windowName(window : Foreign.Term, opened : Epx.Window, made : Epx.Window) : S
     else
         "the window " <> Io.show(window)
 
-foreign fn rawCreate(x : Int, y : Int, width : Int, height : Int) : Epx.Window =
+// Each has epx deliver into the mailbox of the window's maker, the probe's
+// for window B (report §4.7): `window_create/4` makes its caller the maker,
+// `window_attach/1` puts the window on the backend, whose events go to the
+// maker, and `window_sync/1` has the backend send the maker synced.
+foreign fn rawCreate(x : Int,
+                     y : Int,
+                     width : Int,
+                     height : Int) : Epx.Window receiving Foreign.Term =
     "epx:window_create/4"
 
-foreign fn rawAttach(window : Epx.Window) : Unit =
+foreign fn rawAttach(window : Epx.Window) : Unit receiving Foreign.Term =
     "epx:window_attach/1"
 
-foreign fn rawSync(window : Epx.Window) : Unit =
+foreign fn rawSync(window : Epx.Window) : Unit receiving Foreign.Term =
     "epx:window_sync/1"
 
 foreign fn rawIsTuple(term : Foreign.Term) : Bool =

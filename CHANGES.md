@@ -14,6 +14,8 @@ The other changes, each where it is read:
 - `make install` enters the library's manual pages into the installation with the library, where `man Ernest.Epx.Gc` and the like read them, and `make uninstall` takes them out: README, *Using it*.
 - The ray tracers run their workers with `Process.runEach` and show their rows with `Option.forEach`, where they spawned each worker monitored, received a `Down` for each and matched on the window: their first comments.
 - The archive's `ebin/` holds epx's `.beam` files and its `.app` file alone, where 0.4.0's held epx's `.gitignore` too.
+- `EPX_BACKEND` names any backend epx was built with, `xcb` among them on Linux, as epx always did, where the page said that a name other than `x11`, `wayland`, `fb` and `none` opened none: §11, `Epx.Window`'s *The backend*.
+- In an unpacked archive an example runs with `--load-path build` alone, as `examples/README.md` now shows in full, where it said to add `--load-path ebin`, which every run there has already.
 
 ## 0.4.0, 2026-12-06
 

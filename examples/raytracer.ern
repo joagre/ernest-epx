@@ -38,7 +38,7 @@
 //   (`Epx`'s page, *In place and shared*): each worker captures the one
 //   pixmap and writes each of its rows with one `Epx.putPixels`
 //   (*Rectangles*). Worker `k` of `n` takes the rows `y` with `y % n == k`,
-//   so no two write one row, and `main` reads the pixmap only once every
+//   so no two write one row, and `render` reads the pixmap only once every
 //   worker has ended.
 // - `render` runs the workers with `Process.runEach`, each in a process of
 //   its own, and waits until every one has ended (report Appendix E.21);
@@ -243,7 +243,7 @@ fn render(name : String, count : Int, window : Option(Epx.Window)) : Unit = {
     let ended =
         Process.runEach(List.range(0, count - 1),
                         fn(index) = renderRows(pixmap, window, index, count));
-    List.forEach(ended, fn(worker) = match worker {
+    List.forEach(ended, fn(outcome) = match outcome {
         Right(_) ->
             Unit
       | Left(reason) -> {

@@ -27,11 +27,11 @@
 /// that draws many pictures in turn draws them into one pixmap. Its width, its
 /// height and its format are fixed when it is made, and every pixel of a
 /// pixmap `create` makes is 0 in every channel. It stays on the node that made
-/// it. An adapted address that crosses to another node keeps nothing alive of
-/// what its function captured. Run for a message from that node once no
-/// process of the pixmap's node holds the pixmap, the function is given a
-/// freed pixmap. A call on it faults with epx's function and `badarg` in the
-/// cause, such as
+/// it. An adapted address sent to another node keeps nothing alive of what its
+/// function captured. Say its function captured a pixmap, and no process of
+/// the pixmap's node holds the pixmap any more. A message from the other node
+/// then runs the function on a freed pixmap. A call on it faults with epx's
+/// function and `badarg` in the cause, such as
 /// `foreign function epx:pixmap_put_pixel/4 raised error:badarg`.
 ///
 /// **In place and shared.** A pixmap is not a value. `fill`, `putPixel` and
@@ -43,10 +43,10 @@
 /// read may see a write half done. A function may read a clip half set, as
 /// `setClip` says. `copy` makes a pixmap that shares nothing with the first.
 ///
-/// `subPixmap` makes a sub-pixmap, a pixmap over a rectangle of another's
-/// pixels, its parent, which the two share: a write to either is read in
-/// the other. Two pixmaps share pixels where one is a sub-pixmap of the
-/// other, or both are sub-pixmaps of one pixmap over rectangles that
+/// `subPixmap` makes a sub-pixmap: a pixmap over a rectangle of the pixels of
+/// another, its parent. The two share those pixels, so a write to either is
+/// read in the other. Two pixmaps share pixels where one is a sub-pixmap of
+/// the other, or both are sub-pixmaps of one pixmap over rectangles that
 /// overlap; each function of two pixmaps says what it writes where they do.
 ///
 /// **Coordinates.** A pixel is at `x`, `y`, where `0`, `0` is the top left
@@ -171,10 +171,10 @@
 export foreign type Pixmap
 
 /// The order of a pixel's bytes, one byte a channel, in which `getPixels`
-/// answers them and `putPixels` reads them. `Rgb` and `Bgr` hold no alpha:
-/// a pixel of either is read with alpha 255, and the alpha it is written
-/// with is dropped. `Rgb` is this format, and `rgb` the function that makes
-/// an opaque `Color`.
+/// answers them and `putPixels` reads them. `Rgb` and `Bgr` hold no alpha: a
+/// pixel of either is read with alpha 255, and the alpha it is written with is
+/// dropped. The format `Rgb` is not the function `rgb`, which makes an opaque
+/// `Color`.
 ///
 /// ### Examples
 ///
@@ -217,9 +217,9 @@ export type Color = Color(
 
 /// How `operationArea` combines a pixel of the source with the pixel of the
 /// target it falls on, giving the target's new pixel. Below, a channel scaled
-/// by an alpha `a` is the channel times `a / 256`, rounded down. One pixel
-/// blended into another by `a` has each channel of the other moved `a / 256`
-/// of the way to the first's, rounded down.
+/// by an alpha `a` is the channel times `a / 256`, rounded down. Blending one
+/// pixel into another by `a` moves each channel of the other `a / 256` of the
+/// way to the first's, the move rounded down.
 ///
 /// An opaque source is scaled and blended by 255 / 256, not by 1, so that it
 /// may come out one short of itself, a channel of 200 as 199 under `Src`.
@@ -296,8 +296,8 @@ export type Backfill =
     /// The pixels shifted out of the other side, the shift taken modulo the
     /// common area's width and height.
     Wrapped
-  /// The color, in the part uncovered, which is the whole area where the
-  /// shift reaches its width or its height.
+  /// The color, in the part uncovered. A shift as long as the common area's
+  /// width or height, or longer, uncovers the whole area.
   | Filled(Color)
 
 /// A graphics context: the colors, the styles and the widths the drawing
@@ -803,8 +803,8 @@ export foreign fn flip(pixmap : Pixmap) : Unit =
 /// `Wrapped` writes there the pixels shifted out of the other side. The shift
 /// is taken modulo the common area's width and height, so that a shift by a
 /// whole width or height copies the source as it is. `Filled(color)` fills the
-/// uncovered part with the color, the whole area where the shift reaches its
-/// width or height.
+/// uncovered part with the color. A shift as long as the common area's width
+/// or height, or longer, uncovers the whole area.
 ///
 /// The source and the target may be one pixmap; what a scroll writes where
 /// they are two that share pixels is not stated. A scroll by 0 and 0 copies
@@ -1141,11 +1141,11 @@ foreign fn rawOperationArea(source : Pixmap,
 ///
 /// A function that reads the clip while another process sets it may read it
 /// half set, part of the new clip with the rest of the old. Two processes that
-/// set it at once may leave it so. Under such a clip a function may write
-/// outside both clips, or read there, and outside the pixmap, in the node's
-/// memory, which may crash the node. So may each function that writes or reads
-/// within a clip, the drawing functions and `getPixel` among them.
-/// `Epx.Window.show` reads within the pixmap all the same.
+/// set it at once may leave it so. Under such a clip, a function that reads or
+/// writes within the clip may reach outside both clips and outside the pixmap,
+/// into the node's memory, which may crash the node. The drawing functions and
+/// `getPixel` are among them. `Epx.Window.show` reads within the pixmap all
+/// the same.
 ///
 /// ### Errors
 ///
@@ -1435,8 +1435,8 @@ foreign fn rawDrawRoundedRectangle(pixmap : Pixmap,
     "epx:pixmap_draw_roundrect/8"
 
 /// Draws the triangle of corners `x1`, `y1`, `x2`, `y2` and `x3`, `y3`, within
-/// the clip. With a fill, it is, on each row, every pixel from the leftmost to
-/// the rightmost of the pixels its three edges draw with no fill. Each is
+/// the clip. With a fill, it covers each row from the leftmost to the
+/// rightmost pixel that its three edges would draw with no fill. Each pixel is
 /// written once, in the context's fill's color by its fill's style. A filled
 /// triangle whose corners lie on one row is the line between them, and one
 /// whose corners are one pixel is that pixel. With no fill, it is its three
@@ -1493,16 +1493,16 @@ foreign fn rawDrawTriangle(pixmap : Pixmap,
 /// Draws the closed figure of the points, each joined to the next and the last
 /// to the first, within the clip. With a fill, it is the pixels within the
 /// figure by the even-odd rule as epx scans them, and the pixels of the edges
-/// it draws with no fill. Each is written once, in the context's fill's color
-/// by its fill's style. It reads the context's fill style and color, and with
-/// no fill its foreground, line style and line width.
+/// it draws with no fill. Each pixel is written once, in the context's fill's
+/// color by its fill's style. It reads the context's fill style and color, and
+/// with no fill its foreground, line style and line width.
 ///
 /// With no fill, it is its edges, each a line from point to point in the
 /// context's foreground by its line's style and width. An edge is one pixel
 /// wide where the width is 0 or 1, as a triangle's edges are. Where the width
 /// is at most 1, the pixel at a point is written once. Where two edges cross,
-/// or the width is above 1, a pixel two edges cover is written by each, which
-/// edges drawn by `Blend` show.
+/// or the width is above 1, a pixel that two edges cover is written once by
+/// each, and with `Blend` the second write shows.
 ///
 /// A polygon of no points draws nothing. With a fill, one point is that
 /// pixel and two points the line between them, both ends among them, in
