@@ -9,6 +9,7 @@ What each document of this repository is. [`README.md`](../README.md) says what 
 - **[`release.md`](release.md)**: what a release runs to be ready.
 - **[`full_review.md`](full_review.md)**: what a review of the whole repository runs, on the user's word alone.
 - **[`agents.md`](agents.md)**: how a session works with its agents: the brief, an agent's report, what is checked before and after, and the model each job gets.
+- **[`writing.md`](writing.md)**: how a document a person reads is written, the template's.
 - **`proposals/`, `language_feedback.md`, `known_issues.md` and `findings.md`**: as `CLAUDE.md`'s *Where a fact lives* says, each under `docs/` while it holds anything.
 - **[`CLAUDE.md`](../CLAUDE.md)**: the working rules.
 - **[`CHANGES.md`](../CHANGES.md)**: each release's note, newest first, from the release after 0.2.0 on, the next release's written by each item's build in its commit.

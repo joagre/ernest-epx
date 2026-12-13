@@ -8,39 +8,40 @@
 /// answers, or the bytes of a PPM file that `toPpm` answers, which a
 /// program writes with `Fs.write`.
 ///
-/// A program puts the library's build on its load path when it is compiled
-/// and when it is run, and epx's `ebin` directory when it is run, which
-/// `ern run`, `ern test` and `ern shell` take by `--libs-dir` from the
-/// directory that holds epx; epx finds its NIF in the `priv` directory beside
-/// its `ebin`. Run without epx's `ebin`, a call faults with a cause such as
-/// `foreign function epx:pixmap_create/3: no module epx on the load path`.
-/// Run with it and without its NIF, a call faults with a cause such as
-/// `foreign function epx:pixmap_create/3: epx's on_load function failed`, the
-/// host writing first on standard error why the NIF did not load.
+/// A program puts the library's build on its load path when it is compiled and
+/// when it is run. When it is run, the program puts epx's `ebin` directory
+/// there too, which `ern run`, `ern test` and `ern shell` take by `--libs-dir`
+/// from the directory that holds epx. epx finds its NIF in the `priv`
+/// directory beside its `ebin`. Run without epx's `ebin`, a call faults with a
+/// cause such as
+/// `foreign function epx:pixmap_create/3: no module epx on the load path`. Run
+/// with it and without its NIF, a call faults with a cause such as
+/// `foreign function epx:pixmap_create/3: epx's on_load function failed`. The
+/// host first writes on standard error why the NIF did not load.
 ///
 /// **A pixmap's life.** A pixmap lives while a process of its node holds it or
 /// a sub-pixmap of it lives, and the host frees it once neither does: there is
 /// no `close`. A process that drops it and lives on lets it go at a collection
-/// of its own, which its pixels, held outside the process, do not bring
-/// nearer, and which a process that waits does not run: a program that draws
-/// many pictures in turn draws them into one pixmap. Its width, its height and
-/// its format are fixed when it is made, and every pixel of a pixmap `create`
-/// makes is 0 in every channel. It stays on the node that made it. An adapted
-/// address that crosses to another node keeps nothing alive of what its
-/// function captured: run for a message from there once no process of the
-/// pixmap's node holds it, the function is given a freed pixmap, and a call on
-/// it faults with epx's function and `badarg` in the cause, such as `foreign
-/// function epx:pixmap_put_pixel/4 raised error:badarg`.
+/// of its own. Its pixels, held outside the process, do not bring that
+/// collection nearer, and a process that waits does not run one. So a program
+/// that draws many pictures in turn draws them into one pixmap. Its width, its
+/// height and its format are fixed when it is made, and every pixel of a
+/// pixmap `create` makes is 0 in every channel. It stays on the node that made
+/// it. An adapted address that crosses to another node keeps nothing alive of
+/// what its function captured. Run for a message from that node once no
+/// process of the pixmap's node holds the pixmap, the function is given a
+/// freed pixmap. A call on it faults with epx's function and `badarg` in the
+/// cause, such as
+/// `foreign function epx:pixmap_put_pixel/4 raised error:badarg`.
 ///
 /// **In place and shared.** A pixmap is not a value. `fill`, `putPixel` and
-/// every other function that writes change it in place, and every process
-/// that holds it sees the change: a pixmap sent in a message, or captured
-/// by a spawned function, is the same pixmap there. Nothing orders the
-/// writes of two processes but the order in which they run, and epx takes
-/// no lock: two calls on one pixmap from two processes may interleave pixel
-/// by pixel, a read may see a write half done, and a function may read a
-/// clip half set, as `setClip` says. `copy` makes a pixmap that shares
-/// nothing with the first.
+/// every other function that writes change it in place, and every process that
+/// holds it sees the change. A pixmap sent in a message, or captured by a
+/// spawned function, is the same pixmap there. Nothing orders the writes of
+/// two processes but the order in which they run, and epx takes no lock. Two
+/// calls on one pixmap from two processes may interleave pixel by pixel, and a
+/// read may see a write half done. A function may read a clip half set, as
+/// `setClip` says. `copy` makes a pixmap that shares nothing with the first.
 ///
 /// `subPixmap` makes a sub-pixmap, a pixmap over a rectangle of another's
 /// pixels, its parent, which the two share: a write to either is read in
@@ -55,18 +56,18 @@
 /// reads and writes nothing of it.
 ///
 /// **Bounds.** A coordinate is from -16777216 to 16777216, and a width or a
-/// height at most 16777216. A function given a coordinate outside that
-/// range faults, with the cause `a coordinate is beyond 16777216`, and one
-/// given a larger width or height with `a width or height is beyond
-/// 16777216`; a scroll's amount and a rounded rectangle's radius have the
-/// same bounds, each with a cause of its own, `a scroll's amount is beyond
-/// 16777216` and `a radius is beyond 16777216`.
+/// height at most 16777216. A function given a coordinate outside that range
+/// faults, with the cause `a coordinate is beyond 16777216`. One given a
+/// larger width or height faults with `a width or height is beyond 16777216`.
+/// A scroll's amount and a rounded rectangle's radius have the same bounds,
+/// each with a cause of its own: `a scroll's amount is beyond 16777216` and
+/// `a radius is beyond 16777216`.
 ///
-/// A pixmap's bytes are its row's bytes times its height, a row's bytes
-/// being its width times its format's bytes a pixel, rounded up to a
-/// multiple of 16, and a sub-pixmap's row being its parent's; `create`
-/// faults on a pixmap whose bytes reach 2 GiB, with the cause `the pixmap's
-/// bytes reach 2 GiB`.
+/// A pixmap's bytes are its row's bytes times its height. A row's bytes are
+/// the pixmap's width times its format's bytes a pixel, rounded up to a
+/// multiple of 16, and a sub-pixmap's row is its parent's. `create` faults on
+/// a pixmap whose bytes reach 2 GiB, with the cause
+/// `the pixmap's bytes reach 2 GiB`.
 ///
 /// **The clip.** Each pixmap has a clip, a rectangle within it, which is
 /// the whole pixmap until `setClip` sets another. The parent's clip does
@@ -96,17 +97,16 @@
 /// context it reads. `Epx.Gc` says what a draw writes where another process
 /// sets a key meanwhile.
 ///
-/// **A call's cost.** A call runs on the host's scheduler until it ends,
-/// and nothing else runs on that scheduler meanwhile. Most calls end at
-/// once; one that touches each pixel of a large pixmap or rectangle does
-/// not: `create`, `copy`, `fill`, `copyTo`, `flip`, `scroll`, `scale` and
-/// `toPpm` of a large pixmap, and `fillArea`, `getPixels`, `putPixels`,
-/// `copyArea` and the blends of a large rectangle. `scale` of an 8192 by
-/// 8192 pixmap holds its scheduler for seconds. A line of width 1, and the
-/// edges of a triangle or a polygon of width 0 or 1 drawn with no fill, are
-/// traced whole, the part outside the pixmap among them: a line from corner to
-/// corner of the coordinates' bounds holds its scheduler for tens of
-/// milliseconds.
+/// **A call's cost.** A call runs on the host's scheduler until it ends, and
+/// nothing else runs on that scheduler meanwhile. Most calls end at once. One
+/// that touches each pixel of a large pixmap does not: `create`, `copy`,
+/// `fill`, `copyTo`, `flip`, `scroll`, `scale` and `toPpm`. Nor does one that
+/// touches each pixel of a large rectangle: `fillArea`, `getPixels`,
+/// `putPixels`, `copyArea` and the blends. `scale` of an 8192 by 8192 pixmap
+/// holds its scheduler for seconds. A line of width 1, and the edges of a
+/// triangle or a polygon of width 0 or 1 drawn with no fill, are traced whole,
+/// the part outside the pixmap among them. A line from corner to corner of the
+/// coordinates' bounds holds its scheduler for tens of milliseconds.
 ///
 /// ## Examples
 ///
@@ -215,15 +215,15 @@ export type Color = Color(
     /// The blue channel.
     blue : Int)
 
-/// How `operationArea` combines a pixel of the source with the pixel of
-/// the target it falls on, giving the target's new pixel. Below, a channel
-/// scaled by an alpha `a` is the channel times `a / 256`, and one pixel
-/// blended into another by `a` has each channel of the other moved `a /
-/// 256` of the way to the first's, each rounded down.
+/// How `operationArea` combines a pixel of the source with the pixel of the
+/// target it falls on, giving the target's new pixel. Below, a channel scaled
+/// by an alpha `a` is the channel times `a / 256`, rounded down. One pixel
+/// blended into another by `a` has each channel of the other moved `a / 256`
+/// of the way to the first's, rounded down.
 ///
-/// An opaque source is scaled and blended by 255 / 256, not by 1, so that
-/// it may come out one short of itself, a channel of 200 as 199 under
-/// `Src`; `Copy` writes it exactly.
+/// An opaque source is scaled and blended by 255 / 256, not by 1, so that it
+/// may come out one short of itself, a channel of 200 as 199 under `Src`.
+/// `Copy` writes it exactly.
 ///
 /// ### Examples
 ///
@@ -261,12 +261,11 @@ export type Operation =
   | SrcAtop
   /// The target atop the source, as `SrcAtop` with the two swapped.
   | DstAtop
-  /// The source where the target is not, and the target where the source
-  /// is not: its alpha the two alphas summed less twice their product
-  /// divided by 256, rounded down; and its color the source's color
-  /// channels scaled by 255 less the target's alpha, blended by the
-  /// source's alpha into the target's color channels scaled by the
-  /// target's alpha.
+  /// The source where the target is not, and the target where the source is
+  /// not. Its alpha is the two alphas summed less twice their product divided
+  /// by 256, rounded down. Its color is the source's color channels scaled by
+  /// 255 less the target's alpha, blended by the source's alpha into the
+  /// target's color channels scaled by the target's alpha.
   | Xor
   /// The source as it is, its alpha among its channels.
   | Copy
@@ -339,11 +338,12 @@ export foreign type Window
 ///
 /// ### Errors
 ///
-/// Faults on a width or a height above 16777216, with the cause `a width
-/// or height is beyond 16777216`, and on a pixmap whose bytes, its row's
-/// bytes times its height, reach 2 GiB, with the cause `the pixmap's bytes
-/// reach 2 GiB`. Faults where the host cannot allocate the pixels, with
-/// epx's cause: `foreign function epx:pixmap_create/3 raised error:badarg`.
+/// Faults on a width or a height above 16777216, with the cause
+/// `a width or height is beyond 16777216`. Faults on a pixmap whose bytes, its
+/// row's bytes times its height, reach 2 GiB, with the cause
+/// `the pixmap's bytes reach 2 GiB`. Faults where the host cannot allocate the
+/// pixels, with epx's cause:
+/// `foreign function epx:pixmap_create/3 raised error:badarg`.
 ///
 /// ### Examples
 ///
@@ -401,13 +401,12 @@ export foreign fn copy(pixmap : Pixmap) : Pixmap =
 /// the other, and two calls on the two interleave as two processes' calls
 /// on one pixmap do.
 ///
-/// The rectangle is cut to the parent, and the sub-pixmap's pixel at `0`,
-/// `0` is the parent's at the cut rectangle's top left; its width and
-/// height are the cut rectangle's, and its format the parent's. A rectangle
-/// wholly outside the parent, or of width or height 0, makes a sub-pixmap
-/// of width and height 0, with no pixels. A sub-pixmap taken of a
-/// sub-pixmap is cut to it, and is a sub-pixmap of every pixmap that one is
-/// a sub-pixmap of.
+/// The rectangle is cut to the parent, and the sub-pixmap's pixel at `0`, `0`
+/// is the parent's at the cut rectangle's top left. Its width and height are
+/// the cut rectangle's, and its format is the parent's. A rectangle wholly
+/// outside the parent, or of width or height 0, makes a sub-pixmap of width
+/// and height 0, with no pixels. A sub-pixmap taken of a sub-pixmap is cut to
+/// it, and is a sub-pixmap of every pixmap that one is a sub-pixmap of.
 ///
 /// The parent's clip is not read. A sub-pixmap's clip is the whole
 /// sub-pixmap when it is made, and its own: the parent's clip does not
@@ -608,12 +607,12 @@ foreign fn rawGetPixels(pixmap : Pixmap, x : Int, y : Int, width : Int, height :
 ///
 /// ### Errors
 ///
-/// Faults where the bytes are not `width` times `height` pixels in the
-/// format, a width or a height below 0 being 0, with the cause `the bytes
-/// are not width times height pixels in the format`. Faults on a
-/// coordinate outside -16777216 to 16777216, with the cause `a coordinate
-/// is beyond 16777216`, and on a width or a height above 16777216, with the
-/// cause `a width or height is beyond 16777216`.
+/// Faults where the bytes are not `width` times `height` pixels in the format,
+/// a width or a height below 0 counting as 0. The cause is
+/// `the bytes are not width times height pixels in the format`. Faults on a
+/// coordinate outside -16777216 to 16777216, with the cause
+/// `a coordinate is beyond 16777216`, and on a width or a height above
+/// 16777216, with the cause `a width or height is beyond 16777216`.
 ///
 /// ### Examples
 ///
@@ -793,18 +792,19 @@ foreign fn rawScale(source : Pixmap, target : Pixmap, width : Int, height : Int)
 export foreign fn flip(pixmap : Pixmap) : Unit =
     "epx:pixmap_flip/1"
 
-/// Writes the source's pixels into the target shifted `right` columns to the
-/// right, or to the left where it is below 0, and `down` rows down, or up where
-/// it is below 0, within the common area of the two: the smaller width by the
-/// smaller height, from the top left of each. The target outside it is left as
-/// it was. A pixel is written in the target's format. Neither clip is read.
+/// Writes the source's pixels into the target, shifted `right` columns to the
+/// right, or to the left where it is below 0, and `down` rows down, or up
+/// where it is below 0. It writes within the common area of the two: the
+/// smaller width by the smaller height, from the top left of each. The target
+/// outside it is left as it was. A pixel is written in the target's format.
+/// Neither clip is read.
 ///
 /// The part of the common area the shift uncovers is as `backfill` says.
-/// `Wrapped` writes there the pixels shifted out of the other side, the
-/// shift taken modulo the common area's width and height, so that a shift
-/// by a whole width or height copies the source as it is. `Filled(color)`
-/// fills the uncovered part with the color, the whole area where the shift
-/// reaches its width or height.
+/// `Wrapped` writes there the pixels shifted out of the other side. The shift
+/// is taken modulo the common area's width and height, so that a shift by a
+/// whole width or height copies the source as it is. `Filled(color)` fills the
+/// uncovered part with the color, the whole area where the shift reaches its
+/// width or height.
 ///
 /// The source and the target may be one pixmap; what a scroll writes where
 /// they are two that share pixels is not stated. A scroll by 0 and 0 copies
@@ -813,10 +813,10 @@ export foreign fn flip(pixmap : Pixmap) : Unit =
 ///
 /// ### Errors
 ///
-/// Faults on an amount outside -16777216 to 16777216, with the cause `a
-/// scroll's amount is beyond 16777216`, and on a color of `Filled` with a
-/// channel outside 0 to 255, with the cause `a channel of a Color is
-/// outside 0 to 255`.
+/// Faults on an amount outside -16777216 to 16777216, with the cause
+/// `a scroll's amount is beyond 16777216`. Faults on a color of `Filled` with
+/// a channel outside 0 to 255, with the cause
+/// `a channel of a Color is outside 0 to 255`.
 ///
 /// ### Examples
 ///
@@ -877,19 +877,18 @@ foreign fn rawScroll(source : Pixmap,
 
 /// Blends the source's rectangle into the target's by `alpha`: each color
 /// channel of the target moves `alpha / 256` of the way to the source's,
-/// rounded down. The source's alpha is not read, and the target keeps its
-/// own. An alpha of 0 leaves the target as it was, and at 255 a channel
-/// comes out one short of the source's where the target's was below it,
-/// 200 as 199; `copyArea` copies the source exactly.
+/// rounded down. The source's alpha is not read, and the target keeps its own.
+/// An alpha of 0 leaves the target as it was, and at 255 a channel comes out
+/// one short of the source's where the target's was below it, 200 as 199.
+/// `copyArea` copies the source exactly.
 ///
 /// The rectangles are placed and cut as `copyArea` places and cuts them.
 /// What is written where the two pixmaps share pixels, or are one and the
 /// rectangles overlap, is not stated.
 ///
-/// Where both pixmaps hold four bytes a pixel in one format and the
-/// rectangle is 8 pixels wide or more, epx may blend with the machine's
-/// vector instructions, whose result may differ by one from the one rounded
-/// down.
+/// Where both pixmaps hold four bytes a pixel in one format and the rectangle
+/// is 8 pixels wide or more, epx may blend with the machine's vector
+/// instructions. Their result may differ by one from the one rounded down.
 ///
 /// ### Errors
 ///
@@ -946,25 +945,23 @@ foreign fn rawAlphaArea(source : Pixmap,
                         height : Int) : Unit =
     "epx:pixmap_alpha_area/9"
 
-/// Blends the source's rectangle into the target's by the source's own
-/// alpha scaled by `fade`: each channel of the target, alpha among them,
-/// moves `a / 256` of the way to the source's, rounded down, where `a` is
-/// the source's alpha times `fade / 256`, rounded down, and at a fade of
-/// 255 the source's alpha itself. A fade of 0 leaves the target as it was,
-/// and one of 255 from a source with alpha blends as `SrcBlend` does. From a
-/// source without alpha,
-/// `Rgb` or `Bgr`, each color channel of the target moves `fade / 256` of
-/// the way to the source's, rounded down, and the target's alpha is left as
-/// it was.
+/// Blends the source's rectangle into the target's by the source's own alpha
+/// scaled by `fade`. Each channel of the target, alpha among them, moves
+/// `a / 256` of the way to the source's, rounded down. Here `a` is the
+/// source's alpha times `fade / 256`, rounded down, and at a fade of 255 the
+/// source's alpha itself. A fade of 0 leaves the target as it was, and one of
+/// 255 from a source with alpha blends as `SrcBlend` does. From a source
+/// without alpha, `Rgb` or `Bgr`, each color channel of the target moves
+/// `fade / 256` of the way to the source's, rounded down, and the target's
+/// alpha is left as it was.
 ///
 /// The rectangles are placed and cut as `copyArea` places and cuts them.
 /// What is written where the two pixmaps share pixels, or are one and the
 /// rectangles overlap, is not stated.
 ///
-/// Where both pixmaps hold four bytes a pixel in one format and the
-/// rectangle is 8 pixels wide or more, epx may blend with the machine's
-/// vector instructions, whose result may differ by one from the one rounded
-/// down.
+/// Where both pixmaps hold four bytes a pixel in one format and the rectangle
+/// is 8 pixels wide or more, epx may blend with the machine's vector
+/// instructions. Their result may differ by one from the one rounded down.
 ///
 /// ### Errors
 ///
@@ -1020,12 +1017,12 @@ foreign fn rawFadeArea(source : Pixmap,
                        height : Int) : Unit =
     "epx:pixmap_fade_area/9"
 
-/// Darkens the target by the source's rectangle: each channel of the
-/// target, alpha among them, is multiplied by `(256 - l) / 256` and rounded
-/// down, where `l` is the luminance of the source's pixel, `(299 * red +
-/// 587 * green + 114 * blue) / 1000`. A black source leaves the target as it
-/// was, and a white one makes it transparent black. The source's alpha is
-/// not read.
+/// Darkens the target by the source's rectangle: each channel of the target,
+/// alpha among them, is multiplied by `(256 - l) / 256` and rounded down. Here
+/// `l` is the luminance of the source's pixel,
+/// `(299 * red + 587 * green + 114 * blue) / 1000`. A black source leaves the
+/// target as it was, and a white one makes it transparent black. The source's
+/// alpha is not read.
 ///
 /// The rectangles are placed and cut as `copyArea` places and cuts them.
 /// What is written where the two pixmaps share pixels, or are one and the
@@ -1143,8 +1140,8 @@ foreign fn rawOperationArea(source : Pixmap,
 /// again with `setClip(pixmap, 0, 0, width(pixmap), height(pixmap))`.
 ///
 /// A function that reads the clip while another process sets it may read it
-/// half set, part of the new clip with the rest of the old, and two processes
-/// that set it at once may leave it so. Under such a clip a function may write
+/// half set, part of the new clip with the rest of the old. Two processes that
+/// set it at once may leave it so. Under such a clip a function may write
 /// outside both clips, or read there, and outside the pixmap, in the node's
 /// memory, which may crash the node. So may each function that writes or reads
 /// within a clip, the drawing functions and `getPixel` among them.
@@ -1212,12 +1209,12 @@ foreign fn rawDrawPoint(pixmap : Pixmap, context : Context, x : Int, y : Int) : 
 /// end to the other, both ends among them. A line whose two ends are one
 /// pixel is a horizontal line of one pixel's length.
 ///
-/// A horizontal or vertical line wider than 1 is the rectangle that runs
-/// from one end of the line to the other and is the line's width across,
-/// `width / 2` of its rows or columns above or left of the line, rounded
-/// down. Any other line wider than 1 is a band centered on the line, and
-/// which pixels it covers is not stated. `Antialiased` smooths a line of
-/// width 1 that is neither horizontal nor vertical, and no other.
+/// A horizontal or vertical line wider than 1 is the rectangle that runs from
+/// one end of the line to the other and is the line's width across. Of its
+/// rows or columns, `width / 2`, rounded down, lie above or left of the line.
+/// Any other line wider than 1 is a band centered on the line, and which
+/// pixels it covers is not stated. `Antialiased` smooths a line of width 1
+/// that is neither horizontal nor vertical, and no other.
 ///
 /// ### Errors
 ///
@@ -1254,12 +1251,12 @@ foreign fn rawDrawLine(pixmap : Pixmap,
                        y2 : Int) : Unit =
     "epx:pixmap_draw_line/6"
 
-/// Draws the rectangle at `x`, `y` within the clip: its border, the
-/// outermost pixels of the rectangle, as many on each side as the
-/// context's border's width, in its border's color by its border's style;
-/// and its fill, the rest, in its fill's color by its fill's style. It
-/// reads the context's fill style and color and its border style, color
-/// and width.
+/// Draws the rectangle at `x`, `y` within the clip, its border and its fill.
+/// The border is the outermost pixels of the rectangle, as many on each side
+/// as the width of the context's border, in its border's color by its border's
+/// style. The fill is the rest, in its fill's color by its fill's style. It
+/// reads the context's fill style and color and its border style, color and
+/// width.
 ///
 /// With a fill, a border of width 0 is none. With no fill, the border alone
 /// is drawn, one pixel wide where its width is 0. A border wider than the
@@ -1307,27 +1304,27 @@ foreign fn rawDrawRectangle(pixmap : Pixmap,
                             height : Int) : Unit =
     "epx:pixmap_draw_rectangle/6"
 
-/// Draws the ellipse inscribed in the rectangle at `x`, `y`, within the
-/// clip, its radii half the width and half the height, exactly, 2.5 for a
-/// side of 5. A pixel is within the ellipse where its center is, the point
-/// half a pixel right of and below the pixel's own coordinates, so that a
-/// thin ellipse, 2 by 8, draws 6 of its 8 rows. It reads the context's fill
-/// style and color and its border style, color and width.
+/// Draws the ellipse inscribed in the rectangle at `x`, `y`, within the clip,
+/// its radii half the width and half the height, exactly, 2.5 for a side of 5.
+/// A pixel is within the ellipse where its center is, the point half a pixel
+/// right of and below the pixel's own coordinates. So a thin ellipse, 2 by 8,
+/// draws 6 of its 8 rows. It reads the context's fill style and color and its
+/// border style, color and width.
 ///
-/// Its border is the ellipse less the ellipse inset by the context's
-/// border's width on every side, so that it is that width across at the
-/// top, the bottom and the sides alike, in the border's color by the
-/// border's style; its fill is within the border, in the fill's color by
-/// the fill's style. With a fill, a border of width 0 is none. With no
-/// fill, the border alone is drawn, one pixel wide where its width is 0. A
-/// border whose width doubled reaches the width or the height is the whole
-/// ellipse. `Antialiased` smooths the edge of the fill where the border's
-/// width is 0: the first and the last pixel of each row are blended by how
-/// much of each the ellipse covers.
+/// Its border is the ellipse less the ellipse inset by the context's border's
+/// width on every side, so that it is that width across at the top, the bottom
+/// and the sides alike. The border is drawn in the border's color by the
+/// border's style, and the fill within the border, in the fill's color by the
+/// fill's style. With a fill, a border of width 0 is none. With no fill, the
+/// border alone is drawn, one pixel wide where its width is 0. A border whose
+/// width doubled reaches the width or the height is the whole ellipse.
+/// `Antialiased` smooths the edge of the fill where the border's width is 0:
+/// the first and the last pixel of each row are blended by how much of each
+/// the ellipse covers.
 ///
 /// A width or a height below 0 is 0. An ellipse of width or height 0 draws
-/// nothing, and one of width or height 1 is a line of pixels in the
-/// border's color, or in the fill's where there is a fill and no border.
+/// nothing. One of width or height 1 is a line of pixels in the border's
+/// color, or in the fill's where there is a fill and no border.
 ///
 /// ### Errors
 ///
@@ -1374,28 +1371,27 @@ foreign fn rawDrawEllipse(pixmap : Pixmap,
 /// coordinates. It reads the context's fill style and color and its border
 /// style, color and width.
 ///
-/// Its border is the rounded rectangle less the rounded rectangle inset by
-/// the context's border's width on every side, each radius less the
-/// border's width, one below 0 being 0, so that the border is that width
-/// across on every side, in the border's color by the border's style; its
-/// fill is within the border, in the fill's color by the fill's style.
-/// With a fill, a border of width 0 is none. With no fill, the border alone
-/// is drawn, one pixel wide where its width is 0. A border whose width
-/// doubled reaches the width or the height is the whole rounded rectangle.
-/// `Antialiased` smooths the edge of the fill where the border's width is
-/// 0, as `drawEllipse` does.
+/// Its border is the rounded rectangle less the rounded rectangle inset by the
+/// context's border's width on every side. Each radius of the inset one is the
+/// radius less the border's width, one below 0 being 0, so that the border is
+/// that width across on every side. The border is drawn in the border's color
+/// by the border's style, and the fill within the border, in the fill's color
+/// by the fill's style. With a fill, a border of width 0 is none. With no
+/// fill, the border alone is drawn, one pixel wide where its width is 0. A
+/// border whose width doubled reaches the width or the height is the whole
+/// rounded rectangle. `Antialiased` smooths the edge of the fill where the
+/// border's width is 0, as `drawEllipse` does.
 ///
-/// A width, a height or a radius below 0 is 0. A rounded rectangle of width
-/// or height 0 draws nothing, and one of width or height 1 is a line of
-/// pixels in the border's color, or in the fill's where there is a fill and
-/// no border.
+/// A width, a height or a radius below 0 is 0. A rounded rectangle of width or
+/// height 0 draws nothing. One of width or height 1 is a line of pixels in the
+/// border's color, or in the fill's where there is a fill and no border.
 ///
 /// ### Errors
 ///
-/// Faults on a coordinate outside -16777216 to 16777216, with the cause `a
-/// coordinate is beyond 16777216`, on a width or a height above 16777216,
-/// with the cause `a width or height is beyond 16777216`, and on a radius
-/// above 16777216, with the cause `a radius is beyond 16777216`.
+/// Faults on a coordinate outside -16777216 to 16777216, with the cause
+/// `a coordinate is beyond 16777216`. Faults on a width or a height above
+/// 16777216, with the cause `a width or height is beyond 16777216`. Faults on
+/// a radius above 16777216, with the cause `a radius is beyond 16777216`.
 ///
 /// ### Examples
 ///
@@ -1440,14 +1436,15 @@ foreign fn rawDrawRoundedRectangle(pixmap : Pixmap,
 
 /// Draws the triangle of corners `x1`, `y1`, `x2`, `y2` and `x3`, `y3`, within
 /// the clip. With a fill, it is, on each row, every pixel from the leftmost to
-/// the rightmost of the pixels its three edges draw with no fill, each written
-/// once, in the context's fill's color by its fill's style: one whose corners
-/// lie on one row is the line between them, and one whose corners are one
-/// pixel is that pixel. With no fill, it is its three edges, each a line from
-/// corner to corner in the context's foreground by its line's style, one pixel
-/// wide where the line's width is 0 or 1; where the width is above 1, which
-/// pixels the edges cover is not stated. It reads the context's fill style and
-/// color, and with no fill its foreground, line style and line width.
+/// the rightmost of the pixels its three edges draw with no fill. Each is
+/// written once, in the context's fill's color by its fill's style. A filled
+/// triangle whose corners lie on one row is the line between them, and one
+/// whose corners are one pixel is that pixel. With no fill, it is its three
+/// edges, each a line from corner to corner in the context's foreground by its
+/// line's style, one pixel wide where the line's width is 0 or 1. Where the
+/// width is above 1, which pixels the edges cover is not stated. It reads the
+/// context's fill style and color, and with no fill its foreground, line style
+/// and line width.
 ///
 /// ### Errors
 ///
@@ -1495,16 +1492,16 @@ foreign fn rawDrawTriangle(pixmap : Pixmap,
 
 /// Draws the closed figure of the points, each joined to the next and the last
 /// to the first, within the clip. With a fill, it is the pixels within the
-/// figure by the even-odd rule as epx scans them and the pixels of the edges it
-/// draws with no fill, each written once, in the context's fill's color by its
-/// fill's style. It reads the context's fill style and color, and with no fill
-/// its foreground, line style and line width.
+/// figure by the even-odd rule as epx scans them, and the pixels of the edges
+/// it draws with no fill. Each is written once, in the context's fill's color
+/// by its fill's style. It reads the context's fill style and color, and with
+/// no fill its foreground, line style and line width.
 ///
 /// With no fill, it is its edges, each a line from point to point in the
-/// context's foreground by its line's style and width, one pixel wide where
-/// the width is 0 or 1, as a triangle's edges are. Where the width is at
-/// most 1, the pixel at a point is written once; where two edges cross, or
-/// the width is above 1, a pixel two edges cover is written by each, which
+/// context's foreground by its line's style and width. An edge is one pixel
+/// wide where the width is 0 or 1, as a triangle's edges are. Where the width
+/// is at most 1, the pixel at a point is written once. Where two edges cross,
+/// or the width is above 1, a pixel two edges cover is written by each, which
 /// edges drawn by `Blend` show.
 ///
 /// A polygon of no points draws nothing. With a fill, one point is that
@@ -1555,14 +1552,14 @@ foreign fn rawDrawPolygon(pixmap : Pixmap, context : Context, points : List(#(In
 export fn rgb(red : Int, green : Int, blue : Int) : Color =
     Color(alpha = 255, =red, =green, =blue)
 
-/// The pixmap as a PPM file in its binary form, `P6`: the text `P6`, a line
-/// feed, the width and the height in decimal with a space between them, a
-/// line feed, `255` and a line feed, and then the pixels, row by row from
-/// the top, each as its red, green and blue bytes. A pixel's alpha is
-/// dropped, and its color channels are written as they are. While it runs
-/// it holds the pixels' bytes twice, once as `getPixels` answers them and
-/// once in the file, and for a pixmap of another format than `Rgb` a copy
-/// of the pixmap in `Rgb` as well.
+/// The pixmap as a PPM file in its binary form, `P6`. The file is the text
+/// `P6`, a line feed, the width and the height in decimal with a space between
+/// them, and a line feed. Then come `255` and a line feed, and then the
+/// pixels, row by row from the top, each as its red, green and blue bytes. A
+/// pixel's alpha is dropped, and its color channels are written as they are.
+/// While it runs it holds the pixels' bytes twice, once as `getPixels` answers
+/// them and once in the file. For a pixmap of another format than `Rgb`, it
+/// holds a copy of the pixmap in `Rgb` as well.
 ///
 /// ### Errors
 ///

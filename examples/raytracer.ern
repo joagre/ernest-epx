@@ -217,7 +217,7 @@ export fn main() : Unit receiving Down =
 // the word `show` ends the arguments; or `None` for no file, a word after
 // the count other than `show`, or a count that is not a whole number above
 // 0.
-fn commandLine(arguments : List(String)) : Optional(#(String, Int, Bool)) =
+fn commandLine(arguments : List(String)) : Option(#(String, Int, Bool)) =
     match arguments {
         [name] -> Some(#(name, 1, false))
       | [name, "show"] -> Some(#(name, 1, true))
@@ -228,7 +228,7 @@ fn commandLine(arguments : List(String)) : Optional(#(String, Int, Bool)) =
 
 // The arguments with the count read, or `None` where it is not a whole
 // number above 0.
-fn counted(name : String, count : String, shown : Bool) : Optional(#(String, Int, Bool)) =
+fn counted(name : String, count : String, shown : Bool) : Option(#(String, Int, Bool)) =
     match String.toInt(count) {
         Some(workers) when workers > 0 -> Some(#(name, workers, shown))
       | _ -> None
@@ -237,7 +237,7 @@ fn counted(name : String, count : String, shown : Bool) : Optional(#(String, Int
 // The picture traced by `count` workers, shown in the window as it is
 // traced where there is one, and written to the file, or why it could not
 // be, on standard error.
-fn render(name : String, count : Int, window : Optional(Epx.Window)) : Unit receiving Down = {
+fn render(name : String, count : Int, window : Option(Epx.Window)) : Unit receiving Down = {
     let pixmap = Epx.create(width, height, Epx.Rgb);
     showRows(window, pixmap, 0, height);
     List.forEach(List.range(0, count - 1), fn(index) = start(pixmap, window, index, count));
@@ -256,7 +256,7 @@ fn render(name : String, count : Int, window : Optional(Epx.Window)) : Unit rece
 // Worker `index` of `count`, which renders the rows `y` with
 // `y % count == index` into the pixmap, started and watched from its start.
 fn start(pixmap : Epx.Pixmap,
-         window : Optional(Epx.Window),
+         window : Option(Epx.Window),
          index : Int,
          count : Int) : Unit receiving Down = {
     let rows = List.filter(List.range(0, height - 1), fn(y) = y % count == index);
@@ -282,7 +282,7 @@ fn awaitWorkers(count : Int) : Unit receiving Down =
 
 // The row `y` traced a pixel at a time, written into the pixmap with one
 // `Epx.putPixels`, and shown in the window where there is one.
-fn renderRow(pixmap : Epx.Pixmap, window : Optional(Epx.Window), y : Int) : Unit = {
+fn renderRow(pixmap : Epx.Pixmap, window : Option(Epx.Window), y : Int) : Unit = {
     let pixels = List.map(List.range(0, width - 1), fn(x) = pixel(trace(pixelRay(x, y), rays)));
     Epx.putPixels(pixmap, 0, y, width, 1, Epx.Rgb, Bytes.join(pixels, <<>>));
     showRows(window, pixmap, y, 1)
@@ -290,7 +290,7 @@ fn renderRow(pixmap : Epx.Pixmap, window : Optional(Epx.Window), y : Int) : Unit
 
 // The `count` rows from `y` of the pixmap shown in the window, where there
 // is one.
-fn showRows(window : Optional(Epx.Window), pixmap : Epx.Pixmap, y : Int, count : Int) : Unit =
+fn showRows(window : Option(Epx.Window), pixmap : Epx.Pixmap, y : Int, count : Int) : Unit =
     match window {
         Some(shown) -> Epx.Window.showArea(shown, pixmap, 0, y, width, count)
       | None -> Unit
@@ -347,7 +347,7 @@ fn trace(ray : Ray, depth : Int) : Color =
 
 // The nearer of the ball and the floor along the ray, or `None` where it
 // meets neither.
-fn nearest(ray : Ray) : Optional(Hit) =
+fn nearest(ray : Ray) : Option(Hit) =
     match #(hitSphere(ray), hitFloor(ray)) {
         #(Some(toBall), Some(toFloor)) when toFloor < toBall -> Some(Floor(distance = toFloor))
       | #(Some(toBall), _) -> Some(Ball(distance = toBall))
@@ -359,7 +359,7 @@ fn nearest(ray : Ray) : Optional(Hit) =
 // where it misses it or the ball is behind it. Every ray traced begins
 // outside the ball, so the nearer of the two points where the ray's line
 // meets the ball's surface is the one, if it is ahead.
-fn hitSphere(ray : Ray) : Optional(Float) = {
+fn hitSphere(ray : Ray) : Option(Float) = {
     let offset = ray.origin - center;
     let half = dot(offset, ray.direction);
     match Float.sqrt(half * half - dot(offset, offset) + radius * radius) {
@@ -370,7 +370,7 @@ fn hitSphere(ray : Ray) : Optional(Float) = {
 
 // The distance along the ray to the floor, or `None` where the ray does
 // not go down. Every ray traced begins on the floor or above it.
-fn hitFloor(ray : Ray) : Optional(Float) =
+fn hitFloor(ray : Ray) : Option(Float) =
     if ray.direction.y < 0.0 then Some(-ray.origin.y / ray.direction.y) else None
 
 // The color of a point of a surface of that color and normal, seen along

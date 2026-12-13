@@ -34,12 +34,12 @@
 #                 packages and the program's Erlang in lib/NAME/, of its
 #                 priv/ what ERL_PRIV names, and the documents in
 #                 share/doc/NAME/; a library's builds, then enters the
-#                 package into the installation of the ern that runs, by ern
-#                 install, and takes no PREFIX
+#                 package and its manual pages into the installation of the
+#                 ern that runs, by ern install, and takes no PREFIX
 #   make uninstall  removes from PREFIX what make install put there, and then
 #                 share/doc, share, lib and bin under it, each where it is
-#                 empty; a library's takes the package out of the
-#                 installation of the ern that runs, by ern uninstall
+#                 empty; a library's takes the package and its pages out of
+#                 the installation of the ern that runs, by ern uninstall
 #   make clean    removes what the build wrote, stage/ among it, and each
 #                 package ern unpack wrote under lib/ beside its archive; it
 #                 leaves the archives, the links under lib/, and what each
@@ -98,14 +98,15 @@ GIT           = git -c safe.directory=$(CURDIR)
 # deploy/ and assets/, whose pictures the documents may show. Of those three,
 # a checkout gives the files git tracks, so that no untracked file goes in.
 # An unpacked archive gives every file there but those under each directory
-# EXAMPLES_MADE names.
+# EXAMPLES_MADE names. Neither gives assets/social.png, the social preview,
+# which GitHub takes from the repository's settings.
 DOCS          = $(strip \
                 $(wildcard README.md LICENSE THIRD_PARTY_LICENSES ACKNOWLEDGMENTS.md \
                     CHANGES.md docs/design.md) \
-                $(if $(wildcard .git),\
+                $(filter-out assets/social.png,$(if $(wildcard .git),\
                     $(shell $(GIT) ls-files examples deploy assets),\
                     $(shell find examples deploy assets -type f \
-                        $(foreach dir,$(EXAMPLES_MADE),! -path '$(dir)/*') 2>/dev/null)))
+                        $(foreach dir,$(EXAMPLES_MADE),! -path '$(dir)/*') 2>/dev/null))))
 # The sources make release takes: the files git tracks under src/, since a
 # release is made in a checkout alone, where make test runs. Elsewhere git
 # is not asked, since make expands the recipe before make test refuses.
@@ -124,7 +125,8 @@ PREFIX_GIVEN  = $(and $(LIBRARY),$(filter command line environment%,$(origin PRE
 
 all: lib build
 
-# ern unpack names each archive that is not under lib/, and the URL to
+# ern unpack refuses an ern earlier than the release package.conf names, from
+# 0.14.0 on, and names each archive that is not under lib/, and the URL to
 # download it from where package.conf gives one (report §11.9). The Erlang
 # applications are built in a checkout, where .git stands, and wherever erl/
 # stands; an unpacked archive has neither, and holds their modules in its
@@ -138,10 +140,10 @@ lib:
 	    $(MAKE) -C erl/$$app || exit 1; \
 	done
 
-# ern build refuses an ern earlier than the release package.conf names, and
-# builds each package it names, in their order, before the program (report
-# §11.9). It comes after lib, under make -j too, so that the packages stand
-# under lib/ when it starts.
+# ern build refuses an ern earlier than the release package.conf names, as
+# every job that reads it does, and builds each package it names, in their
+# order, before the program (report §11.9). It comes after lib, under make
+# -j too, so that the packages stand under lib/ when it starts.
 build: lib
 	$(ERN) build src
 

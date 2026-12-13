@@ -130,10 +130,10 @@ fn reflected(direction : Vector, normal : Vector) : Vector =
 // whose index of refraction is that of the matter it leaves divided by
 // `ratio`; or `None` where no ray passes and the surface mirrors the whole
 // of it.
-fn refracted(direction : Vector, normal : Vector, ratio : Float) : Optional(Vector) = {
+fn refracted(direction : Vector, normal : Vector, ratio : Float) : Option(Vector) = {
     let cosine = -dot(direction, normal);
-    Optional.map(Float.sqrt(1.0 - ratio * ratio * (1.0 - cosine * cosine)),
-                 fn(root) = scaled(direction, ratio) + scaled(normal, ratio * cosine - root))
+    Option.map(Float.sqrt(1.0 - ratio * ratio * (1.0 - cosine * cosine)),
+               fn(root) = scaled(direction, ratio) + scaled(normal, ratio * cosine - root))
 }
 
 // A half line from its origin, its direction of length 1.
@@ -273,7 +273,7 @@ export fn main() : Unit receiving Down =
 // and of samples, each 1 where it is not given, and whether the word
 // `show` ends the arguments; or `None` for no file, a word after the counts
 // other than `show`, or a count that is not a whole number above 0.
-fn commandLine(arguments : List(String)) : Optional(Command) =
+fn commandLine(arguments : List(String)) : Option(Command) =
     match arguments {
         [name] -> counted(name, "1", "1", false)
       | [name, "show"] -> counted(name, "1", "1", true)
@@ -286,7 +286,7 @@ fn commandLine(arguments : List(String)) : Optional(Command) =
 
 // The command with its two counts read, or `None` where one is not a
 // whole number above 0.
-fn counted(name : String, workers : String, samples : String, shown : Bool) : Optional(Command) =
+fn counted(name : String, workers : String, samples : String, shown : Bool) : Option(Command) =
     match #(parsedCount(workers), parsedCount(samples)) {
         #(Some(workerCount), Some(sampleCount)) ->
             Some(Command(=name, workers = workerCount, samples = sampleCount, =shown))
@@ -295,7 +295,7 @@ fn counted(name : String, workers : String, samples : String, shown : Bool) : Op
     }
 
 // The whole number the text writes where it is above 0.
-fn parsedCount(text : String) : Optional(Int) =
+fn parsedCount(text : String) : Option(Int) =
     match String.toInt(text) {
         Some(number) when number > 0 -> Some(number)
       | _ -> None
@@ -304,7 +304,7 @@ fn parsedCount(text : String) : Optional(Int) =
 // The picture traced by the command's workers with its samples, shown in
 // the window as it is traced where there is one, and written to the file,
 // or why it could not be, on standard error.
-fn render(command : Command, window : Optional(Epx.Window)) : Unit receiving Down = {
+fn render(command : Command, window : Option(Epx.Window)) : Unit receiving Down = {
     let pixmap = Epx.create(width, height, Epx.Rgb);
     let count = command.workers;
     showRows(window, pixmap, 0, height);
@@ -325,7 +325,7 @@ fn render(command : Command, window : Optional(Epx.Window)) : Unit receiving Dow
 // Worker `index` of `count`, which renders the rows `y` with
 // `y % count == index` into the pixmap, started and watched from its start.
 fn start(pixmap : Epx.Pixmap,
-         window : Optional(Epx.Window),
+         window : Option(Epx.Window),
          samples : Int,
          index : Int,
          count : Int) : Unit receiving Down = {
@@ -354,7 +354,7 @@ fn awaitWorkers(count : Int) : Unit receiving Down =
 // `Epx.putPixels`, and shown in the window where there is one. The row's
 // seed is `y`, and each pixel is traced from the seed the pixel before it
 // left, so that the row is the same whatever worker traces it.
-fn renderRow(pixmap : Epx.Pixmap, window : Optional(Epx.Window), samples : Int, y : Int) : Unit = {
+fn renderRow(pixmap : Epx.Pixmap, window : Option(Epx.Window), samples : Int, y : Int) : Unit = {
     let #(_, pixels) = List.mapFold(List.range(0, width - 1), Random.seed(y), fn(seed, x) = {
         let #(next, color) = pixel(x, y, samples, seed);
         #(next, rgb(color))
@@ -365,7 +365,7 @@ fn renderRow(pixmap : Epx.Pixmap, window : Optional(Epx.Window), samples : Int, 
 
 // The `count` rows from `y` of the pixmap shown in the window, where there
 // is one.
-fn showRows(window : Optional(Epx.Window), pixmap : Epx.Pixmap, y : Int, count : Int) : Unit =
+fn showRows(window : Option(Epx.Window), pixmap : Epx.Pixmap, y : Int, count : Int) : Unit =
     match window {
         Some(shown) -> Epx.Window.showArea(shown, pixmap, 0, y, width, count)
       | None -> Unit
@@ -547,15 +547,15 @@ fn glossy(direction : Vector,
 
 // The nearest of the glass sphere, the mirror sphere and the floor along
 // the ray, or `None` where it meets none.
-fn nearest(ray : Ray) : Optional(Hit) = {
-    let glass = Optional.map(hitSphere(ray, glassCenter), fn(distance) = Glass(=distance));
-    let mirror = Optional.map(hitSphere(ray, mirrorCenter), fn(distance) = Mirror(=distance));
-    let floor = Optional.map(hitFloor(ray), fn(distance) = Floor(=distance));
+fn nearest(ray : Ray) : Option(Hit) = {
+    let glass = Option.map(hitSphere(ray, glassCenter), fn(distance) = Glass(=distance));
+    let mirror = Option.map(hitSphere(ray, mirrorCenter), fn(distance) = Mirror(=distance));
+    let floor = Option.map(hitFloor(ray), fn(distance) = Floor(=distance));
     nearer(nearer(glass, mirror), floor)
 }
 
 // The nearer of two hits, where there is one.
-fn nearer(first : Optional(Hit), second : Optional(Hit)) : Optional(Hit) =
+fn nearer(first : Option(Hit), second : Option(Hit)) : Option(Hit) =
     match #(first, second) {
         #(Some(one), Some(other)) when other.distance < one.distance -> second
       | #(Some(_), _) -> first
@@ -567,7 +567,7 @@ fn nearer(first : Optional(Hit), second : Optional(Hit)) : Optional(Hit) =
 // that begins on the sphere's surface, leaving it or passing into it, is
 // not counted as meeting it there, and one inside meets it where it
 // leaves.
-fn hitSphere(ray : Ray, center : Vector) : Optional(Float) = {
+fn hitSphere(ray : Ray, center : Vector) : Option(Float) = {
     let offset = ray.origin - center;
     let half = dot(offset, ray.direction);
     match Float.sqrt(half * half - dot(offset, offset) + radius * radius) {
@@ -579,7 +579,7 @@ fn hitSphere(ray : Ray, center : Vector) : Optional(Float) = {
 
 // The distance along the ray to the floor, or `None` where the ray does
 // not go down. Every ray traced begins on the floor or above it.
-fn hitFloor(ray : Ray) : Optional(Float) =
+fn hitFloor(ray : Ray) : Option(Float) =
     if ray.direction.y < 0.0 then Some(-ray.origin.y / ray.direction.y) else None
 
 // The seed after the draw, and the share of the light that reaches the
@@ -612,7 +612,7 @@ fn reaching(point : Vector, normal : Vector, target : Vector) : Float = {
 }
 
 // Whether a hit, at its distance along a ray, comes before that distance.
-fn isBefore(hit : Optional(Float), distance : Float) : Bool =
+fn isBefore(hit : Option(Float), distance : Float) : Bool =
     match hit {
         Some(toHit) -> toHit < distance
       | None -> false

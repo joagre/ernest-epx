@@ -2,7 +2,14 @@
 
 Each release's note, newest first, from the release after 0.2.0 on. Between releases the next release's section stands first, headed `## x.y.z, unreleased`, and each change writes its lines there in its commit; the release step dates the heading before its tag and copies the section to the release on GitHub, so that the note is written once (`docs/release.md`). In the repository, `docs/release.md` says what a section holds.
 
-## 0.4.1, unreleased
+## 0.5.0, unreleased
+
+**Moving from 0.4.0.** What a program of 0.4.0 changes:
+
+- Ernest is installed anew, `ern 0.14.0`, the release `package.conf` names, and a program of `ern 0.13.0` changes as Ernest's own notes say, its `CHANGES.md`, installed under `share/doc/ernest/`: README, *Building*.
+- `Epx.Gc.setFillStyle` takes and `Epx.Gc.fillStyle` answers an `Option(Style)`, as Ernest 0.14.0 names the type 0.13.0 called `Optional`: §7, §8.
+
+The other changes, each where it is read:
 
 - The archive's `ebin/` holds epx's `.beam` files and its `.app` file alone, where 0.4.0's held epx's `.gitignore` too.
 

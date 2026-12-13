@@ -1,10 +1,17 @@
 # Examples
 
-Complete programs that use the library, each larger than a doc block's example can hold. They are listed by topic: a picture computed pixel by pixel, a figure drawn by recursion, a scene traced by several processes into one pixmap, a picture drawn with a graphics context and redrawn live every second, a richer scene traced slowly enough to watch, and a flock animated thirty times a second.
+Complete programs that use the library, each larger than a doc block's example can hold. They are listed by topic:
+
+- a picture computed pixel by pixel;
+- a figure drawn by recursion;
+- a scene traced by several processes into one pixmap;
+- a picture drawn with a graphics context and redrawn live every second;
+- a richer scene traced slowly enough to watch;
+- a flock animated thirty times a second.
 
 ## Seeing them
 
-On a machine with a screen, once `make examples` has built them and with `ern` on your `PATH`, each one runs from the repository's root as below, or from an unpacked archive's top as the end of this section says. The window closes on Enter, typed in the terminal the program runs in; it takes the keyboard when it opens and reads no key, so click the terminal first:
+On a machine with a screen, once `make examples` has built them, each one runs from the repository's root as below, with `ern` on your `PATH`. From the top of an unpacked archive, each runs as the end of this section says. The window closes on Enter, typed in the terminal the program runs in; it takes the keyboard when it opens and reads no key, so click the terminal first:
 
 ```
 ern run --load-path build --libs-dir erl examples/build/mandelbrot.erc build/examples/mandelbrot.ppm show
@@ -16,11 +23,11 @@ ern run --load-path build --libs-dir erl examples/build/whitted.erc build/exampl
 ern run --load-path build --libs-dir erl examples/build/boids.erc build/examples/boids.ppm show
 ```
 
-The ray tracers take a count of workers, 8 above, and Whitted's spheres a count of samples after it: on a laptop of four cores, 4 fills the window in well under a minute on eight workers, and 16, the picture at the top of the README, takes about five minutes, each row appearing as a worker finishes it.
+The ray tracers take a count of workers, 8 above, and Whitted's spheres take a count of samples after it. On a laptop of four cores and eight workers, 4 samples fill the window in well under a minute. Sixteen samples, the picture at the top of the README, take about five minutes, each row appearing as a worker finishes it.
 
-The word `show` opens a window of the picture's size before the program draws, shows the picture in it as the program's comment says, writes the file all the same, and leaves the window until Enter is pressed (`Epx.Window`); without the word nothing of the window happens, which is how `make examples` runs them. The clock's word `live` opens the window the same way and draws the face again at every whole second until Enter is pressed, writing the last face to the file. The boids' `show` animates in the same way, thirty frames a second, and writes the last frame once Enter is pressed.
+The word `show` opens a window of the picture's size, `Epx.Window`, before the program draws, and shows the picture in it as the program's comment says. The program writes the file all the same, and leaves the window until Enter is pressed. Without the word nothing of the window happens, which is how `make examples` runs them. The clock's word `live` opens the window the same way and draws the face again at every whole second until Enter is pressed, writing the last face to the file. The boids' `show` animates in the same way, thirty frames a second, and writes the last frame once Enter is pressed.
 
-Each file begins with a comment that says what the program does, what to look at in it, and how to run it; what is named beside each is on the page of `Epx`, of `Epx.Gc` or of `Epx.Window`, a heading of its first part or a function.
+Each file begins with a comment that says what the program does, what to look at in it, and how to run it. What the table names beside each program, under *On the page*, is on the page of `Epx`, of `Epx.Gc` or of `Epx.Window`: a heading of its first part, or a function.
 
 `make examples` builds every program here and runs each, writing its picture under `build/examples/`, and fails where one ends with a status other than 0; `make test` runs it before its check of the documents.
 

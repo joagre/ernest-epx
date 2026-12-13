@@ -23,9 +23,9 @@
 /// - the foreground, the color of a point, a line, and a triangle's and a
 ///   polygon's edges.
 ///
-/// **The defaults.** `create` makes a context of epx's defaults: a fill of
-/// `Solid` in opaque red, a line of `Solid` one pixel wide, a border of
-/// `Solid` in opaque black and of width 0, and an opaque blue foreground.
+/// **The defaults.** `create` makes a context of epx's defaults. Its fill is
+/// `Solid` in opaque red, its line `Solid` and one pixel wide, its border
+/// `Solid` in opaque black and of width 0, and its foreground opaque blue.
 ///
 /// **In place and shared.** A context is not a value. A setter changes it
 /// in place, and every process that holds it sees the change: a context
@@ -37,15 +37,18 @@
 /// given a freed pixmap does (`Epx`), with epx's function and `badarg` in
 /// the cause.
 ///
-/// **Set while drawn.** A drawing function reads the keys it needs as it
-/// runs, and may read one more than once. A key another process sets
-/// meanwhile is read before the change or after it at each read, so that
-/// one draw may hold both values: a triangle's or a polygon's edges, each
-/// by the keys as it is drawn, and a filled polygon's rows. Three draws may
-/// then write what neither value draws: a point blended in one foreground's
-/// color by the other's alpha, an ellipse with no fill not drawn at all
-/// where the border's width is set to 0, and a row of a filled polygon
-/// written as `Solid` writes it where the fill's style is set to `None`.
+/// **Set while drawn.** A drawing function reads the keys it needs as it runs,
+/// and may read one more than once. A key another process sets meanwhile is
+/// read before the change or after it at each read. So one draw may hold both
+/// values: the edges of a triangle or a polygon, each drawn by the keys as it
+/// is drawn, and the rows of a filled polygon. Three draws may then write what
+/// neither value draws:
+///
+/// - a point blended in one foreground's color by the other's alpha;
+/// - an ellipse with no fill, not drawn at all where the border's width is set
+///   to 0;
+/// - a row of a filled polygon, written as `Solid` writes it where the fill's
+///   style is set to `None`.
 ///
 /// **Widths and colors.** A width below 0 is 0, and a setter given a width
 /// above 16777216 faults, with the cause `a width or height is beyond
@@ -94,7 +97,7 @@
 //
 
 /// How a drawing function writes a pixel in a color. A context's line and
-/// border each have one, and its fill an `Optional(Style)`, of which `None`
+/// border each have one, and its fill an `Option(Style)`, of which `None`
 /// is no fill.
 ///
 /// ### Examples
@@ -107,25 +110,25 @@ export type Style =
     /// The color written as it is, its alpha among its channels.
     Solid
   /// The color combined with the pixel as the operation `Epx.SrcBlend`
-  /// combines a source pixel with a target pixel: each channel of the
-  /// pixel, alpha among them, moves toward the color's by the color's
-  /// alpha, and an opaque color is written as it is.
+  /// combines a source pixel with a target pixel. Each channel of the pixel,
+  /// alpha among them, moves toward the color's by the color's alpha, and an
+  /// opaque color is written as it is.
   | Blend
-  /// As `Blend`, except in a line one pixel wide that is neither horizontal
-  /// nor vertical, where a pixel the line passes through is blended by how
-  /// near it passes, and along the edge of an ellipse's or a rounded
-  /// rectangle's fill where the border's width is 0, where the first and
-  /// the last pixel of each row are blended by how much of each the fill
-  /// covers.
+  /// As `Blend`, except in two places. In a line one pixel wide that is
+  /// neither horizontal nor vertical, a pixel the line passes through is
+  /// blended by how near it passes. The other place is the edge of an
+  /// ellipse's or a rounded rectangle's fill where the border's width is 0.
+  /// There the first and the last pixel of each row are blended by how much of
+  /// each the fill covers.
   | Antialiased
 
 //
 // Making a context
 //
 
-/// A new context of epx's defaults: a fill of `Solid` in opaque red, a
-/// line of `Solid` one pixel wide, a border of `Solid` in opaque black and
-/// of width 0, and an opaque blue foreground.
+/// A new context of epx's defaults. Its fill is `Solid` in opaque red, its
+/// line `Solid` and one pixel wide, its border `Solid` in opaque black and of
+/// width 0, and its foreground opaque blue.
 ///
 /// ### Errors
 ///
@@ -189,7 +192,7 @@ export foreign fn copy(context : Epx.Context) : Epx.Context =
 /// }
 /// // => Some(Epx.Gc.Blend)
 /// ```
-export fn setFillStyle(context : Epx.Context, style : Optional(Style)) : Unit =
+export fn setFillStyle(context : Epx.Context, style : Option(Style)) : Unit =
     setStyle(context, "fill_style", match style {
         Some(given) -> styleAtoms(given)
       | None -> []
@@ -212,7 +215,7 @@ export fn setFillStyle(context : Epx.Context, style : Optional(Style)) : Unit =
 /// }
 /// // => None
 /// ```
-export fn fillStyle(context : Epx.Context) : Optional(Style) = {
+export fn fillStyle(context : Epx.Context) : Option(Style) = {
     let atoms = rawGetStyle(context, Foreign.atom("fill_style"));
     if List.isEmpty(atoms) then None else Some(styleOf(atoms))
 }
@@ -902,7 +905,7 @@ let wideDiagonal = Test.Case(name = "a wide diagonal line is a band centered on 
 // border; with no fill the border alone is drawn, one pixel wide where its
 // width is 0; with a fill a border of width 0 is none.
 let rectangles = Test.Case(name = "drawRectangle's border lies within it", run = fn() = {
-    let drawn = fn(fill : Optional(Style), width : Int) : List(String) = {
+    let drawn = fn(fill : Option(Style), width : Int) : List(String) = {
         let pixmap = blank(8, 6);
         let context = create();
         setFillStyle(context, fill);
@@ -923,7 +926,7 @@ let rectangles = Test.Case(name = "drawRectangle's border lies within it", run =
 // width alone or the height alone.
 let borderWider =
     Test.Case(name = "a border wider than its rectangle stays within it", run = fn() = {
-        let drawn = fn(fill : Optional(Style)) : List(String) = {
+        let drawn = fn(fill : Option(Style)) : List(String) = {
             let pixmap = blank(7, 7);
             let context = create();
             setFillStyle(context, fill);
@@ -937,7 +940,7 @@ let borderWider =
 
 // An ellipse drawn at 1, 1 into a white pixmap a pixel larger on every
 // side, as its rows.
-fn ellipseDrawn(fill : Optional(Style), border : Int, width : Int, height : Int) : List(String) = {
+fn ellipseDrawn(fill : Option(Style), border : Int, width : Int, height : Int) : List(String) = {
     let pixmap = blank(width + 2, height + 2);
     let context = create();
     setFillStyle(context, fill);
@@ -1091,14 +1094,13 @@ let roundedRectangles =
 // the outline's edges neither horizontal nor vertical, and its widths but
 // 1, are the next test's.
 let polygons = Test.Case(name = "drawPolygon fills by even-odd or draws its edges", run = fn() = {
-    let drawn =
-        fn(fill : Optional(Style), size : Int, points : List(#(Int, Int))) : List(String) = {
-            let pixmap = blank(size, size);
-            let context = create();
-            setFillStyle(context, fill);
-            Epx.drawPolygon(pixmap, context, points);
-            rows(pixmap)
-        };
+    let drawn = fn(fill : Option(Style), size : Int, points : List(#(Int, Int))) : List(String) = {
+        let pixmap = blank(size, size);
+        let context = create();
+        setFillStyle(context, fill);
+        Epx.drawPolygon(pixmap, context, points);
+        rows(pixmap)
+    };
     let square = [#(1, 1), #(4, 1), #(4, 4), #(1, 4)];
     let concave = [#(0, 0), #(6, 0), #(6, 6), #(3, 3), #(0, 6)];
     let nested =
@@ -1221,7 +1223,7 @@ let filledFewPoints =
 // with no fill it is its edges in the foreground, one pixel wide where the
 // line's width is 0 or 1.
 let triangles = Test.Case(name = "drawTriangle fills or draws its edges", run = fn() = {
-    let drawn = fn(fill : Optional(Style), width : Int) : List(String) = {
+    let drawn = fn(fill : Option(Style), width : Int) : List(String) = {
         let pixmap = blank(5, 5);
         let context = create();
         setFillStyle(context, fill);
@@ -1271,7 +1273,7 @@ let filledCovered =
             if color == blended(1) then "1" else if color == blended(2) then "2" else letter(color)
         };
         let drawn =
-            fn(fill : Optional(Style), draw : (Epx.Pixmap, Epx.Context) -> Unit) : List(String) = {
+            fn(fill : Option(Style), draw : (Epx.Pixmap, Epx.Context) -> Unit) : List(String) = {
                 let pixmap = blank(7, 7);
                 let context = create();
                 setFillStyle(context, fill);

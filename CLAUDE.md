@@ -31,9 +31,9 @@ Each fact has one owner, and every other document points at it.
 
 - Work in the main checkout, on `main`, with no worktree and no branch.
 - An untracked file the session did not write is the user's. Do not edit it, commit it or build on it.
-- A commit names its paths, `git commit -F message -- path...`, and leaves the index as the user left it. Its message says what changed and points to the log for why. It carries no attribution line.
+- A commit names its paths, `git commit -F message -- path...`, and leaves the index as the user left it. Its message opens with a line of at most 70 characters that says what changed; after a blank line its body says it in full and points to the log for why. It carries no attribution line.
 - Push only when the user says so.
-- This file, `docs/agents.md`, `docs/build.md`, `docs/full_review.md`, `docs/release.md`, `tools/docs.ern`, the Makefile and the launcher are the template's, `ernest-template`'s, and change there. A copy takes each again whole: this file but for its title and the sentence under it, the review but for the readers the copy added, the release but for the steps the copy added, the Makefile but for its variables and the targets the copy added, and the launcher under the program's name. A rule found here goes to the template first, by its issue tracker.
+- This file, `docs/agents.md`, `docs/build.md`, `docs/full_review.md`, `docs/release.md`, `docs/writing.md`, `tools/docs.ern`, the Makefile and the launcher are the template's, `ernest-template`'s, and change there. A copy takes each again whole: this file but for its title and the sentence under it, the review but for the readers the copy added, the release but for the steps the copy added, the Makefile but for its variables and the targets the copy added, and the launcher under the program's name. A rule found here goes to the template first, by its issue tracker.
 
 ## Who decides
 
@@ -56,6 +56,7 @@ Each fact has one owner, and every other document points at it.
 - **Nothing is left for its size or its difficulty.** What is left is what no first user meets, and it has its line in the known issues.
 - **The log is searched before a finding is argued**, for the decision the finding may sharpen or reverse.
 - **Work in proportion.** Read the code before running anything. What the reading shows to be deterministic is verified once, and only what is intermittent is run again. The checks an item gets are sized to what it changes.
+- **A run is waited on by its process number or its end, never by a pattern**, which matches the waiting shell too.
 - **A published specification or a general-purpose engine is a library's work.** A program that finds itself writing one stops, and the user decides whether it becomes a library, a dependency or an ask of Ernest.
 - **`make test` runs before a commit.** Commit only after it passes, on make's own exit status. A new file is made known with `git add -N` before the check runs, since the checks read what git tracks.
 - **Every section of the design has a test** whose comment names it, `// design §2: ...`. A test lives in the module it tests, and `test/` holds only modules of tests that run the program end to end.
@@ -90,6 +91,7 @@ These are taste.
 |---|---|
 | Starting an agent | [`docs/agents.md`](docs/agents.md) |
 | Writing Ernest | Ernest's `guide/style.md`, installed as `share/doc/ernest/guide/style.md` beside `ern` |
+| Writing a document | [`docs/writing.md`](docs/writing.md) |
 | Building, testing, running | [`README.md`](README.md)'s *Building*, its *Running* where there is one, and [`docs/build.md`](docs/build.md) |
 | A release | [`docs/release.md`](docs/release.md) |
 | A review of the whole repository | [`docs/full_review.md`](docs/full_review.md) |

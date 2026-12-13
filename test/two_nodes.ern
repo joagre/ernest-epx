@@ -229,7 +229,7 @@ fn listening(node : Address(Os.ProgramMsg), written : String) : Either(String, #
             }
     }
 
-fn portIn(written : String) : Optional(Int) = {
+fn portIn(written : String) : Option(Int) = {
     let #(_, line) <- String.splitOnce(written, "listening on 127.0.0.1:");
     let #(digits, _) <- String.splitOnce(line, "\n");
     String.toInt(digits)

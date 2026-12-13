@@ -152,7 +152,7 @@ A context has eight keys, each with a setter and a getter in `Epx.Gc`. A getter 
 
 | Key | Setter | Getter | Type | epx's key | Default |
 |---|---|---|---|---|---|
-| the fill's style | `setFillStyle(context, style)` | `fillStyle(context)` | `Optional(Style)` | `fill_style` | `Some(Solid)` |
+| the fill's style | `setFillStyle(context, style)` | `fillStyle(context)` | `Option(Style)` | `fill_style` | `Some(Solid)` |
 | the fill's color | `setFillColor(context, color)` | `fillColor(context)` | `Epx.Color` | `fill_color` | opaque red, `rgb(255, 0, 0)` |
 | the line's style | `setLineStyle(context, style)` | `lineStyle(context)` | `Style` | `line_style` | `Solid` |
 | the line's width | `setLineWidth(context, width)` | `lineWidth(context)` | `Int` | `line_width` | 1 |
@@ -178,7 +178,7 @@ export type Style = Solid | Blend | Antialiased
 
 A style says how a drawing function writes a pixel in a color. `Solid` writes the color as it is, its alpha among its channels. `Blend` combines the color with the pixel as the operation `SrcBlend` combines a source pixel with a target pixel (§3), so that an opaque color is written as it is. `Antialiased` is `Blend`, except in a line one pixel wide that is neither horizontal nor vertical, where a pixel the line passes through is blended by how near it passes, and along the edge of a shape's fill where the border's width is 0, where the first and the last pixel of each row are blended by how much of each the shape covers.
 
-The fill's style is an `Optional(Style)`, and `None` is no fill. The line's style and the border's are a `Style`.
+The fill's style is an `Option(Style)`, and `None` is no fill. The line's style and the border's are a `Style`.
 
 A style crosses to epx as a list of atoms: `Solid` as `[solid]`, `Blend` as `[blend]` and `Antialiased` as `[blend, aalias]`. A border's style adds `inside`, which places the border within what it borders (§9), and `create` sets the border's style so. A fill of `None` crosses as `[]`. A style read back is the one whose atoms epx answers, the border's `inside` left out; a list that is none of these faults (§10).
 
