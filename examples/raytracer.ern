@@ -33,17 +33,16 @@
 // - The pure half beside the acting half: `Vector`, `Ray` and `Color` with
 //   their operations, and `pixelRay`, `trace`, `nearest`, `hitSphere`,
 //   `hitFloor` and `shade`, compute a pixel's color; `main`, `render`,
-//   `start`, `awaitWorkers`, `renderRow`, `showRows` and `closeOnEnter`
-//   act.
+//   `renderRows`, `renderRow`, `showRows` and `closeOnEnter` act.
 // - A pixmap is changed in place and shared by every process that holds it
 //   (`Epx`'s page, *In place and shared*): each worker captures the one
 //   pixmap and writes each of its rows with one `Epx.putPixels`
 //   (*Rectangles*). Worker `k` of `n` takes the rows `y` with `y % n == k`,
 //   so no two write one row, and `main` reads the pixmap only once every
 //   worker has ended.
-// - `spawnMonitored` starts each worker watched from its start, and `main`
-//   receives a `Down` for each (report §6.9); one whose reason is not
-//   `Returned` ends the program.
+// - `render` runs the workers with `Process.runEach`, each in a process of
+//   its own, and waits until every one has ended (report Appendix E.21);
+//   one that did not return ends the program.
 // - A window is shown in by any process that holds it (`Epx.Window`'s
 //   page): each worker captures the window with the pixmap and shows its
 //   row with `Epx.Window.showArea`. `render` shows the pixmap first, from
@@ -198,7 +197,7 @@ let latitudeBands : Int = 8
 
 let longitudeBands : Int = 16
 
-export fn main() : Unit receiving Down =
+export fn main() : Unit =
     match commandLine(Os.arguments) {
         Some(#(name, count, false)) ->
             render(name, count, None)
@@ -236,12 +235,23 @@ fn counted(name : String, count : String, shown : Bool) : Option(#(String, Int, 
 
 // The picture traced by `count` workers, shown in the window as it is
 // traced where there is one, and written to the file, or why it could not
-// be, on standard error.
-fn render(name : String, count : Int, window : Option(Epx.Window)) : Unit receiving Down = {
+// be, on standard error. A worker that does not return ends the program
+// with its reason on standard error.
+fn render(name : String, count : Int, window : Option(Epx.Window)) : Unit = {
     let pixmap = Epx.create(width, height, Epx.Rgb);
     showRows(window, pixmap, 0, height);
-    List.forEach(List.range(0, count - 1), fn(index) = start(pixmap, window, index, count));
-    awaitWorkers(count);
+    let ended =
+        Process.runEach(List.range(0, count - 1),
+                        fn(index) = renderRows(pixmap, window, index, count));
+    List.forEach(ended, fn(worker) = match worker {
+        Right(_) ->
+            Unit
+      | Left(reason) -> {
+            let reasonText = Io.show(reason);
+            Io.printlnError("raytracer: a worker ended: \{reasonText}");
+            Os.exit(1)
+        }
+    });
     match Fs.write(Path(name), Epx.toPpm(pixmap), 5000) {
         Right(_) ->
             Unit
@@ -253,32 +263,12 @@ fn render(name : String, count : Int, window : Option(Epx.Window)) : Unit receiv
     }
 }
 
-// Worker `index` of `count`, which renders the rows `y` with
-// `y % count == index` into the pixmap, started and watched from its start.
-fn start(pixmap : Epx.Pixmap,
-         window : Option(Epx.Window),
-         index : Int,
-         count : Int) : Unit receiving Down = {
+// Worker `index` of `count`: the rows `y` with `y % count == index`
+// rendered into the pixmap.
+fn renderRows(pixmap : Epx.Pixmap, window : Option(Epx.Window), index : Int, count : Int) : Unit = {
     let rows = List.filter(List.range(0, height - 1), fn(y) = y % count == index);
-    let _ =
-        spawnMonitored(fn() = List.forEach(rows, fn(y) = renderRow(pixmap, window, y)),
-                       fn(down) = down);
-    Unit
+    List.forEach(rows, fn(y) = renderRow(pixmap, window, y))
 }
-
-// Waits for the `Down` of each of `count` workers; one whose reason is not
-// `Returned` ends the program with that reason on standard error.
-fn awaitWorkers(count : Int) : Unit receiving Down =
-    if count == 0 then
-        Unit
-    else receive {
-        Down(reason = Returned) ->
-            awaitWorkers(count - 1)
-      | Down(=reason) -> {
-            Io.printlnError("raytracer: a worker ended: " <> Io.show(reason));
-            Os.exit(1)
-        }
-    }
 
 // The row `y` traced a pixel at a time, written into the pixmap with one
 // `Epx.putPixels`, and shown in the window where there is one.
@@ -291,10 +281,7 @@ fn renderRow(pixmap : Epx.Pixmap, window : Option(Epx.Window), y : Int) : Unit =
 // The `count` rows from `y` of the pixmap shown in the window, where there
 // is one.
 fn showRows(window : Option(Epx.Window), pixmap : Epx.Pixmap, y : Int, count : Int) : Unit =
-    match window {
-        Some(shown) -> Epx.Window.showArea(shown, pixmap, 0, y, width, count)
-      | None -> Unit
-    }
+    Option.forEach(window, fn(shown) = Epx.Window.showArea(shown, pixmap, 0, y, width, count))
 
 // The window left on the screen until a line, or the end of standard
 // input, is read, and then closed.

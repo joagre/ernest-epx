@@ -11,6 +11,8 @@ Each release's note, newest first, from the release after 0.2.0 on. Between rele
 
 The other changes, each where it is read:
 
+- `make install` enters the library's manual pages into the installation with the library, where `man Ernest.Epx.Gc` and the like read them, and `make uninstall` takes them out: README, *Using it*.
+- The ray tracers run their workers with `Process.runEach` and show their rows with `Option.forEach`, where they spawned each worker monitored, received a `Down` for each and matched on the window: their first comments.
 - The archive's `ebin/` holds epx's `.beam` files and its `.app` file alone, where 0.4.0's held epx's `.gitignore` too.
 
 ## 0.4.0, 2026-12-06
