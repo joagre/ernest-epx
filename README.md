@@ -32,7 +32,7 @@ cd ernest-epx
 make examples
 ```
 
-`make examples` builds the library and every example and runs each, writing its picture to `build/examples/<program>.ppm`, which an image viewer opens. On a machine with a screen, the word `show` after the file shows the picture in a window as well. The ray tracers take a count of workers before the word. [`examples/README.md`](examples/README.md) gives that line for each.
+`make examples` builds the library and every example and runs each, writing its picture to `build/examples/<program>.ppm`, which an image viewer opens. On a machine with a screen, the word `show` after the file shows the picture in a window as well. The ray tracers take their counts before the word: the workers, and for Whitted's spheres the samples after them. [`examples/README.md`](examples/README.md) gives that line for each.
 
 The window shows a pixmap on the screen, and nothing comes back from it: no key, no click and none of epx's other events reach the program. Epx is a library and not a program: a program adds it to its load path, as *Using it* says.
 
@@ -73,7 +73,7 @@ A program's `package.conf` names it so, the digest being the one `epx-0.5.0.tar.
 
 ## Building
 
-It needs [Ernest](https://ernest-lang.org) on your `PATH`: `ern 0.14.0`, the release this library's `package.conf` names, or a later one. A checkout needs git too, and `make release` needs `sha256sum`. Before Ernest's 1.0 a later release may refuse the library, and the library is then brought to that release. An older `ern` stops `make` with a line that names both releases. One before 0.11.0 stops it with `ern: no job unpack`. `ERN=path/to/ern make` names another `ern`, and its directory stands first on `PATH` for everything the build starts. Where that file is named `ern`, a test or an example that starts `ern` by its name starts that one.
+It needs [Ernest](https://ernest-lang.org) on your `PATH`: `ern 0.14.0`, the release this library's `package.conf` names, or a later one. A checkout needs git too, and `make release` needs `sha256sum`. Before Ernest's 1.0 a later release may refuse the library, and the library is then brought to that release. An older `ern` stops `make` with a line that names both releases. One before 0.11.0 stops it with `ern: no job unpack`. `ERN=path/to/ern make` names another `ern`, and its directory stands first on `PATH` for everything the build starts. If that file is named `ern`, a test or an example that starts `ern` by its name gets that one too.
 
 Where only root may write, as under `/usr/local`, `make` runs first as yourself, and `sudo env PATH="$PATH" make install` after it, so that nothing in the checkout is compiled again and its files stay yours. `make uninstall` runs as `sudo env PATH="$PATH" make uninstall`. `env PATH="$PATH"` gives root your `ern` and `erl`, which its own `PATH` may lack. Where you built with `ERN=path/to/ern`, each `sudo` line ends with the same `ERN=path/to/ern`.
 

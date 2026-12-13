@@ -40,11 +40,11 @@
 /// **Set while drawn.** A drawing function reads the keys it needs as it runs,
 /// and may read one more than once. A key another process sets meanwhile is
 /// read before the change or after it at each read. So one draw may use both
-/// values. The edges of a triangle or a polygon may, since each edge reads the
-/// keys as it is drawn, and so may the rows of a filled polygon. In three
-/// cases a draw may then write what neither value alone would draw:
+/// values. The edges of a triangle or a polygon may use both, since each edge
+/// reads the keys as it is drawn, and so may the rows of a filled polygon. In
+/// three cases a draw may then write what neither value alone would draw:
 ///
-/// - a point blended in one foreground's color by the other's alpha;
+/// - a point blended in the color of one foreground by the alpha of the other;
 /// - an ellipse with no fill, not drawn at all where the border's width is set
 ///   to 0;
 /// - a row of a filled polygon, written as `Solid` writes it where the fill's
@@ -112,7 +112,7 @@ export type Style =
   /// The color combined with the pixel as the operation `Epx.SrcBlend`
   /// combines a source pixel with a target pixel. Each channel of the pixel,
   /// alpha among them, moves toward the color's by the color's alpha. An
-  /// opaque color is written as it is, where `Epx.SrcBlend` may write it one
+  /// opaque color is written as it is, whereas `Epx.SrcBlend` may write it one
   /// short.
   | Blend
   /// As `Blend`, except in two places. In a line one pixel wide that is

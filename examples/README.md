@@ -11,7 +11,7 @@ Complete programs that use the library, each larger than a doc block's example c
 
 ## Seeing them
 
-On a machine with a screen, once `make examples` has built them, each one runs from the repository's root as below, with `ern` on your `PATH`. From the top of an unpacked archive, each runs without `--libs-dir erl`, as this section's last paragraph says. The window closes on Enter, typed in the terminal the program runs in; it takes the keyboard when it opens and reads no key, so click the terminal first:
+On a machine with a screen, once `make examples` has built them, each one runs from the repository's root as below, with `ern` on your `PATH`. From the top of an unpacked archive, each runs without `--libs-dir erl`, as the paragraphs after the table show. The window closes on Enter, typed in the terminal the program runs in; it takes the keyboard when it opens and reads no key, so click the terminal first:
 
 ```
 ern run --load-path build --libs-dir erl examples/build/mandelbrot.erc build/examples/mandelbrot.ppm show
@@ -27,7 +27,7 @@ The ray tracers take a count of workers, 8 above, and Whitted's spheres take a c
 
 The word `show` opens a window of the picture's size before the program draws (`Epx.Window`), and shows the picture in it as the program's comment says. The program writes the file all the same, and leaves the window until Enter is pressed. Without the word nothing of the window happens, which is how `make examples` runs them. The clock's word `live` opens the window the same way and draws the face again at every whole second until Enter is pressed, writing the last face to the file. The boids' `show` animates in the same way, thirty frames a second, and writes the last frame once Enter is pressed.
 
-Each file begins with a comment that says what the program does, what to look at in it, and how to run it. The table's column *On the page* says where to read about what each program uses. Each entry is a heading in the first part of the page of `Epx`, `Epx.Gc` or `Epx.Window`, or a function on one of those pages.
+Each file begins with a comment that says what the program does, what to look at in it, and how to run it. The table's column *On the page* says where to read about what each program uses. Each entry is a function, or a heading in the first part of a page: the bold words that open a paragraph. An entry that names no module is on `Epx`'s page.
 
 `make examples` builds every program here and runs each, writing its picture under `build/examples/`, and fails where one ends with a status other than 0; `make test` runs it before its check of the documents.
 

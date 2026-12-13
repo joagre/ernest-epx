@@ -219,7 +219,8 @@ export type Color = Color(
 /// target it falls on, giving the target's new pixel. Below, a channel scaled
 /// by an alpha `a` is the channel times `a / 256`, rounded down. Blending one
 /// pixel into another by `a` moves each channel of the other `a / 256` of the
-/// way to the first's, the move rounded down.
+/// way to the first's, the move rounded toward minus infinity. A channel of
+/// 200 blended toward 0 by 100 becomes 121.
 ///
 /// An opaque source is scaled and blended by 255 / 256, not by 1, so that it
 /// may come out one short of itself, a channel of 200 as 199 under `Src`.
@@ -296,8 +297,8 @@ export type Backfill =
     /// The pixels shifted out of the other side, the shift taken modulo the
     /// common area's width and height.
     Wrapped
-  /// The color, in the part uncovered. A shift as long as the common area's
-  /// width or height, or longer, uncovers the whole area.
+  /// The color, in the part uncovered. A shift of the common area's whole
+  /// width or height, or more, uncovers the whole area.
   | Filled(Color)
 
 /// A graphics context: the colors, the styles and the widths the drawing
@@ -803,8 +804,8 @@ export foreign fn flip(pixmap : Pixmap) : Unit =
 /// `Wrapped` writes there the pixels shifted out of the other side. The shift
 /// is taken modulo the common area's width and height, so that a shift by a
 /// whole width or height copies the source as it is. `Filled(color)` fills the
-/// uncovered part with the color. A shift as long as the common area's width
-/// or height, or longer, uncovers the whole area.
+/// uncovered part with the color. A shift of the common area's whole width or
+/// height, or more, uncovers the whole area.
 ///
 /// The source and the target may be one pixmap; what a scroll writes where
 /// they are two that share pixels is not stated. A scroll by 0 and 0 copies
