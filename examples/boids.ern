@@ -299,12 +299,16 @@ let startingFlock : Flock = {
     Flock(=leaders, =followers, =seed)
 }
 
+// What a function that draws answers, as `Random.nextFloat` does: the seed
+// after its draws, and what it drew.
+type alias Seeded(a) = #(Random.Seed, a)
+
 // The seed after the count of boids drawn from it, and the boids.
-fn hatchedFrom(seed : Random.Seed, count : Int) : #(Random.Seed, List(Boid)) =
+fn hatchedFrom(seed : Random.Seed, count : Int) : Seeded(List(Boid)) =
     List.mapFold(List.range(1, count), seed, fn(seed, _) = hatched(seed))
 
 // The seed after a boid drawn from it, and the boid.
-fn hatched(seed : Random.Seed) : #(Random.Seed, Boid) = {
+fn hatched(seed : Random.Seed) : Seeded(Boid) = {
     let #(seed, across) = Random.nextFloat(seed);
     let #(seed, down) = Random.nextFloat(seed);
     let #(seed, turn) = Random.nextFloat(seed);
@@ -327,7 +331,7 @@ fn step(flock : Flock) : Flock = {
 // The seed after the leader's turn is drawn, and the leader a step further:
 // its heading turned by a random amount at the fastest speed, and back from
 // the edges.
-fn wandered(seed : Random.Seed, leader : Boid) : #(Random.Seed, Boid) = {
+fn wandered(seed : Random.Seed, leader : Boid) : Seeded(Boid) = {
     let #(seed, turn) = Random.nextFloat(seed);
     let heading =
         Float.atan2(leader.velocity.y, leader.velocity.x) + wanderTurn * (2.0 * turn - 1.0);

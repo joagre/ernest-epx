@@ -485,9 +485,7 @@ foreign fn rawSetStyle(context : Epx.Context,
                        style : List(Foreign.Term)) : Unit =
     "epx:gc_set/3"
 
-foreign fn rawSetColor(context : Epx.Context,
-                       key : Foreign.Term,
-                       color : #(Int, Int, Int, Int)) : Unit =
+foreign fn rawSetColor(context : Epx.Context, key : Foreign.Term, color : Channels) : Unit =
     "epx:gc_set/3"
 
 foreign fn rawSetWidth(context : Epx.Context, key : Foreign.Term, width : Int) : Unit =
@@ -496,7 +494,7 @@ foreign fn rawSetWidth(context : Epx.Context, key : Foreign.Term, width : Int) :
 foreign fn rawGetStyle(context : Epx.Context, key : Foreign.Term) : List(Foreign.Term) =
     "epx:gc_get/2"
 
-foreign fn rawGetColor(context : Epx.Context, key : Foreign.Term) : #(Int, Int, Int, Int) =
+foreign fn rawGetColor(context : Epx.Context, key : Foreign.Term) : Channels =
     "epx:gc_get/2"
 
 foreign fn rawGetWidth(context : Epx.Context, key : Foreign.Term) : Int =
@@ -523,8 +521,11 @@ let styles : List(Style) = [Solid, Blend, Antialiased]
 // The placement of a border within what it borders (design §8).
 let inside : Foreign.Term = Foreign.atom("inside")
 
-// A color as epx answers it, `{A, R, G, B}`.
-fn colorOf(channels : #(Int, Int, Int, Int)) : Epx.Color = {
+// A color as epx takes and answers it, `{A, R, G, B}`.
+type alias Channels = #(Int, Int, Int, Int)
+
+// The color of the channels epx answers.
+fn colorOf(channels : Channels) : Epx.Color = {
     let #(alpha, red, green, blue) = channels;
     Epx.Color(=alpha, =red, =green, =blue)
 }
@@ -547,10 +548,9 @@ fn extent(value : Int) : Int =
     else
         value
 
-// A color as epx takes it, `{A, R, G, B}`, once each channel is known to
-// be in range: epx takes a channel outside 0 to 255 as the nearer end
-// (design §10).
-fn channels(color : Epx.Color) : #(Int, Int, Int, Int) =
+// A color's channels as epx takes them, once each is known to be in range:
+// epx takes a channel outside 0 to 255 as the nearer end (design §10).
+fn channels(color : Epx.Color) : Channels =
     if isByte(color.alpha) && isByte(color.red) && isByte(color.green) && isByte(color.blue) then
         #(color.alpha, color.red, color.green, color.blue)
     else
