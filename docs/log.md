@@ -956,3 +956,7 @@ On the user's word the round's gap goes to the template as its issue 41. The rou
 ## The template's v0.14.3
 
 *2026-12-13.* On the user's word the library takes the template's `v0.14.3`, verified on `e678803`, from `v0.14.2`. It answers the template's 41, filed from this library's 0.4.0 and 0.5.0, by the rule Ernest's user set for Ernest's own review. Only `docs/release.md` changes, taken by hand since this copy's steps stand one later, after its window: *The round* now runs once the note and the release's commit are made, and reads the release's section of `CHANGES.md` too. A second round reads only what the first round's fixes wrote, the session reads back what the second fixes, and a third runs only on the user's word. *The release*'s tag stands on the commit of the last round's fixes. 0.5.0 ran in that order but for the second round, which no rule then asked for, so its `daade53` stands unread by a second K.
+
+## The template's v0.14.4
+
+*2026-12-15.* The library takes the template's `v0.14.4`, verified on `3287f7e`, from `v0.14.3`, Ernest's rule for a patch. Only `docs/release.md`'s *The readers* changes, this copy's fourth step, taken by hand: at a patch K reads only the diff of what it reads since the last release's tag, and C, where it runs, only each part of its area where the patch added a process, a protocol or a table of state. The next release, 0.5.1 as `CHANGES.md` heads it, is such a patch.
