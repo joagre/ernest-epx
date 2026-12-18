@@ -27,8 +27,8 @@
 #   make format   lays every module out
 #   make release  in a checkout: the archive, build/NAME-VERSION.tar.gz, staged
 #                 in stage/NAME-VERSION/, and its checksum beside it: its
-#                 refusals first, then make test and make doc, then those
-#                 that need erl/ built
+#                 refusals first, then make test, then those that need erl/
+#                 built
 #                 a library: the archive also carries the module pages under
 #                 docs/modules/ and the manual pages under docs/man/man3/
 #   make install  builds, then installs under PREFIX, /usr/local by default,
@@ -109,13 +109,13 @@ DOCS          = $(strip \
                 $(wildcard README.md LICENSE THIRD_PARTY_LICENSES ACKNOWLEDGMENTS.md \
                     CHANGES.md docs/design.md) \
                 $(filter-out assets/social.png,$(if $(wildcard .git),\
-                    $(shell $(GIT) ls-files examples deploy assets),\
+                    $(shell $(GIT) ls-files examples deploy assets 2>/dev/null),\
                     $(shell find examples deploy assets -type f \
                         $(foreach dir,$(EXAMPLES_MADE),! -path '$(dir)/*') 2>/dev/null))))
 # The sources make release takes: the files git tracks under src/, since a
 # release is made in a checkout alone, where make test runs. Elsewhere git
 # is not asked, since make expands the recipe before make release refuses.
-SOURCES       = $(if $(wildcard .git),$(shell $(GIT) ls-files src))
+SOURCES       = $(if $(wildcard .git),$(shell $(GIT) ls-files src 2>/dev/null))
 # An installation's own directories under PREFIX, beside its launcher.
 TREE          = $(PREFIX)/lib/$(NAME)
 DOC_DIR       = $(PREFIX)/share/doc/$(NAME)
@@ -152,8 +152,19 @@ lib:
 build: lib
 	$(ERN) build src
 
+# A directory that is no checkout refused by make $(1) in its own words,
+# before anything of its own runs. It is refused where tools/ does not
+# stand, which an archive does not carry, and then where .git does not stand,
+# as in a tree of git archive. tools/ is asked first, so that an unpacked
+# archive, which has neither, is told of tools/.
+checkout = test -d tools || \
+	{ echo "make $(1) runs in a checkout of the repository; this directory has no tools/"; exit 1; }; \
+	test -e .git || \
+	{ echo "make $(1) runs in a checkout of the repository; this directory has no .git"; exit 1; }
+
 # It runs in a checkout alone, since the checker of the documents stands
-# under tools/, which an archive does not carry. A dependent of the program
+# under tools/, which an archive does not carry, and reads what git tracks;
+# it refuses where tools/ or .git does not stand. A dependent of the program
 # is built too, in a directory of mktemp's removed however the step ends: a
 # package.conf that names the program and the release the program's own
 # names, lib/NAME linked to the checkout, and one empty module, so that a
@@ -167,8 +178,7 @@ build: lib
 # absolute path. The documents come last, since one may name what the
 # examples wrote.
 test: all
-	@test -d tools || \
-	    { echo "make test runs in a checkout of the repository; this directory has no tools/"; exit 1; }
+	@$(call checkout,test)
 	$(strip $(ERN) format --check src tools $(wildcard test) $(if $(EXAMPLES),examples))
 	$(strip $(ERN) test $(RUN_LIBS) build)
 	$(ERN) build --source-root tools --build-root tools/build tools
@@ -363,11 +373,12 @@ erlang = { if test -n "$(ERL_DEPS)" && test -d erl; then \
 # test runs: emptied first, and removed once the archive is written, with
 # stage/ where nothing else stands in it.
 #
-# Its refusals come first, before make test and make doc run, under make -j
-# too: outside a checkout, where tools/ does not stand, before anything else;
-# a development build of ern, whose version text has -dev or +commit after
-# the version (report §11.7); in a checkout, a tracked file changed and
-# not committed, or a file the archive would carry that git does not track,
+# Its refusals come first, before make test runs, under make -j too:
+# outside a checkout, where tools/ or .git does not stand, before
+# anything else; a development build of ern, whose version text has -dev or
+# +commit after the version (report §11.7); a PATH that finds no sha256sum,
+# which writes the archive's checksum; a tracked file changed and not
+# committed, or a file the archive would carry that git does not track,
 # ignored or not: one under src/, whose module ern build would compile, a
 # document of DOCS, package.conf, VERSION, the Makefile, the launcher, and
 # the ebin/ and priv/ at the top where ERL_DEPS is empty; another
@@ -386,25 +397,23 @@ erlang = { if test -n "$(ERL_DEPS)" && test -d erl; then \
 # docs/man/man3/, one directory, where man -M docs/man finds them. An
 # application's archive carries neither.
 release:
-	@test -d tools || \
-	    { echo "make release runs in a checkout of the repository;" \
-	        "this directory has no tools/"; exit 1; }
+	@$(call checkout,release)
 	@version=$$($(ERN) --version) || exit 1; \
 	case $$version in *-dev|*+*) \
 	    echo "a release is not made with a development build of ern," \
 	        "and this is ern $${version#ern }"; \
 	    exit 1 ;; \
 	esac
-	@if test -e .git; then \
-	    changed=$$($(GIT) status --porcelain --untracked-files=no) && \
-	    untracked=$$($(GIT) ls-files --others -- src $(DOCS) Makefile VERSION package.conf \
-	        bin/$(NAME) $(if $(ERL_DEPS),,ebin priv)) || exit 1; \
-	    if test -n "$$changed$$untracked"; then \
-	        echo "a release is made from committed files alone, and these are not:"; \
-	        test -z "$$changed" || printf '%s\n' "$$changed" | cut -c4-; \
-	        test -z "$$untracked" || printf '%s\n' "$$untracked"; \
-	        exit 1; \
-	    fi; \
+	@command -v sha256sum >/dev/null || \
+	    { echo "make release writes the archive's checksum with sha256sum, which is not on PATH"; exit 1; }
+	@changed=$$($(GIT) status --porcelain --untracked-files=no) && \
+	untracked=$$($(GIT) ls-files --others -- src $(DOCS) Makefile VERSION package.conf \
+	    bin/$(NAME) $(if $(ERL_DEPS),,ebin priv)) || exit 1; \
+	if test -n "$$changed$$untracked"; then \
+	    echo "a release is made from committed files alone, and these are not:"; \
+	    test -z "$$changed" || printf '%s\n' "$$changed" | cut -c4-; \
+	    test -z "$$untracked" || printf '%s\n' "$$untracked"; \
+	    exit 1; \
 	fi
 	@$(privs)
 	@$(MAKE) --no-print-directory test
@@ -454,34 +463,42 @@ prefixed = test -z "$(PREFIX_GIVEN)" || \
 	{ echo "$(NAME) is a library, which ern install enters into the installation" \
 	    "of the ern that runs: PREFIX is not taken"; exit 1; }
 
+# Where .git stands, git asked for the files it tracks, which DOCS and
+# SOURCES read, and make install refused where git does not answer, before
+# anything under PREFIX or in the installation is written, the shell's or
+# git's words standing above its line.
+listed = test ! -e .git || $(GIT) ls-files >/dev/null || \
+	{ echo "make install in a checkout asks git which files it tracks, and git did not answer"; exit 1; }
+
 # What make builds, installed: an installation already there replaced
 # whole, so that no module of an older one is left. Before anything under
-# PREFIX is removed or written, it refuses another application's priv/ and
-# ERL_PRIV as make release does, a lib/NAME there that is not an
-# installation, empty or holding package.conf or build/NAME.erc, and, where
-# there is no lib/NAME, a launcher of another program's. Into one that holds
-# build/NAME.erc and no package.conf, it copies package.conf before anything
-# there is removed. It removes the launcher first and package.conf last, and
-# copies package.conf first, so that lib/NAME is an installation at every
-# step and an install cut short leaves one the next install replaces. The
-# installation is a package, as the archive is, which the launcher names its
-# root package. It depends on all: under the ern that built the modules, ern
-# build compiles nothing again, so that an archive installs as it was
-# compiled, and under another ern it builds them again from the sources the
-# archive carries.
+# PREFIX is removed or written, it refuses a checkout where git does not list
+# the files it tracks, another application's priv/ and ERL_PRIV as make
+# release does, a lib/NAME there that is not an installation, empty or
+# holding package.conf or build/NAME.erc, and, where there is no lib/NAME, a
+# launcher of another program's. Into one that holds build/NAME.erc and no
+# package.conf, it copies package.conf before anything there is removed. It
+# removes the launcher first and package.conf last, and copies package.conf
+# first, so that lib/NAME is an installation at every step and an install cut
+# short leaves one the next install replaces. The installation is a package,
+# as the archive is, which the launcher names its root package. It depends on
+# all: under the ern that built the modules, ern build compiles nothing again,
+# so that an archive installs as it was compiled, and under another ern it
+# builds them again from the sources the archive carries.
 #
 # A library's install builds it too, then enters it into the installation of
 # the ern that runs, by ern install (report §11.9). It refuses a PREFIX given
-# first, and then another application's priv/ and ERL_PRIV as make release
-# does. From a checkout it gives ern install a tree staged in
-# stage/NAME-VERSION/ as make release stages one: package.conf, VERSION, the
-# sources of SOURCES and the program's Erlang, emptied first and removed
-# however the step ends, with stage/ where nothing else stands in it. From an
-# unpacked archive it gives the archive's own directory, which holds those at
-# its top.
+# first, then a checkout where git does not list the files it tracks, and
+# then another application's priv/ and ERL_PRIV as make release does. From a
+# checkout it gives ern install a tree staged in stage/NAME-VERSION/ as make
+# release stages one: package.conf, VERSION, the sources of SOURCES and the
+# program's Erlang, emptied first and removed however the step ends, with
+# stage/ where nothing else stands in it. From an unpacked archive it gives
+# the archive's own directory, which holds those at its top.
 install: $(if $(PREFIX_GIVEN),,all)
 ifeq ($(LIBRARY),yes)
 	@$(prefixed)
+	@$(listed)
 	@$(privs)
 	@$(carried)
 	@if test -e .git; then \
@@ -496,6 +513,7 @@ ifeq ($(LIBRARY),yes)
 	    echo "$(ERN) install ." && $(ERN) install .; \
 	fi
 else
+	@$(listed)
 	@test -f build/$(NAME).erc || \
 	    { echo "build/$(NAME).erc is not there: make builds it from src/$(NAME).ern"; exit 1; }
 	@if test -e $(TREE) || test -L $(TREE); then \

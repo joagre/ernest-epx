@@ -5,6 +5,9 @@ Each release's note, newest first, from the release after 0.2.0 on. Between rele
 ## 0.5.1, unreleased
 
 - `make release` in an unpacked archive refuses before anything else, `make release runs in a checkout of the repository; this directory has no tools/`, where it ran `make test` and stopped at that one's refusal: the Makefile's head.
+- `make test` and `make release` in a tree that holds `tools/` and no `.git`, as GitHub's source download does, refuse first, `make test runs in a checkout of the repository; this directory has no .git`, where they ran every test before the checker of the documents failed: README, *Building*, and the Makefile's head.
+- `make release` refuses first where `PATH` finds no `sha256sum`, where it failed at its last step: README, *Building*, and the Makefile's head.
+- `make install` in a checkout refuses where git does not list the files it tracks, before anything is staged or installed, where it handed `ern install` a tree without the library's sources: README, *Building*, and the Makefile's head.
 
 ## 0.5.0, 2026-12-13
 

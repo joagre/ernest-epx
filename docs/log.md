@@ -960,3 +960,7 @@ On the user's word the round's gap goes to the template as its issue 41. The rou
 ## The template's v0.14.4
 
 *2026-12-15.* The library takes the template's `v0.14.4`, verified on `3287f7e`, from `v0.14.3`, Ernest's rule for a patch. Only `docs/release.md`'s *The readers* changes, this copy's fourth step, taken by hand: at a patch K reads only the diff of what it reads since the last release's tag, and C, where it runs, only each part of its area where the patch added a process, a protocol or a table of state. The next release, 0.5.1 as `CHANGES.md` heads it, is such a patch.
+
+## The template's v0.14.5
+
+*2026-12-19.* On the user's word the library takes the template's `v0.14.5`, verified on `6f14ab8`, from `v0.14.4`, now and not at the next release's first step. It answers the template's 43, from another copy's cold reader. The Makefile comes whole but for its variables and `probe`, and `docs/build.md` whole. In a checkout `make install` refuses where git does not list the files it tracks, before anything is staged or installed. `make test` and `make release` refuse first where `tools/` or `.git` does not stand, and `make release` refuses first where `PATH` finds no `sha256sum`. Neither the Makefile's head nor `docs/build.md` says any longer that `make release` runs `make doc`. *Building*'s sentence on git now names the three targets that need it, in the tag's words. `CHANGES.md`'s 0.5.1 gains a line for each refusal.
