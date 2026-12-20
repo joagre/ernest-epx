@@ -8,6 +8,8 @@ Each release's note, newest first, from the release after 0.2.0 on. Between rele
 - `make test` and `make release` in a tree that holds `tools/` and no `.git`, as GitHub's source download does, refuse first, `make test runs in a checkout of the repository; this directory has no .git`, where they ran every test before the checker of the documents failed: README, *Building*, and the Makefile's head.
 - `make release` refuses first where `PATH` finds no `sha256sum`, where it failed at its last step: README, *Building*, and the Makefile's head.
 - `make install` in a checkout refuses where git does not list the files it tracks, before anything is staged or installed, where it handed `ern install` a tree without the library's sources: README, *Building*, and the Makefile's head.
+- The README names the machines the archive's NIF loads on, Linux x86-64 with glibc 2.33 or later and the X11 and xcb libraries, and says that elsewhere the library is built from a checkout, by `make install` or by `make release` for that machine: README, *Using it*.
+- A NIF the host cannot load faults the first call as a missing one does, with `epx's on_load function failed` in the cause, the host writing why first: §5, `Epx`'s page.
 
 ## 0.5.0, 2026-12-13
 

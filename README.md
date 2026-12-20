@@ -53,6 +53,8 @@ ern run --load-path <repo>/build --libs-dir <repo>/erl main.erc
 
 The archive `make release` writes, built on Linux x86-64 with the NIF compiled there, is a package as Ernest's report §11.9 has one. `epx-<version>/` holds `package.conf`, `VERSION`, `src/` and `build/`, and epx's compiled Erlang in `ebin/`. Beside `ebin/` stands epx's NIF, `priv/epx_nif.so`, the one file of epx's `priv/` the library loads. A program names the archive by an entry of its own `package.conf`, with its name, its version and its digest, the checksum published beside the tag. The program puts the archive under its `lib/`, where `ern unpack` unpacks it. `ern build` builds it, and a run loads it with no option. In the archive, `make examples` builds and runs the examples, with epx's `ebin` at the archive's top on the load path.
 
+The archive's NIF loads on Linux x86-64 with glibc 2.33 or later and the X11 and xcb libraries, on Debian and Ubuntu the packages `libx11-6` and `libxcb1`, and Ernest does not check it. Elsewhere, on macOS, on ARM or with an older C library, the archive unpacks and builds without a word, and the first call into the library faults. There the library is built from a checkout, as *Building* says, and `make install` enters it, or `make release` writes an archive for that machine, which a program names by its own digest.
+
 The archive of 0.5.0, published beside its tag with its checksum, is https://github.com/joagre/ernest-epx/releases/download/v0.5.0/epx-0.5.0.tar.gz, built with `ern 0.14.0`, the release its `package.conf` names.
 
 A program's `package.conf` names it so, the digest being the one `epx-0.5.0.tar.gz.sha256` holds beside the archive:

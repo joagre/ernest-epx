@@ -15,7 +15,8 @@
 /// directory beside its `ebin`. Run without epx's `ebin`, a call faults with a
 /// cause such as
 /// `foreign function epx:pixmap_create/3: no module epx on the load path`. Run
-/// with it and without its NIF, a call faults with a cause such as
+/// with it and without its NIF, or with one the host cannot load, a call faults
+/// with a cause such as
 /// `foreign function epx:pixmap_create/3: epx's on_load function failed`. The
 /// host first writes on standard error why the NIF did not load.
 ///
