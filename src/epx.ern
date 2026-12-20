@@ -11,9 +11,10 @@
 /// A program puts the library's build on its load path when it is compiled and
 /// when it is run. When it is run, the program puts epx's `ebin` directory
 /// there too, which `ern run`, `ern test` and `ern shell` take by `--libs-dir`
-/// from the directory that holds epx. epx finds its NIF in the `priv`
-/// directory beside its `ebin`. Run without epx's `ebin`, a call faults with a
-/// cause such as
+/// from the directory that holds epx. A program needs neither where the
+/// library is installed, or is a package the program names. epx finds its NIF
+/// in the `priv` directory beside its `ebin`. Run without epx's `ebin`, a
+/// call faults with a cause such as
 /// `foreign function epx:pixmap_create/3: no module epx on the load path`. Run
 /// with it and without its NIF, or with one the host cannot load, a call faults
 /// with a cause such as
@@ -28,11 +29,11 @@
 /// that draws many pictures in turn draws them into one pixmap. Its width, its
 /// height and its format are fixed when it is made, and every pixel of a
 /// pixmap `create` makes is 0 in every channel. It stays on the node that made
-/// it. An adapted address sent to another node keeps nothing alive of what its
-/// function captured. Say its function captured a pixmap, and no process of
-/// the pixmap's node holds the pixmap any more. A message from the other node
-/// then runs the function on a freed pixmap. A call on it faults with epx's
-/// function and `badarg` in the cause, such as
+/// it. An adapted address sent to another node keeps nothing alive that its
+/// function captured. Where the function captured a pixmap that no process of
+/// the pixmap's node holds any more, a message from the other node runs it on
+/// a freed pixmap. A call there faults with epx's function and `badarg` in the
+/// cause, such as
 /// `foreign function epx:pixmap_put_pixel/4 raised error:badarg`.
 ///
 /// **In place and shared.** A pixmap is not a value. `fill`, `putPixel` and
@@ -107,7 +108,9 @@
 /// holds its scheduler for seconds. A line of width 1, and the edges of a
 /// triangle or a polygon of width 0 or 1 drawn with no fill, are traced whole,
 /// the part outside the pixmap among them. A line from corner to corner of the
-/// coordinates' bounds holds its scheduler for tens of milliseconds.
+/// coordinates' bounds holds its scheduler for tens of milliseconds. A process
+/// killed during a call ends only when the call returns, and other processes'
+/// alarms and the program's end may wait for it.
 ///
 /// ## Examples
 ///
@@ -1565,13 +1568,13 @@ export fn rgb(red : Int, green : Int, blue : Int) : Color =
 ///
 /// ### Errors
 ///
-/// Faults where the host cannot allocate the copy or the file's bytes, with
+/// Faults where the host cannot allocate the copy or the pixels' bytes, with
 /// epx's cause: `foreign function epx:pixmap_create/3 raised error:badarg` or
 /// `foreign function epx:pixmap_get_pixels/5 raised error:badarg`. A pixmap
-/// that foreign code made past *Bounds* faults too: one wider or higher than
-/// 16777216 with the cause `a width or height is beyond 16777216`. One in a
-/// format of fewer than three bytes a pixel, whose copy in `Rgb` reaches 2
-/// GiB, faults with the cause `the pixmap's bytes reach 2 GiB`.
+/// that foreign code made faults too. One wider or higher than 16777216 faults
+/// with the cause `a width or height is beyond 16777216`. One in another format
+/// than `Rgb` whose copy in `Rgb` reaches 2 GiB faults with the cause
+/// `the pixmap's bytes reach 2 GiB`.
 ///
 /// ### Examples
 ///
@@ -2496,6 +2499,22 @@ let refused = Test.Case(name = "the library's own faults", run = fn() = {
 let foreignFormat = Test.Case(name = "format refuses a format it does not name", run = fn() = {
     let gray = rawCreate(1, 1, Foreign.atom("l8"));
     Test.faults(fn() = format(gray), "the pixmap's format is none of Format's")
+})
+
+// design §5: `toPpm` of a pixmap that foreign code made faults as `create`
+// and `getPixels` refuse it: one wider or higher than 16777216, and one in
+// another format than `Rgb`, of fewer bytes a pixel or as many, whose copy
+// in `Rgb` reaches 2 GiB. No pixmap here is written: epx allocates the
+// pixels zeroed, which costs address space and next to no memory until
+// they are.
+let ppmRefused = Test.Case(name = "toPpm refuses a foreign pixmap past the bounds", run = fn() = {
+    let extentCause = "a width or height is beyond 16777216";
+    let bytesCause = "the pixmap's bytes reach 2 GiB";
+    Test.equal([Test.faults(fn() = toPpm(rawCreate(16777217, 1, formatAtom(Rgb))), extentCause),
+                Test.faults(fn() = toPpm(rawCreate(1, 16777217, Foreign.atom("l8"))), extentCause),
+                Test.faults(fn() = toPpm(rawCreate(16777216, 43, Foreign.atom("l8"))), bytesCause),
+                Test.faults(fn() = toPpm(rawCreate(16777216, 43, formatAtom(Bgr))), bytesCause)],
+               List.repeat(Test.Passed, 4))
 })
 
 // design §6: `toPpm` writes the header and then each pixel's red, green

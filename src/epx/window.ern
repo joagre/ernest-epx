@@ -27,8 +27,9 @@
 /// `open` faults where epx cannot open the backend it chose: `x11` where
 /// `DISPLAY` names no X server, and `fb` where `/dev/fb0` cannot be opened. It
 /// faults too where epx opens `none`, which shows nothing. Under `xcb`, where
-/// no X server answers, `open` may end the node with no fault, a defect of
-/// epx's. What a window on the framebuffer or on `xcb` shows is not stated.
+/// no X server answers, `open` may crash the node, a defect of epx's, with no
+/// fault and nothing on standard error. What a window on the framebuffer or
+/// on `xcb` shows is not stated.
 ///
 /// **A window's life.** A window lives while a process of its node holds it,
 /// and the host frees it and takes it off the screen once none does. A process
@@ -453,6 +454,25 @@ let showAreaRefused = Test.Case(name = "showArea's own faults", run = fn() = {
                 Test.faults(fn() = showArea(window, pixmap, 0, 0, 16777217, 1), extentCause),
                 Test.faults(fn() = showArea(window, pixmap, 0, 0, 1, 16777217), extentCause)],
                List.repeat(Test.Passed, 4))
+})
+
+// epx's `pixmap_create/3`, which makes a pixmap past the bounds
+// `Epx.create` keeps, as foreign code may: only the tests use it.
+foreign fn rawCreatePixmap(width : Int, height : Int, format : Foreign.Term) : Epx.Pixmap =
+    "epx:pixmap_create/3"
+
+// design §12: `show` of a pixmap that foreign code made wider or higher
+// than 16777216 faults as `showArea` refuses it; the window is one
+// `window_create/4` makes and no backend has. No pixmap here is written:
+// epx allocates the pixels zeroed, which costs next to no memory until
+// they are.
+let showRefused = Test.Case(name = "show refuses a foreign pixmap past the bounds", run = fn() = {
+    let window = rawCreate(0, 0, 1, 1);
+    let rgb = Foreign.atom("rgb");
+    let extentCause = "a width or height is beyond 16777216";
+    Test.equal([Test.faults(fn() = show(window, rawCreatePixmap(16777217, 1, rgb)), extentCause),
+                Test.faults(fn() = show(window, rawCreatePixmap(1, 16777217, rgb)), extentCause)],
+               List.repeat(Test.Passed, 2))
 })
 
 // design §11, §12: within their bounds the window's checks answer what they

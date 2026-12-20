@@ -53,7 +53,7 @@
 // - `Vector` declares its own `+` and `-`, and `Color` its `+` and `*`
 //   (report §4.8).
 //
-// Run it from the repository's root once `make` has built the library,
+// Run it from the repository's root once `make examples` has run,
 // with one worker and with eight, and compare the times the shell gives;
 // and with the word `show` on a machine with a screen:
 //

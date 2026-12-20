@@ -49,7 +49,7 @@
 //   second, a delay derived from the clock (`untilNextSecond`) and no fixed
 //   sleep: the wait is written as any wait is, on what it waits for.
 //
-// Run it from the repository's root once `make` has built the library,
+// Run it from the repository's root once `make examples` has run,
 // and with the word `show` or `live` on a machine with a screen:
 //
 //     ern build --source-root examples --build-root examples/build --load-path build \

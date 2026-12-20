@@ -29,7 +29,7 @@
 //   and `closeOnEnter` waits for a line on standard input before it closes
 //   the window, a wait on what the program means.
 //
-// Run it from the repository's root once `make` has built the library,
+// Run it from the repository's root once `make examples` has run,
 // and with the word `show` on a machine with a screen:
 //
 //     ern build --source-root examples --build-root examples/build --load-path build \
@@ -137,7 +137,8 @@ fn follow(cReal : Float, cImaginary : Float, zReal : Float, zImaginary : Float, 
 // Black for a point that did not escape; otherwise a color that runs from
 // dark blue for the points that escape at once, through light blue and
 // yellow, to red for those that take the longest. Each channel is a
-// polynomial in the share of the steps taken, below 1 from 0 to 1.
+// polynomial in the share of the steps taken, and stays below 1 while that
+// share runs from 0 to 1.
 fn color(count : Int) : Epx.Color =
     if count == steps then
         Epx.rgb(0, 0, 0)

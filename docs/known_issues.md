@@ -13,3 +13,7 @@ The lines stand under headings by what meets them, and a new line goes in its fa
 - **A port program or any other executable under `priv/` is carried with its debug information.** `release` strips each `.so` alone, so a NIF loses its debug information and such a file keeps it. A path of the checkout that such a file names is refused as a NIF's is.
 - **A `CC` given on make's command line reaches each Erlang application's make without the map.** Make passes it down over the environment's, so what the application builds names the checkout's paths, and `release` refuses them.
 - **A checkout at a path short enough to stand in a compiled file by chance, such as `/b`, is refused for a path it does not carry.** `release` refuses a file of the stage's `ebin/` or `priv/` that holds the path's bytes anywhere, and a short path can stand in a file's code or data.
+
+## A pixmap that foreign code made
+
+- **`fillArea` on a pixmap of 2 GiB or more that foreign code made may crash the node.** epx's fill of an area computes the address of its first pixel in an `int` (`epx_bugs.md` 40): `fillArea` near the far corner of a 4096 by 140000 `argb` pixmap crashed the VM. §4 bounds the library's own pixmaps below 2 GiB, and nothing checks one that foreign code made.

@@ -68,7 +68,7 @@
 // - `Epx.toPpm` makes the bytes of the file, and `Fs.write` writes them, its
 //   failure a value (report Appendix E.17).
 //
-// Run it from the repository's root once `make` has built the library,
+// Run it from the repository's root once `make examples` has run,
 // and with the word `show` on a machine with a screen:
 //
 //     ern build --source-root examples --build-root examples/build --load-path build \

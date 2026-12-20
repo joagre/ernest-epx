@@ -17,10 +17,11 @@
 // followed on.
 //
 // The sampling is Cook's distributed ray tracing, over one count, the
-// samples, which makes the picture better, and slower. A pixel's color is
-// the average of samples by samples rays through points jittered within
-// it. Each of those rays, wherever it meets a surface, draws one point of
-// the light's disc for its shadow and, on the floor, one direction
+// samples a side, which makes the picture better, and slower. A pixel's
+// color is the average of a square of rays, as many a side as the count,
+// 256 for 16, through points jittered within it. Each of those rays,
+// wherever it meets a surface, draws one point of the light's disc for its
+// shadow and, on the floor, one direction
 // scattered about the mirrored one for its reflection, so that over the
 // rays of a pixel its shadows come out soft and the floor's reflection
 // glossy, and no ray branches into many for them. With 1 sample a pixel
@@ -76,10 +77,10 @@
 //   (report Appendix E.21), and each worker shows each row it writes with
 //   `Epx.Window.showArea`.
 //
-// Run it from the repository's root once `make` has built the library,
-// with sixteen samples on one worker and on eight, compare the times the
-// shell gives and the two pictures, and watch the eight workers fill the
-// window on a machine with a screen. On a laptop of four cores the
+// Run it from the repository's root once `make examples` has run,
+// with sixteen samples a side on one worker and on eight, compare the
+// times the shell gives and the two pictures, and watch the eight workers
+// fill the window on a machine with a screen. On a laptop of four cores the
 // sixteen-sample runs take about 12 minutes on one worker and 5 on eight,
 // the eight spending 37 minutes of processor time:
 //

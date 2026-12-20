@@ -57,6 +57,8 @@ A sub-pixmap of a rectangle wholly outside its parent, or of width or height 0, 
 
 The library keeps no process of its own: the one `open` starts ends before `open` answers (§11). No function receives or names a mailbox (report Appendix E.0 shape rule 5).
 
+No function of epx's is a long native call: a call holds its caller's scheduler until epx's function returns, and a process killed meanwhile ends then (report §12).
+
 ## 3. The types
 
 ```
@@ -132,13 +134,15 @@ An argument the library refuses faults the calling process before epx is called 
 - a `fade` outside 0 to 255, given to `fadeArea`: `Fault("the fade is outside 0 to 255")`;
 - bytes given to `putPixels` that are not `width` times `height` pixels in the format, a width or a height below 0 being 0 (§4): `Fault("the bytes are not width times height pixels in the format")`.
 
-`toPpm` of a pixmap that foreign code made past §4's bounds faults as `create` and `getPixels` refuse it: one wider or higher than 16,777,216 with `Fault("a width or height is beyond 16777216")`, and one in a format of fewer than three bytes a pixel, where its copy in `Rgb` reaches 2 GiB, with `Fault("the pixmap's bytes reach 2 GiB")`.
+`toPpm` of a pixmap that foreign code made faults as `create` and `getPixels` refuse it: one wider or higher than 16,777,216 with `Fault("a width or height is beyond 16777216")`, and one in another format than `Rgb` whose copy in `Rgb` reaches 2 GiB with `Fault("the pixmap's bytes reach 2 GiB")`.
 
 Memory the host cannot allocate faults as a foreign function that raises does, with epx's function in the cause (report §7.4): a new pixmap's pixels, in `create`, `copy` and `toPpm` of a pixmap of another format than `Rgb`, with `Fault("foreign function epx:pixmap_create/3 raised error:badarg")` or `epx:pixmap_copy/1`'s; a sub-pixmap, in `subPixmap`, with `epx:pixmap_sub_pixmap/5`'s; and the bytes `getPixels` answers, in `getPixels` and `toPpm`, with `epx:pixmap_get_pixels/5`'s. `format` faults with `Fault("the pixmap's format is none of Format's")` on a pixmap that foreign code made in another format.
 
 A function given a pixmap the host has freed faults as a foreign function that raises does, with epx's function and `badarg` in the cause: `Fault("foreign function epx:pixmap_put_pixel/4 raised error:badarg")` in `putPixel`. Only an adapted address's function, run for a message from another node once no process of the pixmap's node holds it, can be given one (report §6.5).
 
 Run without epx's `ebin` on the load path, a call faults with epx's function and the missing module in the cause (report §12.3), `Fault("foreign function epx:pixmap_create/3: no module epx on the load path")` for `create`. Run with it and without epx's NIF in the `priv` beside it, or with one the host cannot load, a call faults with epx's function and its failed load in the cause (report §12.3), `Fault("foreign function epx:pixmap_create/3: epx's on_load function failed")` for `create`, the host writing why on standard error first.
+
+In a checkout where `make` has run, the checkout's top holds epx's `ebin` and `priv`, and a run started there has that `ebin` on its load path as the root package's own (report §11.9). Where `--libs-dir erl` does not put epx's own before it, a call faults as with no NIF, unless the checkout's directory is named `epx` up to its first `-`, the name by which the host finds that `priv`.
 
 Nothing else faults but what §10 and §12 list. A read outside the pixmap or its clip answers as §4 says, and a write outside the clip writes nothing.
 
@@ -264,7 +268,7 @@ The backend draws each request into a copy of the window kept off the screen, `u
 
 epx chooses the backend, and the library does not. Where `EPX_BACKEND` is set to the name of a backend epx was built with, in lower case, that backend is chosen; any other value chooses `none`, the empty one and `X11` among them. On Linux epx is built with `x11`, `xcb`, `fb` and `none`, and with `wayland` where `pkg-config` finds Wayland's headers. Where `EPX_BACKEND` is not set, the backend is X11 where `DISPLAY` is set; otherwise its Wayland backend where `WAYLAND_DISPLAY` is set and it was built with one; otherwise the framebuffer, `/dev/fb0`, where neither is set; and else `none`.
 
-Where epx cannot open the backend it chose, X11 where `DISPLAY` names no X server or the framebuffer where `/dev/fb0` cannot be opened, epx's application starts with no backend, writing a warning of its own on standard error, which the library does not stop, and `open` faults; where epx opens `none`, which shows nothing, `open` faults too (§12). Under `xcb`, where no X server answers, `open` may end the node with no fault, epx's own. What a window on the framebuffer or on `xcb` shows is not stated.
+Where epx cannot open the backend it chose, X11 where `DISPLAY` names no X server or the framebuffer where `/dev/fb0` cannot be opened, epx's application starts with no backend, writing a warning of its own on standard error, which the library does not stop, and `open` faults; where epx opens `none`, which shows nothing, `open` faults too (§12). Under `xcb`, where no X server answers, `open` may crash the node, a crash of epx's own, with no fault and nothing on standard error. What a window on the framebuffer or on `xcb` shows is not stated.
 
 The copy off the screen takes four bytes a pixel of the X server's memory, and a window whose copy the server cannot allocate shows nothing. Each request costs the backend a copy of the whole window to the screen and a round trip to the X server: requests made faster than the backend draws them wait in epx's queue, and are drawn after the program has gone on.
 
