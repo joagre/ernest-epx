@@ -8,26 +8,26 @@ The sixth release, built with `ern 0.15.0`, from Ernest's archive `ern-0.15.0.ta
 
 **Moving from 0.5.0.** What a program of 0.5.0 changes:
 
-- Ernest is installed anew, `ern 0.15.0`, the release `package.conf` names, and a program of `ern 0.14.0` changes as Ernest's own notes say, its `CHANGES.md`, installed under `share/doc/ernest/`: README, *Building*.
+- Ernest is installed anew, `ern 0.15.0`, the release `package.conf` names, and a program of `ern 0.14.0` changes as Ernest's own notes say, in the `CHANGES.md` installed under `share/doc/ernest/`: README, *Building*.
 
 The other changes, each where it is read:
 
 - `make release` in an unpacked archive refuses before anything else, `make release runs in a checkout of the repository; this directory has no tools/`, where it ran `make test` and stopped at that one's refusal: the Makefile's head.
-- `make test` and `make release` in a tree that holds `tools/` and no `.git`, as GitHub's source download does, refuse first, `make test runs in a checkout of the repository; this directory has no .git`, where they ran every test before the checker of the documents failed: README, *Building*, and the Makefile's head.
+- `make release` in a tree that holds `tools/` and no `.git` refuses first, `make release runs in a checkout of the repository; this directory has no .git`, and `make test` refuses in its own words once it has built the library, where both ran every test before the checker of the documents failed: README, *Building*, and the Makefile's head.
 - `make release` refuses first where `PATH` finds no `sha256sum`, where it failed at its last step: README, *Building*, and the Makefile's head.
 - `make install` in a checkout refuses where git does not list the files it tracks, before anything is staged or installed, where it handed `ern install` a tree without the library's sources: README, *Building*, and the Makefile's head.
 - The README names the machines the archive's NIF loads on, Linux on x86-64 with glibc 2.33 or later and the X11 and xcb libraries, and says that elsewhere the library is built from a checkout, by `make install` or by `make release` for that machine: README, *Using it*.
-- In a checkout, `make` lays epx's compiled Erlang and its NIF out at the top, in `ebin/` and `priv/`, as the archive holds them, so that a checkout linked under a program's `lib/epx` loads epx, where its first call faulted with `no module epx on the load path`; `make clean` removes them. A run in the checkout without `--libs-dir erl` then takes that `ebin/`, and its first call faults with `epx's on_load function failed` after the host's reports, where it faulted with `no module epx on the load path`, unless the checkout's directory is named `epx` up to its first `-`: README, *Building*, and §5.
+- In a checkout, `make` lays epx's compiled Erlang and its NIF out at the top, in `ebin/` and `priv/`, as the archive holds them, so that a checkout linked under a program's `lib/epx` loads epx, where its first call faulted with `no module epx on the load path`; `make clean` removes them. A run in the checkout without `--libs-dir erl` then takes that `ebin/`, and unless the checkout's directory is `epx` or begins with `epx-`, its first call faults with `epx's on_load function failed` after the host's reports, where it faulted with `no module epx on the load path`: README, *Building*, and design §5.
 - The archive's NIF carries no debug information, which made up three quarters of its size, and neither it nor epx's modules name the directory that built them; `make release` needs `strip`: README, *Building*.
 - The README says where the module pages stand on Ernest's site, [ernest-lang.org/projects/ernest-epx/](https://ernest-lang.org/projects/ernest-epx/): README, after its opening.
 - `make install` enters the library's license notices, `LICENSE` and `THIRD_PARTY_LICENSES`, into the installation with it, which `ern 0.15.0` copies with a package: README, *Using it*.
-- A NIF the host cannot load faults the first call as a missing one does, with `epx's on_load function failed` in the cause, the host writing why first: §5, `Epx`'s page.
-- The pages say how `toPpm` and `Epx.Window.show` fault on a pixmap that foreign code made: one wider or higher than 16777216 with `a width or height is beyond 16777216`, and for `toPpm` one in any format but `Rgb` whose copy in `Rgb` reaches 2 GiB with `the pixmap's bytes reach 2 GiB`. `toPpm`'s *Errors* names the pixels' bytes where memory runs out, where it named the file's: §5, §12, `toPpm`, `Epx.Window.show`.
-- `Epx.Window.open` under `xcb` where no X server answers may crash the node with nothing on standard error, which the pages said as ending it with no fault: §11, `Epx.Window`'s *The backend*.
-- A process killed during a call of the library's ends only once epx's function returns, and other processes' alarms and the program's end may wait for it, as `ern 0.15.0`'s report §12 has it: §2, `Epx`'s *A call's cost*.
+- The pages say that a NIF the host cannot load faults the first call as a missing one does, with `epx's on_load function failed` in the cause, the host writing why first: design §5, `Epx`'s page.
+- The pages say how `toPpm` and `Epx.Window.show` fault on a pixmap that foreign code made: one wider or higher than 16777216 with `a width or height is beyond 16777216`, and for `toPpm` one in any format but `Rgb` whose copy in `Rgb` reaches 2 GiB with `the pixmap's bytes reach 2 GiB`. `toPpm`'s *Errors* names the pixels' bytes where memory runs out, where it named the file's: design §5 and §12, `toPpm`, `Epx.Window.show`.
+- `Epx.Window.open` under `xcb` where no X server answers may crash the node with nothing on standard error, which the pages said as ending it with no fault: design §11, `Epx.Window`'s *The backend*.
+- A process killed during a call of the library's ends only once epx's function returns, and other processes' alarms and the program's end may wait for it, as Ernest's report §12 has it from 0.15.0: design §2, `Epx`'s *A call's cost*.
 - The examples' opening comments run each example once `make examples` has run, since their lines write under `build/examples/`, which it makes; after `make` alone each failed with `not found`: each example's opening comment.
 - *Using it* says that its two lines are refused once the library is installed, with `Epx is the package epx's`, since the installed library loads with no option: README, *Using it*.
-- The README says that a program's entry for an archive the program built itself still names an `https` URL, which `ern unpack` does not fetch where the archive is under the program's `lib/`: README, *Using it*.
+- The README says that a program names an archive it built itself by its own digest, under its `lib/`, its entry leaving out the URL: README, *Using it*.
 
 ## 0.5.0, 2026-12-13
 

@@ -11,10 +11,11 @@
 /// A program puts the library's build on its load path when it is compiled and
 /// when it is run. When it is run, the program puts epx's `ebin` directory
 /// there too, which `ern run`, `ern test` and `ern shell` take by `--libs-dir`
-/// from the directory that holds epx. A program needs neither where the
-/// library is installed, or is a package the program names. epx finds its NIF
-/// in the `priv` directory beside its `ebin`. Run without epx's `ebin`, a
-/// call faults with a cause such as
+/// from the directory that holds epx. Where the library is installed, or is a
+/// package the program names, the program needs neither, and `ern` refuses
+/// the library's build on its load path: `Epx is the package epx's`. epx
+/// finds its NIF in the `priv` directory beside its `ebin`. Run without epx's
+/// `ebin`, a call faults with a cause such as
 /// `foreign function epx:pixmap_create/3: no module epx on the load path`. Run
 /// with it and without its NIF, or with one the host cannot load, a call faults
 /// with a cause such as
@@ -32,8 +33,8 @@
 /// it. An adapted address sent to another node keeps nothing alive that its
 /// function captured. Where the function captured a pixmap that no process of
 /// the pixmap's node holds any more, a message from the other node runs it on
-/// a freed pixmap. A call there faults with epx's function and `badarg` in the
-/// cause, such as
+/// a freed pixmap, in the process the address names. A call there faults that
+/// process, with epx's function and `badarg` in the cause, such as
 /// `foreign function epx:pixmap_put_pixel/4 raised error:badarg`.
 ///
 /// **In place and shared.** A pixmap is not a value. `fill`, `putPixel` and
@@ -1563,7 +1564,7 @@ export fn rgb(red : Int, green : Int, blue : Int) : Color =
 /// pixels, row by row from the top, each as its red, green and blue bytes. A
 /// pixel's alpha is dropped, and its color channels are written as they are.
 /// While it runs it holds the pixels' bytes twice, once as `getPixels` answers
-/// them and once in the file. For a pixmap of another format than `Rgb`, it
+/// them and once in the file. For a pixmap of a format other than `Rgb`, it
 /// holds a copy of the pixmap in `Rgb` as well.
 ///
 /// ### Errors
@@ -1572,9 +1573,10 @@ export fn rgb(red : Int, green : Int, blue : Int) : Color =
 /// epx's cause: `foreign function epx:pixmap_create/3 raised error:badarg` or
 /// `foreign function epx:pixmap_get_pixels/5 raised error:badarg`. A pixmap
 /// that foreign code made faults too. One wider or higher than 16777216 faults
-/// with the cause `a width or height is beyond 16777216`. One in another format
+/// with the cause `a width or height is beyond 16777216`. One in a format other
 /// than `Rgb` whose copy in `Rgb` reaches 2 GiB faults with the cause
-/// `the pixmap's bytes reach 2 GiB`.
+/// `the pixmap's bytes reach 2 GiB`. A program that runs out of memory for the
+/// file's bytes ends at once, as report §10 has it.
 ///
 /// ### Examples
 ///

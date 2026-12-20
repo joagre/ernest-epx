@@ -8,6 +8,8 @@ The lines stand under headings by what meets them, and a new line goes in its fa
 
 - **`tools/docs.ern` reads a table directly under a paragraph's line as the paragraph's text.** Ernest's `Markdown` begins a table only after a blank line or another block (report Appendix G.2), where GitHub draws one, so the table's words count toward the paragraph's 150 and, on a first reader's page, its last sentence's 35, and a path in it is reported at the paragraph's first line.
 
+- **`make` in GitHub's source download of a tag stops with `erl/epx is empty: git submodule update --init`, which needs a checkout.** The download carries no `.git` and an empty `erl/epx`, where the README clones with `--recursive`. The template names `git clone --recursive` there after its `v0.15.2`, which also has `make test` refuse a tree without `.git` before it builds.
+
 ## What `make release` carries
 
 - **A port program or any other executable under `priv/` is carried with its debug information.** `release` strips each `.so` alone, so a NIF loses its debug information and such a file keeps it. A path of the checkout that such a file names is refused as a NIF's is.
