@@ -4,7 +4,7 @@
 
 Epx is a 2-D library for [Ernest](https://ernest-lang.org): pixmaps and their pixels, lines, ellipses and polygons drawn with a graphics context, and a window that shows a pixmap on the screen. It stands over [epx](https://github.com/tonyrog/epx), the pixel library for Erlang.
 
-The module pages stand at [ernest-lang.org/projects/ernest-epx/](https://ernest-lang.org/projects/ernest-epx/).
+The module pages stand at [ernest-lang.org/projects/ernest-epx/](https://ernest-lang.org/projects/ernest-epx/), for the release the page names.
 
 ![Six pictures the examples draw: Whitted's glass and mirror spheres, a flock of boids, a clock face, the Sierpinski gasket, the Mandelbrot set, and the Boing ball above a mirror floor](assets/collage.png)
 
@@ -55,7 +55,7 @@ ern run --load-path <repo>/build --libs-dir <repo>/erl main.erc
 
 The archive `make release` writes, built on Linux on x86-64 with the NIF compiled there, is a package as Ernest's report §11.9 has one. `epx-<version>/` holds `package.conf`, `VERSION`, `src/` and `build/`, and epx's compiled Erlang in `ebin/`. Beside `ebin/` stands epx's NIF, `priv/epx_nif.so`, the one file of epx's `priv/` the library loads. A program names the archive by an entry of its own `package.conf`, with its name, its version, its URL and its digest, the checksum published with the release as `epx-<version>.tar.gz.sha256`. The program puts the archive under its `lib/`, where `ern unpack` unpacks it. `ern build` builds it, and a run loads it with no option. In the archive, `make examples` builds and runs the examples, with epx's `ebin` at the archive's top on the load path.
 
-The archive's NIF loads on Linux on x86-64, with glibc 2.33 or later and the X11 and xcb libraries, on Debian and Ubuntu the packages `libx11-6` and `libxcb1`, and Ernest does not check it. Elsewhere the archive unpacks and builds without a word, and the first call that reaches the NIF's module faults. Where the C builds, `make install` in a checkout enters the library into the installation, or `make release` there writes an archive for that machine. A program puts it under its `lib/` and names it by the archive's own digest, the one `make release` writes beside it. Its entry leaves out the URL: `ern unpack` fetches nothing, and unpacks what stands under `lib/`.
+The archive's NIF loads on Linux on x86-64, with glibc 2.33 or later and the X11 and xcb libraries, on Debian and Ubuntu the packages `libx11-6` and `libxcb1`. Neither `ern unpack` nor `ern install` checks the machine. On any other machine the archive unpacks and builds without a word. At the program's start the host warns that the NIF did not load, and the first call that reaches the C faults. Where the C builds, `make install` in a checkout enters the library into the installation, or `make release` there writes an archive for that machine, which a dependent's `package.conf` names by that archive's digest. `make release` writes the digest beside it, and the dependent puts the archive under its `lib/`, its entry leaving out the URL: `ern unpack` fetches nothing, and unpacks what stands under `lib/`.
 
 The archive of 0.6.0, published beside its tag with its checksum, is https://github.com/joagre/ernest-epx/releases/download/v0.6.0/epx-0.6.0.tar.gz, built with `ern 0.15.0`, the release its `package.conf` names.
 
@@ -77,14 +77,14 @@ A program's `package.conf` names it so, the digest being the one `epx-0.6.0.tar.
 
 ## Building
 
-It needs [Ernest](https://ernest-lang.org) on your `PATH`: `ern 0.15.0`, the release this repository's `package.conf` names, or a later one. In a checkout, `make test`, `make install` and `make release` need git too, and `make release` needs `sha256sum` and `strip`. Before Ernest's 1.0 a later release may refuse the library, and the library is then brought to that release. An older `ern` stops `make`. One from 0.14.0 to 0.14.2 stops at `ern unpack`, make's first step, and one from 0.11.0 to 0.13.0 at `ern build`, once epx under `erl/` is built, each with a line that names both releases. One before 0.11.0 stops it with `ern: no job unpack`. `ERN=path/to/ern make` names another `ern`, and its directory stands first on `PATH` for everything the build starts.
+It needs [Ernest](https://ernest-lang.org) on your `PATH`: `ern 0.15.0`, the release this repository's `package.conf` names, or a later one. In a checkout, `make test`, `make install` and `make release` need git too, and `make release` needs `sha256sum` and `strip`. Before Ernest's 1.0 a later release may refuse the library, and the library is then brought to that release. An older `ern` stops every target that builds, all but `format`, `uninstall` and `clean`, with a line that names both releases. One from 0.14.0 to 0.14.2 stops at `ern unpack`, make's first step, and one from 0.11.0 to 0.13.0 at `ern build`, once epx under `erl/` is built. One before 0.11.0 stops it with `ern: no job unpack`. `ERN=path/to/ern make` names another `ern`, and its directory stands first on `PATH` for everything the build starts.
 
 Where only root may write, as under `/usr/local`, `make` runs first as yourself, and `sudo env PATH="$PATH" make install` after it, so that nothing in the checkout is compiled again and its files stay yours. `make uninstall` runs as `sudo env PATH="$PATH" make uninstall`. `env PATH="$PATH"` gives root your `ern` and `erl`, which its own `PATH` may lack. Where you built with `ERN=path/to/ern`, each `sudo` line ends with the same `ERN=path/to/ern`.
 
 ```
 make            # builds: epx under erl/ by its own make, then the library compiled
-make test       # in a checkout: every module's tests, test/ and the examples where they exist,
-                # a dependent's build of the library, and the check of the documents
+make test       # in a checkout: the layout, every module's tests, test/ and the examples
+                # where they exist, a dependent's build of the library, and the check of the documents
 make examples   # each program of examples/ built and run, what it writes under build/examples/
 make doc        # the module pages under build/doc/, and the manual pages under build/man/man3/
 make probe      # in a checkout, on a display, once erl/epx is moved to another commit

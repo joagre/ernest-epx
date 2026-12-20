@@ -2,6 +2,12 @@
 
 Each release's note, newest first, from the release after 0.2.0 on. Between releases the next release's section stands first, headed `## x.y.z, unreleased`, and each change writes its lines there in its commit; the release step dates the heading before its tag and copies the section to the release on GitHub, so that the note is written once (`docs/release.md`). In the repository, `docs/release.md` says what a section holds.
 
+## 0.6.1, unreleased
+
+- `make release` refuses first, and `make test` before its tests, in a checkout where git does not answer, each in its own sentence, `make release in a checkout asks git which files it tracks, and git did not answer`, where `make release` ended in the shell's `git: not found` and `make test` in the checker's words: README, *Building*, and the Makefile's head.
+- `make test` where a module is not laid out names `make format` after `ern format --check`'s lines, `make format lays out each module named above`: README, *Building*.
+- The README says that neither `ern unpack` nor `ern install` checks the machine the archive's NIF needs, and that elsewhere the host warns at the program's start that the NIF did not load: README, *Using it*.
+
 ## 0.6.0, 2026-12-20
 
 The sixth release, built with `ern 0.15.0`, from Ernest's archive `ern-0.15.0.tar.gz`, where 0.5.0 was built with `ern 0.14.0`. The library's functions do what 0.5.0's did, and epx is pinned at its `1a7089a`, as in 0.5.0: what changes is how the library is built, installed and packed, and what its pages say of what faults.
