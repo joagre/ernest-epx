@@ -38,7 +38,7 @@ make examples
 
 The window shows a pixmap on the screen, and nothing comes back from it: no key, no click and none of epx's other events reach the program. Epx is a library and not a program: a program adds it to its load path, as *Using it* says.
 
-Its modules are `Epx`, over pixmaps and the drawing functions, `Epx.Gc`, over the graphics context they draw with, and `Epx.Window`, over the window that shows a pixmap. Their pages stand in the release's archive from 0.3.0 on: `docs/modules/epx.md`, `docs/modules/epx/gc.md` and `docs/modules/epx/window.md`, and the manual pages under `docs/man/man3/`, which `man -M docs/man Ernest.Epx.Gc` and the like read. In a checkout `make doc` writes them under `build/doc/` and `build/man/man3/`, which `man -M build/man Ernest.Epx.Gc` and the like read. The last release is 0.5.0.
+Its modules are `Epx`, over pixmaps and the drawing functions, `Epx.Gc`, over the graphics context they draw with, and `Epx.Window`, over the window that shows a pixmap. Their pages stand in the release's archive from 0.3.0 on: `docs/modules/epx.md`, `docs/modules/epx/gc.md` and `docs/modules/epx/window.md`, and the manual pages under `docs/man/man3/`, which `man -M docs/man Ernest.Epx.Gc` and the like read. In a checkout `make doc` writes them under `build/doc/` and `build/man/man3/`, which `man -M build/man Ernest.Epx.Gc` and the like read. The last release is 0.6.0.
 
 ## Using it
 
@@ -57,19 +57,19 @@ The archive `make release` writes, built on Linux on x86-64 with the NIF compile
 
 The archive's NIF loads on Linux on x86-64, with glibc 2.33 or later and the X11 and xcb libraries, on Debian and Ubuntu the packages `libx11-6` and `libxcb1`, and Ernest does not check it. Elsewhere the archive unpacks and builds without a word, and the first call that reaches the NIF's module faults. Where the C builds, `make install` in a checkout enters the library into the installation, or `make release` there writes an archive for that machine. A program names it by its own digest and puts it under its `lib/`, and its entry still needs an `https` URL, which `ern unpack` does not fetch where the archive is there.
 
-The archive of 0.5.0, published beside its tag with its checksum, is https://github.com/joagre/ernest-epx/releases/download/v0.5.0/epx-0.5.0.tar.gz, built with `ern 0.14.0`, the release its `package.conf` names.
+The archive of 0.6.0, published beside its tag with its checksum, is https://github.com/joagre/ernest-epx/releases/download/v0.6.0/epx-0.6.0.tar.gz, built with `ern 0.15.0`, the release its `package.conf` names.
 
-A program's `package.conf` names it so, the digest being the one `epx-0.5.0.tar.gz.sha256` holds beside the archive:
+A program's `package.conf` names it so, the digest being the one `epx-0.6.0.tar.gz.sha256` holds beside the archive:
 
 ```
 {
-  "ernest": "0.14.0",
+  "ernest": "0.15.0",
   "packages": [
     {
       "name": "epx",
-      "version": "0.5.0",
-      "url": "https://github.com/joagre/ernest-epx/releases/download/v0.5.0/epx-0.5.0.tar.gz",
-      "sha256": "<the digest of epx-0.5.0.tar.gz.sha256>"
+      "version": "0.6.0",
+      "url": "https://github.com/joagre/ernest-epx/releases/download/v0.6.0/epx-0.6.0.tar.gz",
+      "sha256": "<the digest of epx-0.6.0.tar.gz.sha256>"
     }
   ]
 }

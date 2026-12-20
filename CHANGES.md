@@ -2,7 +2,9 @@
 
 Each release's note, newest first, from the release after 0.2.0 on. Between releases the next release's section stands first, headed `## x.y.z, unreleased`, and each change writes its lines there in its commit; the release step dates the heading before its tag and copies the section to the release on GitHub, so that the note is written once (`docs/release.md`). In the repository, `docs/release.md` says what a section holds.
 
-## 0.6.0, unreleased
+## 0.6.0, 2026-12-20
+
+The sixth release, built with `ern 0.15.0`, from Ernest's archive `ern-0.15.0.tar.gz`, where 0.5.0 was built with `ern 0.14.0`. The library's functions do what 0.5.0's did, and epx is pinned at its `1a7089a`, as in 0.5.0: what changes is how the library is built, installed and packed, and what its pages say of what faults.
 
 **Moving from 0.5.0.** What a program of 0.5.0 changes:
 
@@ -20,7 +22,7 @@ The other changes, each where it is read:
 - The README says where the module pages stand on Ernest's site, [ernest-lang.org/projects/ernest-epx/](https://ernest-lang.org/projects/ernest-epx/): README, after its opening.
 - `make install` enters the library's license notices, `LICENSE` and `THIRD_PARTY_LICENSES`, into the installation with it, which `ern 0.15.0` copies with a package: README, *Using it*.
 - A NIF the host cannot load faults the first call as a missing one does, with `epx's on_load function failed` in the cause, the host writing why first: §5, `Epx`'s page.
-- `toPpm` of a pixmap that foreign code made, in any format but `Rgb`, faults where its copy in `Rgb` reaches 2 GiB, which §5 said of formats of fewer than three bytes a pixel alone; its *Errors* names the pixels' bytes where memory runs out, where it named the file's: §5, `toPpm`.
+- The pages say how `toPpm` and `Epx.Window.show` fault on a pixmap that foreign code made: one wider or higher than 16777216 with `a width or height is beyond 16777216`, and for `toPpm` one in any format but `Rgb` whose copy in `Rgb` reaches 2 GiB with `the pixmap's bytes reach 2 GiB`. `toPpm`'s *Errors* names the pixels' bytes where memory runs out, where it named the file's: §5, §12, `toPpm`, `Epx.Window.show`.
 - `Epx.Window.open` under `xcb` where no X server answers may crash the node with nothing on standard error, which the pages said as ending it with no fault: §11, `Epx.Window`'s *The backend*.
 - A process killed during a call of the library's ends only once epx's function returns, and other processes' alarms and the program's end may wait for it, as `ern 0.15.0`'s report §12 has it: §2, `Epx`'s *A call's cost*.
 - The examples' opening comments run each example once `make examples` has run, since their lines write under `build/examples/`, which it makes; after `make` alone each failed with `not found`: each example's opening comment.
