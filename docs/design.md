@@ -142,7 +142,7 @@ A function given a pixmap the host has freed faults as a foreign function that r
 
 Run without epx's `ebin` on the load path, a call faults with epx's function and the missing module in the cause (report §12.3), `Fault("foreign function epx:pixmap_create/3: no module epx on the load path")` for `create`. Run with it and without epx's NIF in the `priv` beside it, or with one the host cannot load, a call faults with epx's function and its failed load in the cause (report §12.3), `Fault("foreign function epx:pixmap_create/3: epx's on_load function failed")` for `create`, the host writing why on standard error first.
 
-In a checkout where `make` has run, the checkout's top holds epx's `ebin` and `priv`, and a run started there has that `ebin` on its load path as the root package's own (report §11.9). Where `--libs-dir erl` does not put epx's own before it, a call faults as with no NIF, unless the checkout's directory is named `epx` up to its first `-`, the name by which the host finds that `priv`.
+In a checkout where `make` has run, the checkout's top holds epx's `ebin` and `priv`, and a run of a program under it, started there, has that `ebin` on its load path as the root package's own (report §11.9). Where `--libs-dir erl` does not put epx's own before it, a call faults as with no NIF, unless the checkout's directory is named `epx` up to its first `-`, the name by which the host finds that `priv`.
 
 Nothing else faults but what §10 and §12 list. A read outside the pixmap or its clip answers as §4 says, and a write outside the clip writes nothing.
 

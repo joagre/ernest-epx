@@ -23,7 +23,7 @@ ern run --load-path build --libs-dir erl examples/build/whitted.erc build/exampl
 ern run --load-path build --libs-dir erl examples/build/boids.erc build/examples/boids.ppm show
 ```
 
-The ray tracers take a count of workers, 8 above, and Whitted's spheres take a count of samples after it, the rays along a side of the square traced for each pixel. On a laptop of four cores and eight workers, 4 samples fill the window in well under a minute. Sixteen samples, 256 rays a pixel, the picture at the top of the README, take about five minutes, each row appearing as a worker finishes it.
+The ray tracers take a count of workers, 8 above, and Whitted's spheres take a count of samples after it: a pixel is traced by a square of rays, that many on a side. On a laptop of four cores and eight workers, 4 samples fill the window in well under a minute. Sixteen samples, 256 rays a pixel, the picture at the top of the README, take about five minutes, each row appearing as a worker finishes it.
 
 The word `show` opens a window of the picture's size before the program draws (`Epx.Window`), and shows the picture in it as the program's comment says. The program writes the file all the same, and leaves the window until Enter is pressed. Without the word nothing of the window happens, which is how `make examples` runs them. The clock's word `live` opens the window the same way and draws the face again at every whole second until Enter is pressed, writing the last face to the file. The boids' `show` animates in the same way, thirty frames a second, and writes the last frame once Enter is pressed.
 

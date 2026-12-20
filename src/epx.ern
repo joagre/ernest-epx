@@ -33,8 +33,9 @@
 /// it. An adapted address sent to another node keeps nothing alive that its
 /// function captured. Where the function captured a pixmap that no process of
 /// the pixmap's node holds any more, a message from the other node runs it on
-/// a freed pixmap, in the process the address names. A call there faults that
-/// process, with epx's function and `badarg` in the cause, such as
+/// a freed pixmap. The call there faults the process the address names, as a
+/// fault in an adapted address's function does (report §6.5). Its cause names
+/// epx's function and `badarg`, such as
 /// `foreign function epx:pixmap_put_pixel/4 raised error:badarg`.
 ///
 /// **In place and shared.** A pixmap is not a value. `fill`, `putPixel` and
