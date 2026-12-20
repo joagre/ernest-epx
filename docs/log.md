@@ -964,3 +964,7 @@ On the user's word the round's gap goes to the template as its issue 41. The rou
 ## The template's v0.14.5
 
 *2026-12-19.* On the user's word the library takes the template's `v0.14.5`, verified on `6f14ab8`, from `v0.14.4`, now and not at the next release's first step. It answers the template's 43, from another copy's cold reader. The Makefile comes whole but for its variables and `probe`, and `docs/build.md` whole. In a checkout `make install` refuses where git does not list the files it tracks, before anything is staged or installed. `make test` and `make release` refuse first where `tools/` or `.git` does not stand, and `make release` refuses first where `PATH` finds no `sha256sum`. Neither the Makefile's head nor `docs/build.md` says any longer that `make release` runs `make doc`. *Building*'s sentence on git now names the three targets that need it, in the tag's words. `CHANGES.md`'s 0.5.1 gains a line for each refusal.
+
+## The icon and the social preview
+
+*2026-12-20.* The user made a new `icon.png`, Whitted's glass sphere on a dark ground, and a `social.png`, the sphere beside the library's name, for the repository's social preview. The collage, which *The template's v0.14.1 and the floor 0.14* kept as the preview too, is now the README's picture alone, and the preview is the template's `social.png`, which the archive and the installation leave out. `assets/README.md` says what each is. Ernest's site holds its own copy of the icon, and GitHub takes the preview from the repository's settings, so each is changed there by hand.
