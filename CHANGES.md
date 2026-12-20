@@ -2,7 +2,13 @@
 
 Each release's note, newest first, from the release after 0.2.0 on. Between releases the next release's section stands first, headed `## x.y.z, unreleased`, and each change writes its lines there in its commit; the release step dates the heading before its tag and copies the section to the release on GitHub, so that the note is written once (`docs/release.md`). In the repository, `docs/release.md` says what a section holds.
 
-## 0.5.1, unreleased
+## 0.6.0, unreleased
+
+**Moving from 0.5.0.** What a program of 0.5.0 changes:
+
+- Ernest is installed anew, `ern 0.15.0`, the release `package.conf` names, and a program of `ern 0.14.0` changes as Ernest's own notes say, its `CHANGES.md`, installed under `share/doc/ernest/`: README, *Building*.
+
+The other changes, each where it is read:
 
 - `make release` in an unpacked archive refuses before anything else, `make release runs in a checkout of the repository; this directory has no tools/`, where it ran `make test` and stopped at that one's refusal: the Makefile's head.
 - `make test` and `make release` in a tree that holds `tools/` and no `.git`, as GitHub's source download does, refuse first, `make test runs in a checkout of the repository; this directory has no .git`, where they ran every test before the checker of the documents failed: README, *Building*, and the Makefile's head.
@@ -12,6 +18,7 @@ Each release's note, newest first, from the release after 0.2.0 on. Between rele
 - In a checkout, `make` lays epx's compiled Erlang and its NIF out at the top, in `ebin/` and `priv/`, as the archive holds them, so that a checkout linked under a program's `lib/epx` loads epx, where its first call faulted with `no module epx on the load path`; `make clean` removes them: README, *Building*.
 - The archive's NIF carries no debug information, which made up three quarters of its size, and neither it nor epx's modules name the directory that built them; `make release` needs `strip`: README, *Building*.
 - The README says where the module pages stand on Ernest's site, [ernest-lang.org/projects/ernest-epx/](https://ernest-lang.org/projects/ernest-epx/): README, after its opening.
+- `make install` enters the library's license notices, `LICENSE` and `THIRD_PARTY_LICENSES`, into the installation with it, which `ern 0.15.0` copies with a package: README, *Using it*.
 - A NIF the host cannot load faults the first call as a missing one does, with `epx's on_load function failed` in the cause, the host writing why first: §5, `Epx`'s page.
 
 ## 0.5.0, 2026-12-13

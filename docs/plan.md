@@ -6,7 +6,7 @@ Each milestone to come says what is left, what is decided and what is done, each
 
 ## Where we are
 
-The library is done: a 2-D library of pixmaps, pixels and the drawing functions, with its six examples, and no more of it is planned. Its last release is 0.5.0, 2026-12-13, and the full review is done. The floor is 0.14, on Ernest's 0.14.0, and epx is pinned at `1a7089a`.
+The library is done: a 2-D library of pixmaps, pixels and the drawing functions, with its six examples, and no more of it is planned. Its last release is 0.5.0, 2026-12-13, and the full review is done. The floor is 0.15, on Ernest's 0.15.0, and epx is pinned at `1a7089a`.
 
 What is left: 42, the one defect epx has not fixed, milestone 9, which waits on epx's author.
 
