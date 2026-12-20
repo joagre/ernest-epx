@@ -4,6 +4,8 @@
 
 Epx is a 2-D library for [Ernest](https://ernest-lang.org): pixmaps and their pixels, lines, ellipses and polygons drawn with a graphics context, and a window that shows a pixmap on the screen. It stands over [epx](https://github.com/tonyrog/epx), the pixel library for Erlang.
 
+The module pages stand at [ernest-lang.org/projects/ernest-epx/](https://ernest-lang.org/projects/ernest-epx/).
+
 ![Six pictures the examples draw: Whitted's glass and mirror spheres, a flock of boids, a clock face, the Sierpinski gasket, the Mandelbrot set, and the Boing ball above a mirror floor](assets/collage.png)
 
 The six pictures are what the six programs of [`examples/`](examples/README.md) draw. The flock is at the last of its 200 steps, and Whitted's spheres are traced with sixteen samples, where `make examples` takes one. [`assets/README.md`](assets/README.md) says how a picture is made from a program's output.

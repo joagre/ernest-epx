@@ -11,6 +11,7 @@ Each release's note, newest first, from the release after 0.2.0 on. Between rele
 - The README names the machines the archive's NIF loads on, Linux on x86-64 with glibc 2.33 or later and the X11 and xcb libraries, and says that elsewhere the library is built from a checkout, by `make install` or by `make release` for that machine: README, *Using it*.
 - In a checkout, `make` lays epx's compiled Erlang and its NIF out at the top, in `ebin/` and `priv/`, as the archive holds them, so that a checkout linked under a program's `lib/epx` loads epx, where its first call faulted with `no module epx on the load path`; `make clean` removes them: README, *Building*.
 - The archive's NIF carries no debug information, which made up three quarters of its size, and neither it nor epx's modules name the directory that built them; `make release` needs `strip`: README, *Building*.
+- The README says where the module pages stand on Ernest's site, [ernest-lang.org/projects/ernest-epx/](https://ernest-lang.org/projects/ernest-epx/): README, after its opening.
 - A NIF the host cannot load faults the first call as a missing one does, with `epx's on_load function failed` in the cause, the host writing why first: §5, `Epx`'s page.
 
 ## 0.5.0, 2026-12-13
