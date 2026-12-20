@@ -986,3 +986,11 @@ Ernest's session took the finding: guide §9.6 no longer gives the link, and say
 ## The template's v0.14.7
 
 *2026-12-20.* On the user's word the library takes the template's `v0.14.7`, verified on `b795c45`, from `v0.14.6`. It changes only the README's rule for a NIF whose C builds on one processor alone, which writes a sentence of its own before the paragraph's last. epx's C builds on several, so nothing here changes.
+
+## The template's v0.14.8
+
+*2026-12-20.* On the user's word the library takes the template's `v0.14.8`, verified on `995a244`, from `v0.14.7`, now and not at the next release's first step. It answers the template's 47 to 53, from another copy's full review. `CLAUDE.md`, the Makefile, `tools/docs.ern`, `docs/build.md`, `docs/release.md` and `docs/full_review.md` come whole, `CLAUDE.md` but for its title and the sentence under it, the Makefile but for its variables and `probe`, the review but for W, and the release but for this copy's steps. `make lib` builds `erl/` with each path of the checkout mapped, and `make release` strips the NIF and refuses a file of its `ebin/` or `priv/` that names the checkout.
+
+The session checked 53 on a copy of `erl/epx` before it was built. epx's C sets `CC` itself and gets no map, and its NIF names the checkout once, in its debug information, which `strip -S` takes with three quarters of its size. Its modules, built deterministic, name no path, and the stripped NIF loads and draws as before. The checkout's modules were built before the map and name its path, so 0.5.1 is made in a fresh clone, as the tag says.
+
+The README's *Building* takes the tag's sentences in this library's form: `make release` needs `strip`, since `ERL_PRIV` names the NIF, and an older `ern` stops `make` once epx under `erl/` is built. `docs/README.md` ends three lines with the template's, and gains `LICENSE`'s before this library's own `THIRD_PARTY_LICENSES` and `ACKNOWLEDGMENTS.md`, which keep their words. Its line on proposals already points at `CLAUDE.md`, which now says "designed and not built". `docs/known_issues.md` gains the family "What `make release` carries" with its three lines. This copy holds no proposal.
