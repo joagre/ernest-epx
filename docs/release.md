@@ -3,7 +3,7 @@
 What a release runs to be ready, and nothing else. Between releases a change runs `make test` before every commit (CLAUDE.md, *The work*).
 
 1. **The template's newest tag**, the newest under *Tags* on `ernest-template`'s GitHub page, taken over the tag the log last names: each file `CLAUDE.md`'s *What is the user's* calls the template's, as it says, and what the message of each tag since says a copy changes in its own files, in the tags' order; an entry of the log names the tag, even where nothing changed.
-2. **A fresh clone builds and passes**, as [`full_review.md`](full_review.md)'s *How it runs* has it.
+2. **A fresh clone builds and passes**, as [`full_review.md`](full_review.md)'s *How it runs* has it. Where `ERL_PRIV` names a NIF, the README names the machines on which the NIF this build made loads: the processor that `file` names, with any instruction set beyond the base that the C's flags name, and the system the build ran on; the highest `GLIBC_` version that `objdump -T` lists; and each library that `objdump -p` lists as `NEEDED` beyond the C library's own, libc, libm and its loader among them.
 3. **The window tried by hand**, on a machine with a screen, since `make test` opens none: each example of `Epx.Window`'s page, and each line of `examples/README.md`'s *Seeing them*, run and looked at, and its window closed with Enter. The cold reader is among those who try. Then what design §11 and §12 say of a window, each with mandelbrot's `show` unless another program is named, the user looking where the session cannot see:
    - the close button pressed three times;
    - the window covered and uncovered, minimized and brought back, and resized by its corner and maximized, which its fixed size refuses;
