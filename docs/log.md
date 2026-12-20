@@ -1052,3 +1052,7 @@ The README takes the tag's sentence on an older `ern`, with this library's "0.14
 This copy's step of the release on `VERSION` names the README's release, its archive's link and the floor, the plan and the defect form, since 0.3.0's `583a2ca`, a change to a template step the template never took; it stays, and is raised with the user.
 
 On the user's word that step's own part becomes a step of this copy's, *The release named*, after the template's *The release*, which now comes whole: the README's release, its archive's link and its floor, the plan's *Where we are* and the defect form's examples, in the commit where `VERSION` is set, before the tag. `docs/release.md` is then `v0.15.2`'s but for this copy's two steps, the window and the release named.
+
+## Ernest's new home
+
+*2026-12-20.* Ernest and its template moved to the GitHub organization ernest-language, their issues, releases and tags with them, and GitHub redirects the old addresses. On the user's word the three pointers of `language_feedback.md` name `ernest-language/ernest#115` to `#117`. This repository stays under joagre.
