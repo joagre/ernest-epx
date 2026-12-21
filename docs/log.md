@@ -1056,3 +1056,7 @@ On the user's word that step's own part becomes a step of this copy's, *The rele
 ## Ernest's new home
 
 *2026-12-20.* Ernest and its template moved to the GitHub organization ernest-language, their issues, releases and tags with them, and GitHub redirects the old addresses. On the user's word the three pointers of `language_feedback.md` name `ernest-language/ernest#115` to `#117`. This repository stays under joagre.
+
+## The second round's findings for Ernest and the template
+
+*2026-12-21.* Two findings of Ernest's that 0.6.0's second round listed were not sorted then, and one of the template's was not sent. On the user's word the session ran both of Ernest's. An application under `--libs-dir` takes the place of a named package's of the same name without a word: a program naming epx 0.6.0 under its `lib/`, run with `--libs-dir` of a checkout's `erl`, loads epx's Erlang and NIF from the checkout and the library's modules from `lib/epx`. Report §11.2 refuses two directories of one name under one `--libs-dir`, and nothing refuses or names this clash, so it goes to Ernest as its 118. The trace's `epx:pixmap_put_pixel/5` under the cause's `/4` is epx's: its `pixmap_put_pixel/4` calls the NIF of five, the cause naming the function the library calls and the trace the frame that raised, so it is dropped. The template's session is told that its sentence "One from 0.14.0 on" was read twice, as this README's now bounded form was not.
