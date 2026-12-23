@@ -9,11 +9,11 @@ The seventh release, built with `ern 0.16.0`, from Ernest's archive `ern-0.16.0.
 **Moving from 0.6.0.** What a program or an operator of 0.6.0 changes:
 
 - Ernest is installed anew, `ern 0.16.0`, the release `package.conf` names, and a program of `ern 0.15.0` changes as Ernest's own notes say, in the `CHANGES.md` installed under `share/doc/ernest/`: README, *Building*.
-- A checkout where `sudo make install` ran after `make` holds root's `ebin/` and `priv/` at its top, which removing both as root mends once: `make lib` now writes them only where they change, so the checkout's files stay yours: README, *Building*.
+- In a checkout where `sudo make install` ran after `make`, root owns the `ebin/` and `priv/` at the top. Remove both as root once, `sudo rm -rf ebin priv` there; from now on `make lib` writes them only where they change, so the checkout's files stay yours: README, *Building*.
 
 The other changes, each where it is read:
 
-- `make test` refuses before its build, under `make -j` too, in a tree without `.git` or where git does not answer, where it refused once it had built the library, and `make release` refuses first where git does not answer, `make release in a checkout asks git which files it tracks, and git did not answer`, where it ended in the shell's `git: not found`: README, *Building*, and the Makefile's head.
+- `make test` refuses before its build, under `make -j` too, in a tree without `.git` or where git does not answer; 0.6.0's refused only once it had built the library. `make release` refuses first where git does not answer, `make release in a checkout asks git which files it tracks, and git did not answer`; 0.6.0's ended in the shell's `git: not found`: README, *Building*, and the Makefile's head.
 - `make test` where a module is not laid out names it with the command that lays it out, `ern format: src/epx.ern: not in the layout; ern format src/epx.ern lays it out`: README, *Building*.
 - `make lib` in a tree without `.git` whose `erl/epx` is empty, as GitHub's download of a tag leaves it, names `git clone --recursive`, where it named `git submodule update --init`, which needs a checkout: the Makefile's head.
 - `make test` runs the program it builds that depends on the library, which loads each of epx's Erlang modules through `lib/epx`, so that one missing from the top `ebin/`, or the NIF from the top `priv/`, fails it: the Makefile's head.
@@ -22,8 +22,8 @@ The other changes, each where it is read:
 - The README says that neither `ern unpack` nor `ern install` checks the machine the archive's NIF needs, and that elsewhere the host warns that the NIF did not load: README, *Using it*.
 - The README links the module pages at [ernest-lang.org/packages/ernest-epx/](https://ernest-lang.org/packages/ernest-epx/), where it linked `/projects/`: README, after its opening.
 - Where the library is installed, or is a package the program names, a run that gives epx's `ebin` by `--libs-dir` is refused, `both hold the application epx, and the host loads one`, as `ern 0.16.0` refuses it, where the pages named the refusal of the library's build alone: `Epx`'s page, README, *Using it*.
-- The examples name `Epx.Window` and `Epx.Gc` by a `use`, and so do the pages' examples that name one at more than one site, as Ernest's report §4.2 has it, and `Epx.Window`'s page says that the type is still written `Epx.Window` under `use Epx.Window`: each example's code, the pages of `Epx`, `Epx.Gc` and `Epx.Window`.
-- The pages say that the host writes why epx's NIF did not load before the first call that faults for it, where they said it wrote it first, which read as before each such call: design §5, `Epx`'s page.
+- The examples name `Epx.Window` and `Epx.Gc` by a `use`, and so do the pages' examples that name one at more than one site, as Ernest's style guide has it (report §4.2), and `Epx.Window`'s page says that the type is still written `Epx.Window` under `use Epx.Window`: each example's code, the pages of `Epx`, `Epx.Gc` and `Epx.Window`.
+- The pages say that, before the first call that faults for want of epx's NIF, the host writes why the NIF did not load. They said it wrote that first, which read as before each such call: design §5, `Epx`'s page.
 
 ## 0.6.0, 2026-12-20
 

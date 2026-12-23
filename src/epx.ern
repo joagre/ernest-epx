@@ -13,17 +13,17 @@
 //! there too, which `ern run`, `ern test` and `ern shell` take by `--libs-dir`
 //! from the directory that holds epx. Where the library is installed, or is a
 //! package the program names, the program needs neither, and `ern` refuses
-//! both. The library's build on its load path is refused with `Epx is the
-//! package epx's`, and epx's `ebin` by `--libs-dir` with `both hold the
-//! application epx, and the host loads one`. epx finds its NIF in the `priv`
-//! directory beside its `ebin`. Run without epx's `ebin`, a call faults with
-//! a cause such as
+//! both. The library's build on its load path is refused with
+//! `Epx is the package epx's`, and epx's `ebin` by `--libs-dir` with
+//! `both hold the application epx, and the host loads one`. epx finds its NIF
+//! in the `priv` directory beside its `ebin`. Run without epx's `ebin`, a call
+//! faults with a cause such as
 //! `foreign function epx:pixmap_create/3: no module epx on the load path`. Run
 //! with it and without its NIF, or with one the host cannot load, a call faults
 //! with a cause such as
-//! `foreign function epx:pixmap_create/3: epx's on_load function failed`. The
-//! host writes on standard error why the NIF did not load before the first
-//! such call faults.
+//! `foreign function epx:pixmap_create/3: epx's on_load function failed`.
+//! Before the first such call faults, the host writes on standard error why the
+//! NIF did not load.
 //!
 //! **A pixmap's life.** A pixmap lives while a process of its node holds it or
 //! a sub-pixmap of it lives, and the host frees it once neither does: there is
@@ -34,8 +34,8 @@
 //! Its width, its height and its format are fixed when it is made, and every
 //! pixel of a pixmap `create` makes is 0 in every channel. It stays on the
 //! node that made it. An adapted address sent to another node keeps nothing
-//! alive that its function captured. Where no process of the pixmap's node
-//! still holds a pixmap that the function captured, a message from the other
+//! alive that its function captured. Where the function captured a pixmap and
+//! no process of that pixmap's node still holds it, a message from the other
 //! node runs the function on a freed pixmap. The call there faults the process
 //! the address names, as a fault in an adapted address's function does (report
 //! §6.5). Its cause names epx's function and `badarg`, such as
@@ -232,7 +232,8 @@ export type Color = Color(
 /// by an alpha `a` is the channel times `a / 256`, rounded down. Blending a
 /// source pixel into a target pixel by `a` moves each channel of the target
 /// `a / 256` of the way toward the source's, the move rounded toward minus
-/// infinity. A channel of 200 blended toward 0 by 100 becomes 121.
+/// infinity. A target's channel of 200, blended toward a source's 0 by 100,
+/// becomes 121.
 ///
 /// An opaque source is scaled and blended by 255 / 256, not by 1, so that it
 /// may come out one short of itself, a channel of 200 as 199 under `Src`.
@@ -1335,10 +1336,10 @@ foreign fn rawDrawRectangle(pixmap : Pixmap,
 /// border's style, and the fill within the border, in the fill's color by the
 /// fill's style. With a fill, a border of width 0 is none. With no fill, the
 /// border alone is drawn, one pixel wide where its width is 0. A border at
-/// least half as wide as the ellipse's width or its height is the whole
-/// ellipse. `Antialiased` smooths the edge of the fill where the border's
-/// width is 0: the first and the last pixel of each row are blended by how
-/// much of each the ellipse covers.
+/// least half the ellipse's width, or half its height, is the whole ellipse.
+/// `Antialiased` smooths the edge of the fill where the border's width is 0:
+/// the first and the last pixel of each row are blended by how much of each
+/// the ellipse covers.
 ///
 /// A width or a height below 0 is 0. An ellipse of width or height 0 draws
 /// nothing. One of width or height 1 is a line of pixels in the border's
@@ -1396,7 +1397,7 @@ foreign fn rawDrawEllipse(pixmap : Pixmap,
 /// by the border's style, and the fill within the border, in the fill's color
 /// by the fill's style. With a fill, a border of width 0 is none. With no
 /// fill, the border alone is drawn, one pixel wide where its width is 0. A
-/// border at least half as wide as the rectangle's width or its height is the
+/// border at least half the rectangle's width, or half its height, is the
 /// whole rounded rectangle. `Antialiased` smooths the edge of the fill where
 /// the border's width is 0, as `drawEllipse` does.
 ///

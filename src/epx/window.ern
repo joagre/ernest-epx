@@ -3,8 +3,8 @@
 //!
 //! Use it to watch a picture while a program draws it: a window shows a
 //! pixmap, or a rectangle of one, each time `show` or `showArea` is called.
-//! A window is a value of `Epx`'s type `Epx.Window`, which `open` answers;
-//! under `use Epx.Window`, which names this module, the type is still
+//! A window is a value of `Epx`'s type `Epx.Window`, which `open` answers.
+//! Under `use Epx.Window`, `Window` names this module, so the type is still
 //! written `Epx.Window`. A picture to keep is made the bytes of a PPM file
 //! with `Epx.toPpm`, and written with `Fs.write`: a window keeps nothing
 //! once it is closed.
@@ -50,11 +50,11 @@
 //! process makes meanwhile may be seen half done. Any process that holds a
 //! window and a pixmap may show the one in the other.
 //!
-//! **The first show.** A program makes a pixmap's first `show` from one
-//! process. Another process shows that pixmap only once the first `show` has
-//! answered. Two processes that show one pixmap for its first time at once
-//! may fault the one that comes second, or have one of them leave the window
-//! as it was.
+//! **The first show.** Two processes that show one pixmap for its first time
+//! at once may fault the one that comes second, or have one of them leave
+//! the window as it was. So a program makes a pixmap's first `show` from one
+//! process, and has another process show it only once that `show` has
+//! answered.
 //!
 //! **No flicker.** The backend draws into a copy of the window kept off the
 //! screen, and puts the copy on the screen whole. So a picture shown a row at
@@ -125,7 +125,7 @@
 //!
 //! ## See also
 //!
-//! `Epx` for the type `Window` and the pixmaps a window shows, and
+//! `Epx` for the type `Epx.Window` and the pixmaps a window shows, and
 //! `Epx.toPpm` for a picture kept as the bytes of a PPM file.
 //!
 //! since 0.2.0
@@ -307,13 +307,13 @@ export fn show(window : Epx.Window, pixmap : Epx.Pixmap) : Unit =
 ///
 /// ### Errors
 ///
-/// Faults on a coordinate outside -16777216 to 16777216, with the cause `a
-/// coordinate is beyond 16777216`, and on a width or a height above
-/// 16777216, with the cause `a width or height is beyond 16777216`. Faults
-/// where two processes show one pixmap for its first time at once, in the
-/// one that comes second or, rarely, in neither, with epx's cause: `foreign
-/// function epx:pixmap_attach/1 raised error:badarg`. One of two such shows
-/// may instead leave the window as it was, with no fault.
+/// Faults on a coordinate outside -16777216 to 16777216, with the cause
+/// `a coordinate is beyond 16777216`, and on a width or a height above
+/// 16777216, with the cause `a width or height is beyond 16777216`. Where
+/// two processes show one pixmap for its first time at once, the second of
+/// them faults, or, rarely, neither does. The fault's cause is epx's:
+/// `foreign function epx:pixmap_attach/1 raised error:badarg`. One of two
+/// such shows may instead leave the window as it was, with no fault.
 ///
 /// ### Examples
 ///

@@ -45,9 +45,9 @@
 //! three cases a draw may then write what neither value alone would draw:
 //!
 //! - a point blended in the color of one foreground by the alpha of the other;
-//! - no pixel at all, for an ellipse with no fill whose border's width the draw
-//!   reads first above 0 and then as 0, though either width alone draws a
-//!   border;
+//! - no pixel at all, for an ellipse with no fill, where the draw reads the
+//!   border's width first as above 0 and then as 0, though either width alone
+//!   draws a border;
 //! - a row of a filled polygon, written as `Solid` writes it where the fill's
 //!   style is set to `None`.
 //!
