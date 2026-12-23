@@ -11,12 +11,14 @@
 // probe runs it.
 //
 
+use Epx.Window
+
 // design §11: epx's backend answers the syncs in the order it takes them,
 // each to the process that made the window, so that where B's synced is the
 // first message to reach the probe, nothing of A's, whose sync came first,
 // reached it.
 export fn main() : Unit receiving Foreign.Term = {
-    let opened = Epx.Window.open(100, 100, 64, 64);
+    let opened = Window.open(100, 100, 64, 64);
     let made = madeHere(300, 100, 64, 64);
     // No pixmap is shown: epx answers a sync whether or not anything was
     // drawn in the window.
@@ -28,12 +30,12 @@ export fn main() : Unit receiving Foreign.Term = {
         message -> Some(message)
       | after 10000 -> None
     };
-    Epx.Window.close(opened);
-    Epx.Window.close(made);
+    Window.close(opened);
+    Window.close(made);
     match first {
         Some(message) when message == synced(made) ->
             Io.println("window B's synced came first: nothing epx sent of window A, which "
-                           <> "Epx.Window.open made, reached the probe")
+                           <> "Window.open made, reached the probe")
       | Some(message) ->
             fault(described(message, opened, made) <> " reached the probe before window B's synced")
       | None ->

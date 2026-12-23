@@ -62,6 +62,9 @@
 //         build/examples/clock_face.ppm live
 //
 
+use Epx.Gc
+use Epx.Window
+
 // The picture's width and height in pixels, the dial's center, and its
 // radius.
 let size : Int = 256
@@ -87,14 +90,14 @@ export fn main() : Unit receiving FaceMsg =
         [name] ->
             write(name, picture(Clock.now()))
       | [name, "show"] -> {
-            let window = Epx.Window.open(0, 0, size, size);
+            let window = Window.open(0, 0, size, size);
             let pixmap = picture(Clock.now());
-            Epx.Window.show(window, pixmap);
+            Window.show(window, pixmap);
             write(name, pixmap);
             closeOnEnter(window)
         }
       | [name, "live"] -> {
-            let window = Epx.Window.open(0, 0, size, size);
+            let window = Window.open(0, 0, size, size);
             let me = self();
             let _ = spawn(fn() = reader(me));
             Io.println("press Enter to close");
@@ -116,7 +119,7 @@ fn picture(time : Int) : Epx.Pixmap = {
 // The face at the time drawn over the pixmap.
 fn draw(pixmap : Epx.Pixmap, time : Int) : Unit = {
     Epx.fill(pixmap, paper);
-    face(pixmap, Epx.Gc.create(), time)
+    face(pixmap, Gc.create(), time)
 }
 
 // The face written to the file, or why it could not be, on standard error.
@@ -136,7 +139,7 @@ fn write(name : String, pixmap : Epx.Pixmap) : Unit =
 fn closeOnEnter(window : Epx.Window) : Unit = {
     Io.println("press Enter to close");
     let _ = Io.readLine();
-    Epx.Window.close(window)
+    Window.close(window)
 }
 
 // The face drawn into `back` and shown, again at every whole second with
@@ -147,11 +150,11 @@ fn live(window : Epx.Window,
         front : Epx.Pixmap,
         back : Epx.Pixmap) : Unit receiving FaceMsg = {
     draw(back, Clock.now());
-    Epx.Window.show(window, back);
+    Window.show(window, back);
     receive {
         EnterPressed -> {
             write(name, back);
-            Epx.Window.close(window)
+            Window.close(window)
         }
       | after untilNextSecond(Clock.now()) ->
             live(window, name, back, front)
@@ -170,17 +173,17 @@ fn reader(to : Address(FaceMsg)) : Unit = {
 
 // The dial, its ticks and its hands at the time, drawn with one context.
 fn face(pixmap : Epx.Pixmap, context : Epx.Context, time : Int) : Unit = {
-    Epx.Gc.setFillColor(context, dial);
-    Epx.Gc.setBorderColor(context, ink);
-    Epx.Gc.setBorderWidth(context, 5);
+    Gc.setFillColor(context, dial);
+    Gc.setBorderColor(context, ink);
+    Gc.setBorderWidth(context, 5);
     Epx.drawEllipse(pixmap, context, center - radius, center - radius, 2 * radius, 2 * radius);
-    Epx.Gc.setForeground(context, ink);
+    Gc.setForeground(context, ink);
     List.forEach(List.range(0, 59), fn(mark) = drawTick(pixmap, context, mark));
-    Epx.Gc.setFillColor(context, ink);
+    Gc.setFillColor(context, ink);
     drawHand(pixmap, context, hours(time) * 5 + minutes(time) / 12, 64, 12);
     drawHand(pixmap, context, minutes(time), 94, 8);
     drawSecondHand(pixmap, context, seconds(time));
-    Epx.Gc.setBorderWidth(context, 0);
+    Gc.setBorderWidth(context, 0);
     Epx.drawEllipse(pixmap, context, center - 5, center - 5, 10, 10)
 }
 
@@ -188,7 +191,7 @@ fn face(pixmap : Epx.Pixmap, context : Epx.Context, time : Int) : Unit = {
 fn drawTick(pixmap : Epx.Pixmap, context : Epx.Context, mark : Int) : Unit = {
     let hour = mark % 5 == 0;
     let inner = if hour then radius - 20 else radius - 12;
-    Epx.Gc.setLineWidth(context, if hour then 4 else 1);
+    Gc.setLineWidth(context, if hour then 4 else 1);
     let #(#(x1, y1), #(x2, y2)) = #(pointAt(mark, inner), pointAt(mark, radius - 6));
     Epx.drawLine(pixmap, context, x1, y1, x2, y2)
 }
@@ -209,9 +212,9 @@ fn drawHand(pixmap : Epx.Pixmap,
 // The second hand, a line from the center toward the mark, one pixel wide
 // in its color.
 fn drawSecondHand(pixmap : Epx.Pixmap, context : Epx.Context, mark : Int) : Unit = {
-    Epx.Gc.setLineWidth(context, 1);
-    Epx.Gc.setLineStyle(context, Epx.Gc.Antialiased);
-    Epx.Gc.setForeground(context, secondHand);
+    Gc.setLineWidth(context, 1);
+    Gc.setLineStyle(context, Gc.Antialiased);
+    Gc.setForeground(context, secondHand);
     let #(x, y) = pointAt(mark, 100);
     Epx.drawLine(pixmap, context, center, center, x, y)
 }

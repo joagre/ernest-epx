@@ -1,96 +1,100 @@
-/// Graphics contexts, the colors, the styles and the widths `Epx`'s
-/// drawing functions draw with, held outside any process over epx's
-/// graphics context.
-///
-/// Use it to make the `Epx.Context` that `Epx.drawPoint`, `Epx.drawLine`,
-/// `Epx.drawRectangle`, `Epx.drawEllipse`, `Epx.drawRoundedRectangle`,
-/// `Epx.drawTriangle` and `Epx.drawPolygon` take, and to set what they draw
-/// with. It is in the library `Epx` is in, and a program that has `Epx` on
-/// its load path has it.
-///
-/// **The keys.** A context has eight keys, each set by its setter and read
-/// by its getter:
-///
-/// - the fill's style and color, which `drawRectangle`, `drawEllipse`,
-///   `drawRoundedRectangle`, `drawTriangle` and `drawPolygon` fill with; a
-///   fill style of `None` is no fill;
-/// - the line's style and width, which `drawLine` draws with, `drawPoint`
-///   the style alone, and `drawTriangle` and `drawPolygon` their edges
-///   where they have no fill;
-/// - the border's style, color and width, which `drawRectangle`,
-///   `drawEllipse` and `drawRoundedRectangle` draw their border with,
-///   within what it borders;
-/// - the foreground, the color of a point, a line, and a triangle's and a
-///   polygon's edges.
-///
-/// **The defaults.** `create` makes a context of epx's defaults. Its fill is
-/// `Solid` in opaque red, its line `Solid` and one pixel wide, its border
-/// `Solid` in opaque black and of width 0, and its foreground opaque blue.
-///
-/// **In place and shared.** A context is not a value. A setter changes it
-/// in place, and every process that holds it sees the change: a context
-/// sent in a message, or captured by a spawned function, is the same
-/// context there. `copy` makes a context that shares nothing with the
-/// first. A context lives while a process of its node holds it, and the
-/// host frees it once none does: there is no `close`. It stays on the node
-/// that made it, and a call given one the host has freed faults as one
-/// given a freed pixmap does (`Epx`), with epx's function and `badarg` in
-/// the cause.
-///
-/// **Set while drawn.** A drawing function reads the keys it needs as it runs,
-/// and may read one more than once. A key another process sets meanwhile is
-/// read before the change or after it at each read. So one draw may use both
-/// values. The edges of a triangle or a polygon may use both, since each edge
-/// reads the keys as it is drawn, and so may the rows of a filled polygon. In
-/// three cases a draw may then write what neither value alone would draw:
-///
-/// - a point blended in the color of one foreground by the alpha of the other;
-/// - no pixel at all, for an ellipse with no fill whose border's width it reads
-///   first above 0 and then as 0, where either width alone draws a border;
-/// - a row of a filled polygon, written as `Solid` writes it where the fill's
-///   style is set to `None`.
-///
-/// **Widths and colors.** A width below 0 is 0, and a setter given a width
-/// above 16777216 faults, with the cause `a width or height is beyond
-/// 16777216`. A setter given a `Color` with a channel outside 0 to 255
-/// faults, with the cause `a channel of a Color is outside 0 to 255`.
-///
-/// ## Examples
-///
-/// A context set to draw a thick white line, the line drawn, and a column
-/// read back across it:
-///
-/// ```ernest
-/// {
-///     let pixmap = Epx.create(5, 5, Epx.Rgb);
-///     let context = Epx.Gc.create();
-///     Epx.Gc.setForeground(context, Epx.rgb(255, 255, 255));
-///     Epx.Gc.setLineWidth(context, 3);
-///     Epx.drawLine(pixmap, context, 0, 2, 4, 2);
-///     Epx.getPixels(pixmap, 2, 0, 1, 5)
-/// }
-/// // => <<0, 0, 0, 255, 255, 255, 255, 255, 255, 255, 255, 255, 0, 0, 0>>
-/// ```
-///
-/// A circle with a border and no fill, written to a file as PPM:
-///
-/// ```ernest
-/// {
-///     let pixmap = Epx.create(64, 64, Epx.Rgb);
-///     let context = Epx.Gc.create();
-///     Epx.Gc.setFillStyle(context, None);
-///     Epx.Gc.setBorderColor(context, Epx.rgb(255, 255, 255));
-///     Epx.Gc.setBorderWidth(context, 3);
-///     Epx.drawEllipse(pixmap, context, 2, 2, 60, 60);
-///     Fs.write(Path("circle.ppm"), Epx.toPpm(pixmap), 5000)
-/// }
-/// ```
-///
-/// ## See also
-///
-/// `Epx` for the pixmaps and the drawing functions.
-///
-/// since 0.2.0
+//! Graphics contexts, the colors, the styles and the widths `Epx`'s
+//! drawing functions draw with, held outside any process over epx's
+//! graphics context.
+//!
+//! Use it to make the `Epx.Context` that `Epx.drawPoint`, `Epx.drawLine`,
+//! `Epx.drawRectangle`, `Epx.drawEllipse`, `Epx.drawRoundedRectangle`,
+//! `Epx.drawTriangle` and `Epx.drawPolygon` take, and to set what they draw
+//! with. It is in the library `Epx` is in, and a program that has `Epx` on
+//! its load path has it.
+//!
+//! **The keys.** A context has eight keys, each set by its setter and read
+//! by its getter:
+//!
+//! - the fill's style and color, which `drawRectangle`, `drawEllipse`,
+//!   `drawRoundedRectangle`, `drawTriangle` and `drawPolygon` fill with; a
+//!   fill style of `None` is no fill;
+//! - the line's style and width, which `drawLine` draws with, `drawPoint`
+//!   the style alone, and `drawTriangle` and `drawPolygon` their edges
+//!   where they have no fill;
+//! - the border's style, color and width, which `drawRectangle`,
+//!   `drawEllipse` and `drawRoundedRectangle` draw their border with,
+//!   within what it borders;
+//! - the foreground, the color of a point, a line, and a triangle's and a
+//!   polygon's edges.
+//!
+//! **The defaults.** `create` makes a context of epx's defaults. Its fill is
+//! `Solid` in opaque red, its line `Solid` and one pixel wide, its border
+//! `Solid` in opaque black and of width 0, and its foreground opaque blue.
+//!
+//! **In place and shared.** A context is not a value. A setter changes it
+//! in place, and every process that holds it sees the change: a context
+//! sent in a message, or captured by a spawned function, is the same
+//! context there. `copy` makes a context that shares nothing with the
+//! first. A context lives while a process of its node holds it, and the
+//! host frees it once none does: there is no `close`. It stays on the node
+//! that made it, and a call given one the host has freed faults as one
+//! given a freed pixmap does (`Epx`), with epx's function and `badarg` in
+//! the cause.
+//!
+//! **Set while drawn.** A drawing function reads the keys it needs as it runs,
+//! and may read one more than once. A key another process sets meanwhile is
+//! read before the change or after it at each read. So one draw may use both
+//! values. The edges of a triangle or a polygon may use both, since each edge
+//! reads the keys as it is drawn, and so may the rows of a filled polygon. In
+//! three cases a draw may then write what neither value alone would draw:
+//!
+//! - a point blended in the color of one foreground by the alpha of the other;
+//! - no pixel at all, for an ellipse with no fill whose border's width it reads
+//!   first above 0 and then as 0, where either width alone draws a border;
+//! - a row of a filled polygon, written as `Solid` writes it where the fill's
+//!   style is set to `None`.
+//!
+//! **Widths and colors.** A width below 0 is 0, and a setter given a width
+//! above 16777216 faults, with the cause `a width or height is beyond
+//! 16777216`. A setter given a `Color` with a channel outside 0 to 255
+//! faults, with the cause `a channel of a Color is outside 0 to 255`.
+//!
+//! ## Examples
+//!
+//! A context set to draw a thick white line, the line drawn, and a column
+//! read back across it:
+//!
+//! ```ernest
+//! use Epx.Gc
+//!
+//! {
+//!     let pixmap = Epx.create(5, 5, Epx.Rgb);
+//!     let context = Gc.create();
+//!     Gc.setForeground(context, Epx.rgb(255, 255, 255));
+//!     Gc.setLineWidth(context, 3);
+//!     Epx.drawLine(pixmap, context, 0, 2, 4, 2);
+//!     Epx.getPixels(pixmap, 2, 0, 1, 5)
+//! }
+//! // => <<0, 0, 0, 255, 255, 255, 255, 255, 255, 255, 255, 255, 0, 0, 0>>
+//! ```
+//!
+//! A circle with a border and no fill, written to a file as PPM:
+//!
+//! ```ernest
+//! use Epx.Gc
+//!
+//! {
+//!     let pixmap = Epx.create(64, 64, Epx.Rgb);
+//!     let context = Gc.create();
+//!     Gc.setFillStyle(context, None);
+//!     Gc.setBorderColor(context, Epx.rgb(255, 255, 255));
+//!     Gc.setBorderWidth(context, 3);
+//!     Epx.drawEllipse(pixmap, context, 2, 2, 60, 60);
+//!     Fs.write(Path("circle.ppm"), Epx.toPpm(pixmap), 5000)
+//! }
+//! ```
+//!
+//! ## See also
+//!
+//! `Epx` for the pixmaps and the drawing functions.
+//!
+//! since 0.2.0
 
 //
 // Types
@@ -103,7 +107,9 @@
 /// ### Examples
 ///
 /// ```ernest
-/// Epx.Gc.lineStyle(Epx.Gc.create())
+/// use Epx.Gc
+///
+/// Gc.lineStyle(Gc.create())
 /// // => Epx.Gc.Solid
 /// ```
 export type Style =
@@ -139,9 +145,11 @@ export type Style =
 /// ### Examples
 ///
 /// ```ernest
+/// use Epx.Gc
+///
 /// {
-///     let context = Epx.Gc.create();
-///     #(Epx.Gc.fillStyle(context), Epx.Gc.lineWidth(context), Epx.Gc.borderWidth(context))
+///     let context = Gc.create();
+///     #(Gc.fillStyle(context), Gc.lineWidth(context), Gc.borderWidth(context))
 /// }
 /// // => #(Some(Epx.Gc.Solid), 1, 0)
 /// ```
@@ -166,11 +174,13 @@ foreign fn rawCreate() : Epx.Context =
 /// ### Examples
 ///
 /// ```ernest
+/// use Epx.Gc
+///
 /// {
-///     let context = Epx.Gc.create();
-///     let copied = Epx.Gc.copy(context);
-///     Epx.Gc.setLineWidth(context, 5);
-///     #(Epx.Gc.lineWidth(context), Epx.Gc.lineWidth(copied))
+///     let context = Gc.create();
+///     let copied = Gc.copy(context);
+///     Gc.setLineWidth(context, 5);
+///     #(Gc.lineWidth(context), Gc.lineWidth(copied))
 /// }
 /// // => #(5, 1)
 /// ```
@@ -186,10 +196,12 @@ export foreign fn copy(context : Epx.Context) : Epx.Context =
 /// ### Examples
 ///
 /// ```ernest
+/// use Epx.Gc
+///
 /// {
-///     let context = Epx.Gc.create();
-///     Epx.Gc.setFillStyle(context, Some(Epx.Gc.Blend));
-///     Epx.Gc.fillStyle(context)
+///     let context = Gc.create();
+///     Gc.setFillStyle(context, Some(Gc.Blend));
+///     Gc.fillStyle(context)
 /// }
 /// // => Some(Epx.Gc.Blend)
 /// ```
@@ -209,10 +221,12 @@ export fn setFillStyle(context : Epx.Context, style : Option(Style)) : Unit =
 /// ### Examples
 ///
 /// ```ernest
+/// use Epx.Gc
+///
 /// {
-///     let context = Epx.Gc.create();
-///     Epx.Gc.setFillStyle(context, None);
-///     Epx.Gc.fillStyle(context)
+///     let context = Gc.create();
+///     Gc.setFillStyle(context, None);
+///     Gc.fillStyle(context)
 /// }
 /// // => None
 /// ```
@@ -231,10 +245,12 @@ export fn fillStyle(context : Epx.Context) : Option(Style) = {
 /// ### Examples
 ///
 /// ```ernest
+/// use Epx.Gc
+///
 /// {
-///     let context = Epx.Gc.create();
-///     Epx.Gc.setFillColor(context, Epx.rgb(0, 128, 255));
-///     Epx.Gc.fillColor(context)
+///     let context = Gc.create();
+///     Gc.setFillColor(context, Epx.rgb(0, 128, 255));
+///     Gc.fillColor(context)
 /// }
 /// // => Epx.Color(alpha = 255, red = 0, green = 128, blue = 255)
 /// ```
@@ -246,7 +262,9 @@ export fn setFillColor(context : Epx.Context, color : Epx.Color) : Unit =
 /// ### Examples
 ///
 /// ```ernest
-/// Epx.Gc.fillColor(Epx.Gc.create())
+/// use Epx.Gc
+///
+/// Gc.fillColor(Gc.create())
 /// // => Epx.Color(alpha = 255, red = 255, green = 0, blue = 0)
 /// ```
 export fn fillColor(context : Epx.Context) : Epx.Color =
@@ -262,10 +280,12 @@ export fn fillColor(context : Epx.Context) : Epx.Color =
 /// ### Examples
 ///
 /// ```ernest
+/// use Epx.Gc
+///
 /// {
-///     let context = Epx.Gc.create();
-///     Epx.Gc.setLineStyle(context, Epx.Gc.Antialiased);
-///     Epx.Gc.lineStyle(context)
+///     let context = Gc.create();
+///     Gc.setLineStyle(context, Gc.Antialiased);
+///     Gc.lineStyle(context)
 /// }
 /// // => Epx.Gc.Antialiased
 /// ```
@@ -283,7 +303,9 @@ export fn setLineStyle(context : Epx.Context, style : Style) : Unit =
 /// ### Examples
 ///
 /// ```ernest
-/// Epx.Gc.lineStyle(Epx.Gc.create())
+/// use Epx.Gc
+///
+/// Gc.lineStyle(Gc.create())
 /// // => Epx.Gc.Solid
 /// ```
 export fn lineStyle(context : Epx.Context) : Style =
@@ -300,10 +322,12 @@ export fn lineStyle(context : Epx.Context) : Style =
 /// ### Examples
 ///
 /// ```ernest
+/// use Epx.Gc
+///
 /// {
-///     let context = Epx.Gc.create();
-///     Epx.Gc.setLineWidth(context, -3);
-///     Epx.Gc.lineWidth(context)
+///     let context = Gc.create();
+///     Gc.setLineWidth(context, -3);
+///     Gc.lineWidth(context)
 /// }
 /// // => 0
 /// ```
@@ -316,7 +340,9 @@ export fn setLineWidth(context : Epx.Context, width : Int) : Unit =
 /// ### Examples
 ///
 /// ```ernest
-/// Epx.Gc.lineWidth(Epx.Gc.create())
+/// use Epx.Gc
+///
+/// Gc.lineWidth(Gc.create())
 /// // => 1
 /// ```
 export fn lineWidth(context : Epx.Context) : Int =
@@ -332,10 +358,12 @@ export fn lineWidth(context : Epx.Context) : Int =
 /// ### Examples
 ///
 /// ```ernest
+/// use Epx.Gc
+///
 /// {
-///     let context = Epx.Gc.create();
-///     Epx.Gc.setBorderStyle(context, Epx.Gc.Blend);
-///     Epx.Gc.borderStyle(context)
+///     let context = Gc.create();
+///     Gc.setBorderStyle(context, Gc.Blend);
+///     Gc.borderStyle(context)
 /// }
 /// // => Epx.Gc.Blend
 /// ```
@@ -354,7 +382,9 @@ export fn setBorderStyle(context : Epx.Context, style : Style) : Unit =
 /// ### Examples
 ///
 /// ```ernest
-/// Epx.Gc.borderStyle(Epx.Gc.create())
+/// use Epx.Gc
+///
+/// Gc.borderStyle(Gc.create())
 /// // => Epx.Gc.Solid
 /// ```
 export fn borderStyle(context : Epx.Context) : Style = {
@@ -374,10 +404,12 @@ export fn borderStyle(context : Epx.Context) : Style = {
 /// ### Examples
 ///
 /// ```ernest
+/// use Epx.Gc
+///
 /// {
-///     let context = Epx.Gc.create();
-///     Epx.Gc.setBorderColor(context, Epx.rgb(255, 255, 255));
-///     Epx.Gc.borderColor(context)
+///     let context = Gc.create();
+///     Gc.setBorderColor(context, Epx.rgb(255, 255, 255));
+///     Gc.borderColor(context)
 /// }
 /// // => Epx.Color(alpha = 255, red = 255, green = 255, blue = 255)
 /// ```
@@ -390,7 +422,9 @@ export fn setBorderColor(context : Epx.Context, color : Epx.Color) : Unit =
 /// ### Examples
 ///
 /// ```ernest
-/// Epx.Gc.borderColor(Epx.Gc.create())
+/// use Epx.Gc
+///
+/// Gc.borderColor(Gc.create())
 /// // => Epx.Color(alpha = 255, red = 0, green = 0, blue = 0)
 /// ```
 export fn borderColor(context : Epx.Context) : Epx.Color =
@@ -408,10 +442,12 @@ export fn borderColor(context : Epx.Context) : Epx.Color =
 /// ### Examples
 ///
 /// ```ernest
+/// use Epx.Gc
+///
 /// {
-///     let context = Epx.Gc.create();
-///     Epx.Gc.setBorderWidth(context, 4);
-///     Epx.Gc.borderWidth(context)
+///     let context = Gc.create();
+///     Gc.setBorderWidth(context, 4);
+///     Gc.borderWidth(context)
 /// }
 /// // => 4
 /// ```
@@ -424,7 +460,9 @@ export fn setBorderWidth(context : Epx.Context, width : Int) : Unit =
 /// ### Examples
 ///
 /// ```ernest
-/// Epx.Gc.borderWidth(Epx.Gc.create())
+/// use Epx.Gc
+///
+/// Gc.borderWidth(Gc.create())
 /// // => 0
 /// ```
 export fn borderWidth(context : Epx.Context) : Int =
@@ -445,10 +483,12 @@ export fn borderWidth(context : Epx.Context) : Int =
 /// ### Examples
 ///
 /// ```ernest
+/// use Epx.Gc
+///
 /// {
-///     let context = Epx.Gc.create();
-///     Epx.Gc.setForeground(context, Epx.Color(alpha = 128, red = 0, green = 0, blue = 0));
-///     Epx.Gc.foreground(context)
+///     let context = Gc.create();
+///     Gc.setForeground(context, Epx.Color(alpha = 128, red = 0, green = 0, blue = 0));
+///     Gc.foreground(context)
 /// }
 /// // => Epx.Color(alpha = 128, red = 0, green = 0, blue = 0)
 /// ```
@@ -461,7 +501,9 @@ export fn setForeground(context : Epx.Context, color : Epx.Color) : Unit =
 /// ### Examples
 ///
 /// ```ernest
-/// Epx.Gc.foreground(Epx.Gc.create())
+/// use Epx.Gc
+///
+/// Gc.foreground(Gc.create())
 /// // => Epx.Color(alpha = 255, red = 0, green = 0, blue = 255)
 /// ```
 export fn foreground(context : Epx.Context) : Epx.Color =

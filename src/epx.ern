@@ -1,166 +1,170 @@
-/// Pixmaps, rectangles of pixels held outside any process, made, read,
-/// written, drawn into, copied, scaled, scrolled and blended over epx, the
-/// pixel library for Erlang.
-///
-/// Use it where a program makes a picture pixel by pixel or a rectangle at
-/// a time: a pixmap is changed in place, where a `Bytes` would be made
-/// again at each change. A picture kept as a value is the bytes `getPixels`
-/// answers, or the bytes of a PPM file that `toPpm` answers, which a
-/// program writes with `Fs.write`.
-///
-/// A program puts the library's build on its load path when it is compiled and
-/// when it is run. When it is run, the program puts epx's `ebin` directory
-/// there too, which `ern run`, `ern test` and `ern shell` take by `--libs-dir`
-/// from the directory that holds epx. Where the library is installed, or is a
-/// package the program names, the program needs neither, and `ern` refuses
-/// the library's build on its load path: `Epx is the package epx's`. epx
-/// finds its NIF in the `priv` directory beside its `ebin`. Run without epx's
-/// `ebin`, a call faults with a cause such as
-/// `foreign function epx:pixmap_create/3: no module epx on the load path`. Run
-/// with it and without its NIF, or with one the host cannot load, a call faults
-/// with a cause such as
-/// `foreign function epx:pixmap_create/3: epx's on_load function failed`. The
-/// host first writes on standard error why the NIF did not load.
-///
-/// **A pixmap's life.** A pixmap lives while a process of its node holds it or
-/// a sub-pixmap of it lives, and the host frees it once neither does: there is
-/// no `close`. A process that drops it and lives on lets it go at a collection
-/// of its own. Its pixels, held outside the process, do not bring that
-/// collection nearer, and a process that waits does not run one. So a program
-/// that draws many pictures in turn draws them into one pixmap. Its width, its
-/// height and its format are fixed when it is made, and every pixel of a
-/// pixmap `create` makes is 0 in every channel. It stays on the node that made
-/// it. An adapted address sent to another node keeps nothing alive that its
-/// function captured. Where the function captured a pixmap that no process of
-/// the pixmap's node holds any more, a message from the other node runs it on
-/// a freed pixmap. The call there faults the process the address names, as a
-/// fault in an adapted address's function does (report §6.5). Its cause names
-/// epx's function and `badarg`, such as
-/// `foreign function epx:pixmap_put_pixel/4 raised error:badarg`.
-///
-/// **In place and shared.** A pixmap is not a value. `fill`, `putPixel` and
-/// every other function that writes change it in place, and every process that
-/// holds it sees the change. A pixmap sent in a message, or captured by a
-/// spawned function, is the same pixmap there. Nothing orders the writes of
-/// two processes but the order in which they run, and epx takes no lock. Two
-/// calls on one pixmap from two processes may interleave pixel by pixel, and a
-/// read may see a write half done. A function may read a clip half set, as
-/// `setClip` says. `copy` makes a pixmap that shares nothing with the first.
-///
-/// `subPixmap` makes a sub-pixmap: a pixmap over a rectangle of the pixels of
-/// another, its parent. The two share those pixels, so a write to either is
-/// read in the other. Two pixmaps share pixels where one is a sub-pixmap of
-/// the other, or both are sub-pixmaps of one pixmap over rectangles that
-/// overlap; each function of two pixmaps says what it writes where they do.
-///
-/// **Coordinates.** A pixel is at `x`, `y`, where `0`, `0` is the top left
-/// pixel, `x` grows to the right and `y` downward. A rectangle is its top
-/// left pixel, its width and its height. A width or a height below 0 is 0,
-/// and a rectangle of width 0 or of height 0 has no pixels: a function
-/// reads and writes nothing of it.
-///
-/// **Bounds.** A coordinate is from -16777216 to 16777216, and a width or a
-/// height at most 16777216. A function given a coordinate outside that range
-/// faults, with the cause `a coordinate is beyond 16777216`. One given a
-/// larger width or height faults with `a width or height is beyond 16777216`.
-/// A scroll's amount and a rounded rectangle's radius have the same bounds,
-/// each with a cause of its own: `a scroll's amount is beyond 16777216` and
-/// `a radius is beyond 16777216`.
-///
-/// A pixmap's bytes are its row's bytes times its height. A row's bytes are
-/// the pixmap's width times its format's bytes a pixel, rounded up to a
-/// multiple of 16, and a sub-pixmap's row is its parent's. `create` faults on
-/// a pixmap whose bytes reach 2 GiB, with the cause
-/// `the pixmap's bytes reach 2 GiB`.
-///
-/// **The clip.** Each pixmap has a clip, a rectangle within it, which is
-/// the whole pixmap until `setClip` sets another. The parent's clip does
-/// not reach a sub-pixmap, nor a sub-pixmap's its parent.
-/// `putPixel`, `putPixels`, `fillArea`, `scale`, `copyArea` and the blends,
-/// `blendArea`, `fadeArea`, `shadowArea` and `operationArea`, write only
-/// within the target's clip; `copyArea` and the blends read only within
-/// the source's; and `getPixel` answers opaque black outside it. `fill`,
-/// `flip`, `copyTo`, `scroll`, `getPixels` and `subPixmap` do not read it.
-/// `scale` reads the source's clip, and what it writes from a source whose
-/// clip is not the whole pixmap is not stated: set the source's clip to the
-/// whole pixmap first.
-///
-/// **Rectangles.** A rectangle that reaches outside what a function reads
-/// or writes is cut to the part within it, and each pixel that remains
-/// lands at its place.
-///
-/// **Colors.** A `Color` is four channels from 0 to 255, alpha 255 being
-/// opaque. A function given a channel outside that range faults, with the
-/// cause `a channel of a Color is outside 0 to 255`.
-///
-/// **Drawing.** `drawPoint`, `drawLine`, `drawRectangle`, `drawEllipse`,
-/// `drawRoundedRectangle`, `drawTriangle` and `drawPolygon` draw into a
-/// pixmap with a `Context`, which holds the colors, the styles and the
-/// widths they draw with, and which `Epx.Gc` makes, sets and reads. Each
-/// writes only within the clip, and its doc block names the keys of the
-/// context it reads. `Epx.Gc` says what a draw writes where another process
-/// sets a key meanwhile.
-///
-/// **A call's cost.** A call runs on the host's scheduler until it ends, and
-/// nothing else runs on that scheduler meanwhile. Most calls end at once. One
-/// that touches each pixel of a large pixmap does not: `create`, `copy`,
-/// `fill`, `copyTo`, `flip`, `scroll`, `scale` and `toPpm`. Nor does one that
-/// touches each pixel of a large rectangle: `fillArea`, `getPixels`,
-/// `putPixels`, `copyArea` and the blends. `scale` of an 8192 by 8192 pixmap
-/// holds its scheduler for seconds. A line of width 1, and the edges of a
-/// triangle or a polygon of width 0 or 1 drawn with no fill, are traced whole,
-/// the part outside the pixmap among them. A line from corner to corner of the
-/// coordinates' bounds holds its scheduler for tens of milliseconds. A process
-/// killed during a call ends only when the call returns, and other processes'
-/// alarms and the program's end may wait for it.
-///
-/// ## Examples
-///
-/// A pixmap filled, a pixel set, and the pixel read back:
-///
-/// ```ernest
-/// {
-///     let pixmap = Epx.create(4, 3, Epx.Argb);
-///     Epx.fill(pixmap, Epx.rgb(0, 0, 255));
-///     Epx.putPixel(pixmap, 1, 2, Epx.rgb(255, 0, 0));
-///     Epx.getPixel(pixmap, 1, 2)
-/// }
-/// // => Epx.Color(alpha = 255, red = 255, green = 0, blue = 0)
-/// ```
-///
-/// A rectangle drawn on white with a border two pixels wide, and a pixel
-/// of its border beside one of its fill read back, the context's colors
-/// epx's defaults:
-///
-/// ```ernest
-/// {
-///     let pixmap = Epx.create(8, 8, Epx.Rgb);
-///     Epx.fill(pixmap, Epx.rgb(255, 255, 255));
-///     let context = Epx.Gc.create();
-///     Epx.Gc.setBorderWidth(context, 2);
-///     Epx.drawRectangle(pixmap, context, 1, 1, 6, 6);
-///     Epx.getPixels(pixmap, 2, 3, 2, 1)
-/// }
-/// // => <<0, 0, 0, 255, 0, 0>>
-/// ```
-///
-/// A picture written to a file as PPM, which an image viewer opens:
-///
-/// ```ernest
-/// {
-///     let pixmap = Epx.create(64, 64, Epx.Rgb);
-///     Epx.fill(pixmap, Epx.rgb(255, 255, 255));
-///     Fs.write(Path("white.ppm"), Epx.toPpm(pixmap), 5000)
-/// }
-/// ```
-///
-/// ## See also
-///
-/// `Epx.Gc` for the context the drawing functions draw with, `Epx.Window`
-/// for a window that shows a pixmap on the screen, and `Bytes` for the
-/// pixels held as a value.
-///
-/// since 0.1.0
+//! Pixmaps, rectangles of pixels held outside any process, made, read,
+//! written, drawn into, copied, scaled, scrolled and blended over epx, the
+//! pixel library for Erlang.
+//!
+//! Use it where a program makes a picture pixel by pixel or a rectangle at
+//! a time: a pixmap is changed in place, where a `Bytes` would be made
+//! again at each change. A picture kept as a value is the bytes `getPixels`
+//! answers, or the bytes of a PPM file that `toPpm` answers, which a
+//! program writes with `Fs.write`.
+//!
+//! A program puts the library's build on its load path when it is compiled and
+//! when it is run. When it is run, the program puts epx's `ebin` directory
+//! there too, which `ern run`, `ern test` and `ern shell` take by `--libs-dir`
+//! from the directory that holds epx. Where the library is installed, or is a
+//! package the program names, the program needs neither, and `ern` refuses
+//! both. The library's build on its load path is refused with `Epx is the
+//! package epx's`, and epx's `ebin` by `--libs-dir` with `both hold the
+//! application epx, and the host loads one`. epx finds its NIF in the `priv`
+//! directory beside its `ebin`. Run without epx's `ebin`, a call faults with
+//! a cause such as
+//! `foreign function epx:pixmap_create/3: no module epx on the load path`. Run
+//! with it and without its NIF, or with one the host cannot load, a call faults
+//! with a cause such as
+//! `foreign function epx:pixmap_create/3: epx's on_load function failed`. The
+//! host first writes on standard error why the NIF did not load.
+//!
+//! **A pixmap's life.** A pixmap lives while a process of its node holds it or
+//! a sub-pixmap of it lives, and the host frees it once neither does: there is
+//! no `close`. A process that drops it and lives on lets it go at a collection
+//! of its own. Its pixels, held outside the process, do not bring that
+//! collection nearer, and a process that waits does not run one. So a program
+//! that draws many pictures in turn draws them into one pixmap. Its width, its
+//! height and its format are fixed when it is made, and every pixel of a
+//! pixmap `create` makes is 0 in every channel. It stays on the node that made
+//! it. An adapted address sent to another node keeps nothing alive that its
+//! function captured. Where the function captured a pixmap that no process of
+//! the pixmap's node holds any more, a message from the other node runs it on
+//! a freed pixmap. The call there faults the process the address names, as a
+//! fault in an adapted address's function does (report §6.5). Its cause names
+//! epx's function and `badarg`, such as
+//! `foreign function epx:pixmap_put_pixel/4 raised error:badarg`.
+//!
+//! **In place and shared.** A pixmap is not a value. `fill`, `putPixel` and
+//! every other function that writes change it in place, and every process that
+//! holds it sees the change. A pixmap sent in a message, or captured by a
+//! spawned function, is the same pixmap there. Nothing orders the writes of
+//! two processes but the order in which they run, and epx takes no lock. Two
+//! calls on one pixmap from two processes may interleave pixel by pixel, and a
+//! read may see a write half done. A function may read a clip half set, as
+//! `setClip` says. `copy` makes a pixmap that shares nothing with the first.
+//!
+//! `subPixmap` makes a sub-pixmap: a pixmap over a rectangle of the pixels of
+//! another, its parent. The two share those pixels, so a write to either is
+//! read in the other. Two pixmaps share pixels where one is a sub-pixmap of
+//! the other, or both are sub-pixmaps of one pixmap over rectangles that
+//! overlap; each function of two pixmaps says what it writes where they do.
+//!
+//! **Coordinates.** A pixel is at `x`, `y`, where `0`, `0` is the top left
+//! pixel, `x` grows to the right and `y` downward. A rectangle is its top
+//! left pixel, its width and its height. A width or a height below 0 is 0,
+//! and a rectangle of width 0 or of height 0 has no pixels: a function
+//! reads and writes nothing of it.
+//!
+//! **Bounds.** A coordinate is from -16777216 to 16777216, and a width or a
+//! height at most 16777216. A function given a coordinate outside that range
+//! faults, with the cause `a coordinate is beyond 16777216`. One given a
+//! larger width or height faults with `a width or height is beyond 16777216`.
+//! A scroll's amount and a rounded rectangle's radius have the same bounds,
+//! each with a cause of its own: `a scroll's amount is beyond 16777216` and
+//! `a radius is beyond 16777216`.
+//!
+//! A pixmap's bytes are its row's bytes times its height. A row's bytes are
+//! the pixmap's width times its format's bytes a pixel, rounded up to a
+//! multiple of 16, and a sub-pixmap's row is its parent's. `create` faults on
+//! a pixmap whose bytes reach 2 GiB, with the cause
+//! `the pixmap's bytes reach 2 GiB`.
+//!
+//! **The clip.** Each pixmap has a clip, a rectangle within it, which is
+//! the whole pixmap until `setClip` sets another. The parent's clip does
+//! not reach a sub-pixmap, nor a sub-pixmap's its parent.
+//! `putPixel`, `putPixels`, `fillArea`, `scale`, `copyArea` and the blends,
+//! `blendArea`, `fadeArea`, `shadowArea` and `operationArea`, write only
+//! within the target's clip; `copyArea` and the blends read only within
+//! the source's; and `getPixel` answers opaque black outside it. `fill`,
+//! `flip`, `copyTo`, `scroll`, `getPixels` and `subPixmap` do not read it.
+//! `scale` reads the source's clip, and what it writes from a source whose
+//! clip is not the whole pixmap is not stated: set the source's clip to the
+//! whole pixmap first.
+//!
+//! **Rectangles.** A rectangle that reaches outside what a function reads
+//! or writes is cut to the part within it, and each pixel that remains
+//! lands at its place.
+//!
+//! **Colors.** A `Color` is four channels from 0 to 255, alpha 255 being
+//! opaque. A function given a channel outside that range faults, with the
+//! cause `a channel of a Color is outside 0 to 255`.
+//!
+//! **Drawing.** `drawPoint`, `drawLine`, `drawRectangle`, `drawEllipse`,
+//! `drawRoundedRectangle`, `drawTriangle` and `drawPolygon` draw into a
+//! pixmap with a `Context`, which holds the colors, the styles and the
+//! widths they draw with, and which `Epx.Gc` makes, sets and reads. Each
+//! writes only within the clip, and its doc block names the keys of the
+//! context it reads. `Epx.Gc` says what a draw writes where another process
+//! sets a key meanwhile.
+//!
+//! **A call's cost.** A call runs on the host's scheduler until it ends, and
+//! nothing else runs on that scheduler meanwhile. Most calls end at once. One
+//! that touches each pixel of a large pixmap does not: `create`, `copy`,
+//! `fill`, `copyTo`, `flip`, `scroll`, `scale` and `toPpm`. Nor does one that
+//! touches each pixel of a large rectangle: `fillArea`, `getPixels`,
+//! `putPixels`, `copyArea` and the blends. `scale` of an 8192 by 8192 pixmap
+//! holds its scheduler for seconds. A line of width 1, and the edges of a
+//! triangle or a polygon of width 0 or 1 drawn with no fill, are traced whole,
+//! the part outside the pixmap among them. A line from corner to corner of the
+//! coordinates' bounds holds its scheduler for tens of milliseconds. A process
+//! killed during a call ends only when the call returns, and other processes'
+//! alarms and the program's end may wait for it.
+//!
+//! ## Examples
+//!
+//! A pixmap filled, a pixel set, and the pixel read back:
+//!
+//! ```ernest
+//! {
+//!     let pixmap = Epx.create(4, 3, Epx.Argb);
+//!     Epx.fill(pixmap, Epx.rgb(0, 0, 255));
+//!     Epx.putPixel(pixmap, 1, 2, Epx.rgb(255, 0, 0));
+//!     Epx.getPixel(pixmap, 1, 2)
+//! }
+//! // => Epx.Color(alpha = 255, red = 255, green = 0, blue = 0)
+//! ```
+//!
+//! A rectangle drawn on white with a border two pixels wide, and a pixel
+//! of its border beside one of its fill read back, the context's colors
+//! epx's defaults:
+//!
+//! ```ernest
+//! use Epx.Gc
+//!
+//! {
+//!     let pixmap = Epx.create(8, 8, Epx.Rgb);
+//!     Epx.fill(pixmap, Epx.rgb(255, 255, 255));
+//!     let context = Gc.create();
+//!     Gc.setBorderWidth(context, 2);
+//!     Epx.drawRectangle(pixmap, context, 1, 1, 6, 6);
+//!     Epx.getPixels(pixmap, 2, 3, 2, 1)
+//! }
+//! // => <<0, 0, 0, 255, 0, 0>>
+//! ```
+//!
+//! A picture written to a file as PPM, which an image viewer opens:
+//!
+//! ```ernest
+//! {
+//!     let pixmap = Epx.create(64, 64, Epx.Rgb);
+//!     Epx.fill(pixmap, Epx.rgb(255, 255, 255));
+//!     Fs.write(Path("white.ppm"), Epx.toPpm(pixmap), 5000)
+//! }
+//! ```
+//!
+//! ## See also
+//!
+//! `Epx.Gc` for the context the drawing functions draw with, `Epx.Window`
+//! for a window that shows a pixmap on the screen, and `Bytes` for the
+//! pixels held as a value.
+//!
+//! since 0.1.0
 
 //
 // Types
@@ -1231,10 +1235,12 @@ foreign fn rawDrawPoint(pixmap : Pixmap, context : Context, x : Int, y : Int) : 
 /// ### Examples
 ///
 /// ```ernest
+/// use Epx.Gc
+///
 /// {
 ///     let pixmap = Epx.create(4, 3, Epx.Rgb);
-///     let context = Epx.Gc.create();
-///     Epx.Gc.setLineWidth(context, 3);
+///     let context = Gc.create();
+///     Gc.setLineWidth(context, 3);
 ///     Epx.drawLine(pixmap, context, 1, 0, 1, 2);
 ///     Epx.getPixels(pixmap, 0, 1, 4, 1)
 /// }
@@ -1283,11 +1289,13 @@ foreign fn rawDrawLine(pixmap : Pixmap,
 /// pixel wide:
 ///
 /// ```ernest
+/// use Epx.Gc
+///
 /// {
 ///     let pixmap = Epx.create(3, 3, Epx.Rgb);
-///     let context = Epx.Gc.create();
-///     Epx.Gc.setFillStyle(context, None);
-///     Epx.Gc.setBorderColor(context, Epx.rgb(255, 255, 255));
+///     let context = Gc.create();
+///     Gc.setFillStyle(context, None);
+///     Gc.setBorderColor(context, Epx.rgb(255, 255, 255));
 ///     Epx.drawRectangle(pixmap, context, 0, 0, 3, 3);
 ///     Epx.getPixels(pixmap, 0, 1, 3, 1)
 /// }

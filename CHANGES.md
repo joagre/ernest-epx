@@ -2,11 +2,25 @@
 
 Each release's note, newest first, from the release after 0.2.0 on. Between releases the next release's section stands first, headed `## x.y.z, unreleased`, and each change writes its lines there in its commit; the release step dates the heading before its tag and copies the section to the release on GitHub, so that the note is written once (`docs/release.md`). In the repository, `docs/release.md` says what a section holds.
 
-## 0.6.1, unreleased
+## 0.7.0, unreleased
 
-- `make release` refuses first, and `make test` before its tests, in a checkout where git does not answer, each in its own sentence, `make release in a checkout asks git which files it tracks, and git did not answer`, where `make release` ended in the shell's `git: not found` and `make test` in the checker's words: README, *Building*, and the Makefile's head.
-- `make test` where a module is not laid out names `make format` after `ern format --check`'s lines, `make format lays out each module named above`: README, *Building*.
-- The README says that neither `ern unpack` nor `ern install` checks the machine the archive's NIF needs, and that elsewhere the host warns at the program's start that the NIF did not load: README, *Using it*.
+**Moving from 0.6.0.** What a program or an operator of 0.6.0 changes:
+
+- Ernest is installed anew, `ern 0.16.0`, the release `package.conf` names, and a program of `ern 0.15.0` changes as Ernest's own notes say, in the `CHANGES.md` installed under `share/doc/ernest/`: README, *Building*.
+- A checkout where `sudo make install` ran after `make` holds root's `ebin/` and `priv/` at its top, which removing both as root mends once: `make lib` now writes them only where they change, so the checkout's files stay yours: README, *Building*.
+
+The other changes, each where it is read:
+
+- `make test` refuses before its build, under `make -j` too, in a tree without `.git` or where git does not answer, where it refused once it had built the library, and `make release` refuses first where git does not answer, `make release in a checkout asks git which files it tracks, and git did not answer`, where it ended in the shell's `git: not found`: README, *Building*, and the Makefile's head.
+- `make test` where a module is not laid out names it with the command that lays it out, `ern format: src/epx.ern: not in the layout; ern format src/epx.ern lays it out`: README, *Building*.
+- `make lib` in a tree without `.git` whose `erl/epx` is empty, as GitHub's download of a tag leaves it, names `git clone --recursive`, where it named `git submodule update --init`, which needs a checkout: the Makefile's head.
+- `make test` runs the program it builds that depends on the library, which loads each of epx's Erlang modules through `lib/epx`, so that one missing from the top `ebin/`, or the NIF from the top `priv/`, fails it: the Makefile's head.
+- `make format` runs in an unpacked archive, where it named `tools/`, which the archive does not carry: README, *Building*.
+- *Building* says where an older `ern` stops, one from 0.14.0 on at `make lib`, and what `make format` does under an `ern` before 0.16.0, and its table lists `make lib`, `make format` and `make clean`: README, *Building*.
+- The README says that neither `ern unpack` nor `ern install` checks the machine the archive's NIF needs, and that elsewhere the host warns that the NIF did not load: README, *Using it*.
+- The README links the module pages at [ernest-lang.org/packages/ernest-epx/](https://ernest-lang.org/packages/ernest-epx/), where it linked `/projects/`: README, after its opening.
+- Where the library is installed, or is a package the program names, a run that gives epx's `ebin` by `--libs-dir` is refused, `both hold the application epx, and the host loads one`, as `ern 0.16.0` refuses it, where the pages named the refusal of the library's build alone: `Epx`'s page, README, *Using it*.
+- The examples name `Epx.Window` and `Epx.Gc` by a `use`, and so do the pages' examples that name one at more than one site, as Ernest's report §4.2 has it: each example's code, the pages of `Epx`, `Epx.Gc` and `Epx.Window`.
 
 ## 0.6.0, 2026-12-20
 

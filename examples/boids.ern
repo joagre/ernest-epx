@@ -79,6 +79,9 @@
 //         build/examples/boids.ppm show
 //
 
+use Epx.Gc
+use Epx.Window
+
 // A place or a velocity on the picture, in pixels and in pixels a step: `x`
 // grows to the right and `y` downward.
 type Vector = Vector(x : Float, y : Float)
@@ -184,7 +187,7 @@ export fn main() : Unit receiving FlockMsg =
         [name] ->
             write(name, flown(startingFlock, settlingSteps, emptySky(), emptySky()))
       | [name, "show"] -> {
-            let window = Epx.Window.open(0, 0, size, size);
+            let window = Window.open(0, 0, size, size);
             let me = self();
             let _ = spawn(fn() = reader(me));
             Io.println("press Enter to close");
@@ -233,11 +236,11 @@ fn animate(window : Epx.Window,
            startTime : Int,
            frame : Int) : Unit receiving FlockMsg = {
     draw(back, front, flock);
-    Epx.Window.show(window, back);
+    Window.show(window, back);
     receive {
         EnterPressed -> {
             write(name, back);
-            Epx.Window.close(window)
+            Window.close(window)
         }
       | after dueTime(startTime, frame + 1) - Clock.monotonic() ->
             animate(window, name, step(flock), back, front, startTime, frame + 1)
@@ -259,12 +262,12 @@ fn reader(to : Address(FlockMsg)) : Unit = {
 // boid of the flock, the leaders last and in their own color, drawn over the
 // pixmap with one context.
 fn draw(pixmap : Epx.Pixmap, last : Epx.Pixmap, flock : Flock) : Unit = {
-    let context = Epx.Gc.create();
+    let context = Gc.create();
     Epx.fill(pixmap, sky);
     Epx.fadeArea(last, pixmap, trailFade, 0, 0, 0, 0, size, size);
-    Epx.Gc.setFillColor(context, plumage);
+    Gc.setFillColor(context, plumage);
     List.forEach(flock.followers, fn(boid) = drawBoid(pixmap, context, boid));
-    Epx.Gc.setFillColor(context, leaderPlumage);
+    Gc.setFillColor(context, leaderPlumage);
     List.forEach(flock.leaders, fn(boid) = drawBoid(pixmap, context, boid))
 }
 

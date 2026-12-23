@@ -95,6 +95,8 @@
 //         build/examples/whitted.ppm 8 16 show
 //
 
+use Epx.Window
+
 // What the command line asks for: the file to write, the counts of workers
 // and of samples, and whether the window is shown.
 type Command = Command(name : String, workers : Int, samples : Int, shown : Bool)
@@ -264,7 +266,7 @@ export fn main() : Unit =
         Some(Command(shown = false) as command) ->
             render(command, None)
       | Some(command) -> {
-            let window = Epx.Window.open(0, 0, width, height);
+            let window = Window.open(0, 0, width, height);
             render(command, Some(window));
             closeOnEnter(window)
         }
@@ -364,14 +366,14 @@ fn renderRow(pixmap : Epx.Pixmap, window : Option(Epx.Window), samples : Int, y 
 // The `count` rows from `y` of the pixmap shown in the window, where there
 // is one.
 fn showRows(window : Option(Epx.Window), pixmap : Epx.Pixmap, y : Int, count : Int) : Unit =
-    Option.forEach(window, fn(shown) = Epx.Window.showArea(shown, pixmap, 0, y, width, count))
+    Option.forEach(window, fn(shown) = Window.showArea(shown, pixmap, 0, y, width, count))
 
 // The window left on the screen until a line, or the end of standard
 // input, is read, and then closed.
 fn closeOnEnter(window : Epx.Window) : Unit = {
     Io.println("press Enter to close");
     let _ = Io.readLine();
-    Epx.Window.close(window)
+    Window.close(window)
 }
 
 // The color as the pixel's three bytes in the format `Rgb`. A channel above

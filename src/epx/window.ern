@@ -1,126 +1,130 @@
-/// Windows on the screen, each showing a pixmap as it is drawn, over epx's
-/// windows and the backend that draws them.
-///
-/// Use it to watch a picture while a program draws it: a window shows a
-/// pixmap, or a rectangle of one, each time `show` or `showArea` is called.
-/// A picture to keep is made the bytes of a PPM file with `Epx.toPpm`, and
-/// written with `Fs.write`: a window keeps nothing once it is closed.
-///
-/// A program puts epx's `ebin` directory on its load path when it is run,
-/// as for `Epx`. `open` starts epx's application, which opens the backend
-/// epx chooses; where that backend shows no window, `open` faults.
-///
-/// **The backend.** epx chooses it, and the library does not. Where the
-/// environment variable `EPX_BACKEND` is set to the name of a backend epx was
-/// built with, in lower case, that backend is chosen. Any other value chooses
-/// `none`, the empty one and `X11` among them. On Linux epx is built with
-/// `x11`, `xcb`, `fb` and `none`, and with `wayland` where `pkg-config` finds
-/// Wayland's headers. Where `EPX_BACKEND` is not set, the backend is the first
-/// of these that holds:
-///
-/// - `x11` where `DISPLAY` is set;
-/// - `wayland` where `WAYLAND_DISPLAY` is set and epx was built with it;
-/// - `fb`, the framebuffer `/dev/fb0`, where neither `DISPLAY` nor
-///   `WAYLAND_DISPLAY` is set;
-/// - `none`.
-///
-/// `open` faults where epx cannot open the backend it chose: `x11` where
-/// `DISPLAY` names no X server, and `fb` where `/dev/fb0` cannot be opened. It
-/// faults too where epx opens `none`, which shows nothing. Under `xcb`, where
-/// no X server answers, `open` may crash the node, a defect of epx's, with no
-/// fault and nothing on standard error. What a window on the framebuffer or
-/// on `xcb` shows is not stated.
-///
-/// **A window's life.** A window lives while a process of its node holds it,
-/// and the host frees it and takes it off the screen once none does. A process
-/// that drops it and lives on lets it go at a collection of its own, which a
-/// process that waits does not run. A window still open when the program ends
-/// goes with the program. `close` takes it off the screen once the backend has
-/// drawn what was shown before it. It stays on the node that made it, and a
-/// call given one the host has freed faults as one given a freed pixmap does
-/// (`Epx`), with epx's function and `badarg` in the cause.
-///
-/// **Shown later.** `show` and `showArea` hand the rectangle to epx's backend
-/// and answer before it is on the screen. The backend draws the rectangles in
-/// the order it is given them, and reads the pixmap's pixels as it draws. A
-/// write made after `show` answered may be shown with it, and a write another
-/// process makes meanwhile may be seen half done. Any process that holds a
-/// window and a pixmap may show the one in the other.
-///
-/// **The first show.** A program makes a pixmap's first `show` from one
-/// process, and shows it from another only once that `show` has answered. Two
-/// processes that show one pixmap for its first time at once may fault the
-/// one that comes second, or have one of them leave the window as it was.
-///
-/// **No flicker.** The backend draws into a copy of the window kept off the
-/// screen, and puts the copy on the screen whole. So a picture shown a row at
-/// a time does not flicker, and a window covered and uncovered keeps its
-/// picture.
-///
-/// **The close button.** A window reads no key and no button, and its close
-/// button does nothing. epx sends its messages about a window to the process
-/// that made it. That process is the library's own, and it has ended by the
-/// time `open` answers. So no process takes what epx sends: a program receives
-/// as it would without a window, and closes the window with `close`.
-///
-/// **Bounds.** A window's coordinates are from -32767 to 32767, and its
-/// width and height from 1 to 32767, one below 1 being 1. The place and
-/// the size are asked of the window manager, which may put the window
-/// elsewhere or give it another size. A window keeps the size it was
-/// given: the window manager offers no resize. A window has no title, and
-/// a pixel's alpha is not shown.
-///
-/// **A call's cost.** A call answers at once, but for the first `open` of a
-/// node, which waits for epx's application to start. The backend copies the
-/// whole window to the screen for each rectangle shown, and rectangles shown
-/// faster than it draws them wait in its queue. A window's copy off the screen
-/// takes four bytes a pixel of the display's memory, and a window whose copy
-/// the display cannot allocate shows nothing.
-///
-/// **Trying it.** A window is shown only where there is a screen. No test of
-/// the library opens one that shows, and the examples below are tried by hand
-/// on a machine with a screen.
-///
-/// ## Examples
-///
-/// A pixmap filled and shown in a window of its size until Enter is
-/// pressed:
-///
-/// ```ernest
-/// {
-///     let pixmap = Epx.create(320, 200, Epx.Rgb);
-///     Epx.fill(pixmap, Epx.rgb(0, 96, 160));
-///     let window = Epx.Window.open(100, 100, 320, 200);
-///     Epx.Window.show(window, pixmap);
-///     Io.println("press Enter to close");
-///     let _ = Io.readLine();
-///     Epx.Window.close(window)
-/// }
-/// ```
-///
-/// A picture drawn and shown a row at a time, until Enter is pressed:
-///
-/// ```ernest
-/// {
-///     let pixmap = Epx.create(256, 256, Epx.Rgb);
-///     let window = Epx.Window.open(100, 100, 256, 256);
-///     Epx.Window.show(window, pixmap);
-///     List.forEach(List.range(0, 255), fn(y) = {
-///         Epx.fillArea(pixmap, 0, y, 256, 1, Epx.rgb(y, 0, 255 - y));
-///         Epx.Window.showArea(window, pixmap, 0, y, 256, 1)
-///     });
-///     Io.println("press Enter to close");
-///     let _ = Io.readLine();
-///     Epx.Window.close(window)
-/// }
-/// ```
-///
-/// ## See also
-///
-/// `Epx` for the type `Window` and the pixmaps a window shows, and
-/// `Epx.toPpm` for a picture kept as the bytes of a PPM file.
-///
-/// since 0.2.0
+//! Windows on the screen, each showing a pixmap as it is drawn, over epx's
+//! windows and the backend that draws them.
+//!
+//! Use it to watch a picture while a program draws it: a window shows a
+//! pixmap, or a rectangle of one, each time `show` or `showArea` is called.
+//! A picture to keep is made the bytes of a PPM file with `Epx.toPpm`, and
+//! written with `Fs.write`: a window keeps nothing once it is closed.
+//!
+//! A program puts epx's `ebin` directory on its load path when it is run,
+//! as for `Epx`. `open` starts epx's application, which opens the backend
+//! epx chooses; where that backend shows no window, `open` faults.
+//!
+//! **The backend.** epx chooses it, and the library does not. Where the
+//! environment variable `EPX_BACKEND` is set to the name of a backend epx was
+//! built with, in lower case, that backend is chosen. Any other value chooses
+//! `none`, the empty one and `X11` among them. On Linux epx is built with
+//! `x11`, `xcb`, `fb` and `none`, and with `wayland` where `pkg-config` finds
+//! Wayland's headers. Where `EPX_BACKEND` is not set, the backend is the first
+//! of these that holds:
+//!
+//! - `x11` where `DISPLAY` is set;
+//! - `wayland` where `WAYLAND_DISPLAY` is set and epx was built with it;
+//! - `fb`, the framebuffer `/dev/fb0`, where neither `DISPLAY` nor
+//!   `WAYLAND_DISPLAY` is set;
+//! - `none`.
+//!
+//! `open` faults where epx cannot open the backend it chose: `x11` where
+//! `DISPLAY` names no X server, and `fb` where `/dev/fb0` cannot be opened. It
+//! faults too where epx opens `none`, which shows nothing. Under `xcb`, where
+//! no X server answers, `open` may crash the node, a defect of epx's, with no
+//! fault and nothing on standard error. What a window on the framebuffer or
+//! on `xcb` shows is not stated.
+//!
+//! **A window's life.** A window lives while a process of its node holds it,
+//! and the host frees it and takes it off the screen once none does. A process
+//! that drops it and lives on lets it go at a collection of its own, which a
+//! process that waits does not run. A window still open when the program ends
+//! goes with the program. `close` takes it off the screen once the backend has
+//! drawn what was shown before it. It stays on the node that made it, and a
+//! call given one the host has freed faults as one given a freed pixmap does
+//! (`Epx`), with epx's function and `badarg` in the cause.
+//!
+//! **Shown later.** `show` and `showArea` hand the rectangle to epx's backend
+//! and answer before it is on the screen. The backend draws the rectangles in
+//! the order it is given them, and reads the pixmap's pixels as it draws. A
+//! write made after `show` answered may be shown with it, and a write another
+//! process makes meanwhile may be seen half done. Any process that holds a
+//! window and a pixmap may show the one in the other.
+//!
+//! **The first show.** A program makes a pixmap's first `show` from one
+//! process, and shows it from another only once that `show` has answered. Two
+//! processes that show one pixmap for its first time at once may fault the
+//! one that comes second, or have one of them leave the window as it was.
+//!
+//! **No flicker.** The backend draws into a copy of the window kept off the
+//! screen, and puts the copy on the screen whole. So a picture shown a row at
+//! a time does not flicker, and a window covered and uncovered keeps its
+//! picture.
+//!
+//! **The close button.** A window reads no key and no button, and its close
+//! button does nothing. epx sends its messages about a window to the process
+//! that made it. That process is the library's own, and it has ended by the
+//! time `open` answers. So no process takes what epx sends: a program receives
+//! as it would without a window, and closes the window with `close`.
+//!
+//! **Bounds.** A window's coordinates are from -32767 to 32767, and its
+//! width and height from 1 to 32767, one below 1 being 1. The place and
+//! the size are asked of the window manager, which may put the window
+//! elsewhere or give it another size. A window keeps the size it was
+//! given: the window manager offers no resize. A window has no title, and
+//! a pixel's alpha is not shown.
+//!
+//! **A call's cost.** A call answers at once, but for the first `open` of a
+//! node, which waits for epx's application to start. The backend copies the
+//! whole window to the screen for each rectangle shown, and rectangles shown
+//! faster than it draws them wait in its queue. A window's copy off the screen
+//! takes four bytes a pixel of the display's memory, and a window whose copy
+//! the display cannot allocate shows nothing.
+//!
+//! **Trying it.** A window is shown only where there is a screen. No test of
+//! the library opens one that shows, and the examples below are tried by hand
+//! on a machine with a screen.
+//!
+//! ## Examples
+//!
+//! A pixmap filled and shown in a window of its size until Enter is
+//! pressed:
+//!
+//! ```ernest
+//! use Epx.Window
+//!
+//! {
+//!     let pixmap = Epx.create(320, 200, Epx.Rgb);
+//!     Epx.fill(pixmap, Epx.rgb(0, 96, 160));
+//!     let window = Window.open(100, 100, 320, 200);
+//!     Window.show(window, pixmap);
+//!     Io.println("press Enter to close");
+//!     let _ = Io.readLine();
+//!     Window.close(window)
+//! }
+//! ```
+//!
+//! A picture drawn and shown a row at a time, until Enter is pressed:
+//!
+//! ```ernest
+//! use Epx.Window
+//!
+//! {
+//!     let pixmap = Epx.create(256, 256, Epx.Rgb);
+//!     let window = Window.open(100, 100, 256, 256);
+//!     Window.show(window, pixmap);
+//!     List.forEach(List.range(0, 255), fn(y) = {
+//!         Epx.fillArea(pixmap, 0, y, 256, 1, Epx.rgb(y, 0, 255 - y));
+//!         Window.showArea(window, pixmap, 0, y, 256, 1)
+//!     });
+//!     Io.println("press Enter to close");
+//!     let _ = Io.readLine();
+//!     Window.close(window)
+//! }
+//! ```
+//!
+//! ## See also
+//!
+//! `Epx` for the type `Window` and the pixmaps a window shows, and
+//! `Epx.toPpm` for a picture kept as the bytes of a PPM file.
+//!
+//! since 0.2.0
 
 //
 // Types
@@ -236,7 +240,9 @@ foreign fn rawAdjustSize(window : Epx.Window, parameters : List(#(Foreign.Term, 
 /// ### Examples
 ///
 /// ```ernest
-/// Epx.Window.close(Epx.Window.open(100, 100, 400, 300))
+/// use Epx.Window
+///
+/// Window.close(Window.open(100, 100, 400, 300))
 /// ```
 export fn close(window : Epx.Window) : Unit =
     // Unmapped and not detached, so that a `show` after `close` is taken
@@ -271,13 +277,15 @@ foreign fn rawAdjust(window : Epx.Window, parameters : List(#(Foreign.Term, Bool
 /// ### Examples
 ///
 /// ```ernest
+/// use Epx.Window
+///
 /// {
 ///     let pixmap = Epx.create(400, 300, Epx.Rgb);
 ///     Epx.fill(pixmap, Epx.rgb(255, 255, 255));
-///     let window = Epx.Window.open(100, 100, 400, 300);
-///     Epx.Window.show(window, pixmap);
+///     let window = Window.open(100, 100, 400, 300);
+///     Window.show(window, pixmap);
 ///     let _ = Io.readLine();
-///     Epx.Window.close(window)
+///     Window.close(window)
 /// }
 /// ```
 export fn show(window : Epx.Window, pixmap : Epx.Pixmap) : Unit =
@@ -306,13 +314,15 @@ export fn show(window : Epx.Window, pixmap : Epx.Pixmap) : Unit =
 /// ### Examples
 ///
 /// ```ernest
+/// use Epx.Window
+///
 /// {
 ///     let pixmap = Epx.create(400, 300, Epx.Rgb);
-///     let window = Epx.Window.open(100, 100, 400, 300);
+///     let window = Window.open(100, 100, 400, 300);
 ///     Epx.fillArea(pixmap, 0, 10, 400, 1, Epx.rgb(0, 96, 160));
-///     Epx.Window.showArea(window, pixmap, 0, 10, 400, 1);
+///     Window.showArea(window, pixmap, 0, 10, 400, 1);
 ///     let _ = Io.readLine();
-///     Epx.Window.close(window)
+///     Window.close(window)
 /// }
 /// ```
 export fn showArea(window : Epx.Window,

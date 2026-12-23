@@ -67,6 +67,8 @@
 //         build/examples/raytracer.ppm 8 show
 //
 
+use Epx.Window
+
 // A point or a direction in the scene: `x` grows to the right, `y` upward,
 // and `z` away from the eye.
 type Vector = Vector(x : Float, y : Float, z : Float)
@@ -202,7 +204,7 @@ export fn main() : Unit =
         Some(#(name, count, false)) ->
             render(name, count, None)
       | Some(#(name, count, true)) -> {
-            let window = Epx.Window.open(0, 0, width, height);
+            let window = Window.open(0, 0, width, height);
             render(name, count, Some(window));
             closeOnEnter(window)
         }
@@ -281,14 +283,14 @@ fn renderRow(pixmap : Epx.Pixmap, window : Option(Epx.Window), y : Int) : Unit =
 // The `count` rows from `y` of the pixmap shown in the window, where there
 // is one.
 fn showRows(window : Option(Epx.Window), pixmap : Epx.Pixmap, y : Int, count : Int) : Unit =
-    Option.forEach(window, fn(shown) = Epx.Window.showArea(shown, pixmap, 0, y, width, count))
+    Option.forEach(window, fn(shown) = Window.showArea(shown, pixmap, 0, y, width, count))
 
 // The window left on the screen until a line, or the end of standard
 // input, is read, and then closed.
 fn closeOnEnter(window : Epx.Window) : Unit = {
     Io.println("press Enter to close");
     let _ = Io.readLine();
-    Epx.Window.close(window)
+    Window.close(window)
 }
 
 // The color as the pixel's three bytes in the format `Rgb`. A channel above

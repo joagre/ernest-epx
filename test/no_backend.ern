@@ -11,10 +11,12 @@
 // it, and names `ern`, `build`, `erl` and this module's build from there.
 //
 
+use Epx.Window
+
 // The program run on each node: what `open` answered, a fault or a window
 // it then closed, as one value on a line, which the test compares.
 export fn opened() : Unit =
-    Io.println(Io.show(Process.run(fn() = Epx.Window.close(Epx.Window.open(0, 0, 1, 1)))))
+    Io.println(Io.show(Process.run(fn() = Window.close(Window.open(0, 0, 1, 1)))))
 
 //
 // The test

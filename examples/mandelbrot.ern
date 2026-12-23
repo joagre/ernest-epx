@@ -40,6 +40,8 @@
 //         build/examples/mandelbrot.ppm show
 //
 
+use Epx.Window
+
 // The picture's size in pixels, and the most steps a point is followed.
 let columns : Int = 300
 
@@ -64,9 +66,9 @@ export fn main() : Unit =
         [name] ->
             write(name, picture())
       | [name, "show"] -> {
-            let window = Epx.Window.open(0, 0, columns, rows);
+            let window = Window.open(0, 0, columns, rows);
             let pixmap = picture();
-            Epx.Window.show(window, pixmap);
+            Window.show(window, pixmap);
             write(name, pixmap);
             closeOnEnter(window)
         }
@@ -101,7 +103,7 @@ fn write(name : String, pixmap : Epx.Pixmap) : Unit =
 fn closeOnEnter(window : Epx.Window) : Unit = {
     Io.println("press Enter to close");
     let _ = Io.readLine();
-    Epx.Window.close(window)
+    Window.close(window)
 }
 
 fn draw(pixmap : Epx.Pixmap) : Unit =
