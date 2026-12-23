@@ -45,8 +45,9 @@
 //! three cases a draw may then write what neither value alone would draw:
 //!
 //! - a point blended in the color of one foreground by the alpha of the other;
-//! - no pixel at all, for an ellipse with no fill whose border's width it reads
-//!   first above 0 and then as 0, where either width alone draws a border;
+//! - no pixel at all, for an ellipse with no fill whose border's width the draw
+//!   reads first above 0 and then as 0, though either width alone draws a
+//!   border;
 //! - a row of a filled polygon, written as `Solid` writes it where the fill's
 //!   style is set to `None`.
 //!
@@ -109,8 +110,13 @@
 /// ```ernest
 /// use Epx.Gc
 ///
-/// Gc.lineStyle(Gc.create())
-/// // => Epx.Gc.Solid
+/// {
+///     let context = Gc.create();
+///     Gc.setBorderStyle(context, Gc.Blend);
+///     Gc.setFillStyle(context, None);
+///     #(Gc.lineStyle(context), Gc.borderStyle(context), Gc.fillStyle(context))
+/// }
+/// // => #(Epx.Gc.Solid, Epx.Gc.Blend, None)
 /// ```
 export type Style =
     /// The color written as it is, its alpha among its channels.

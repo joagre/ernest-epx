@@ -35,7 +35,7 @@ export fn main() : Unit receiving Foreign.Term = {
     match first {
         Some(message) when message == synced(made) ->
             Io.println("window B's synced came first: nothing epx sent of window A, which "
-                           <> "Window.open made, reached the probe")
+                           <> "Epx.Window.open made, reached the probe")
       | Some(message) ->
             fault(described(message, opened, made) <> " reached the probe before window B's synced")
       | None ->

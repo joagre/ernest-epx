@@ -3,8 +3,11 @@
 //!
 //! Use it to watch a picture while a program draws it: a window shows a
 //! pixmap, or a rectangle of one, each time `show` or `showArea` is called.
-//! A picture to keep is made the bytes of a PPM file with `Epx.toPpm`, and
-//! written with `Fs.write`: a window keeps nothing once it is closed.
+//! A window is a value of `Epx`'s type `Epx.Window`, which `open` answers;
+//! under `use Epx.Window`, which names this module, the type is still
+//! written `Epx.Window`. A picture to keep is made the bytes of a PPM file
+//! with `Epx.toPpm`, and written with `Fs.write`: a window keeps nothing
+//! once it is closed.
 //!
 //! A program puts epx's `ebin` directory on its load path when it is run,
 //! as for `Epx`. `open` starts epx's application, which opens the backend
@@ -13,10 +16,10 @@
 //! **The backend.** epx chooses it, and the library does not. Where the
 //! environment variable `EPX_BACKEND` is set to the name of a backend epx was
 //! built with, in lower case, that backend is chosen. Any other value chooses
-//! `none`, the empty one and `X11` among them. On Linux epx is built with
-//! `x11`, `xcb`, `fb` and `none`, and with `wayland` where `pkg-config` finds
-//! Wayland's headers. Where `EPX_BACKEND` is not set, the backend is the first
-//! of these that holds:
+//! `none`, among them the empty value and `X11` in capitals. On Linux epx is
+//! built with `x11`, `xcb`, `fb` and `none`, and with `wayland` where
+//! `pkg-config` finds Wayland's headers. Where `EPX_BACKEND` is not set, the
+//! backend is the first of these that holds:
 //!
 //! - `x11` where `DISPLAY` is set;
 //! - `wayland` where `WAYLAND_DISPLAY` is set and epx was built with it;
@@ -48,9 +51,10 @@
 //! window and a pixmap may show the one in the other.
 //!
 //! **The first show.** A program makes a pixmap's first `show` from one
-//! process, and shows it from another only once that `show` has answered. Two
-//! processes that show one pixmap for its first time at once may fault the
-//! one that comes second, or have one of them leave the window as it was.
+//! process. Another process shows that pixmap only once the first `show` has
+//! answered. Two processes that show one pixmap for its first time at once
+//! may fault the one that comes second, or have one of them leave the window
+//! as it was.
 //!
 //! **No flicker.** The backend draws into a copy of the window kept off the
 //! screen, and puts the copy on the screen whole. So a picture shown a row at
@@ -155,9 +159,9 @@ type OpenerMsg = Open(Reply(Epx.Window))
 /// `foreign function epx:window_attach/1 raised error:{no_backend,default}`,
 /// epx writing a warning report on standard error first. Faults where epx
 /// opens no backend that shows a window, with the cause
-/// `epx opened no backend that shows a window`. Standard error carries either
-/// of these two faults twice: the process of the library's own that makes the
-/// window faults first, and then the caller, whose line names that process as
+/// `epx opened no backend that shows a window`. Either of these two faults is
+/// written twice on standard error: first by the library's own process that
+/// makes the window, and then by the caller, whose line names that process as
 /// its callee.
 ///
 /// ### Examples
@@ -267,12 +271,12 @@ foreign fn rawAdjust(window : Epx.Window, parameters : List(#(Foreign.Term, Bool
 ///
 /// ### Errors
 ///
-/// Faults where two processes show one pixmap for its first time at once, in
-/// the one that comes second or, rarely, in neither, with epx's cause:
-/// `foreign function epx:pixmap_attach/1 raised error:badarg`. One of two such
-/// shows may instead leave the window as it was, with no fault. Faults on a
-/// pixmap that foreign code made wider or higher than 16777216, with the cause
-/// `a width or height is beyond 16777216`.
+/// Where two processes show one pixmap for its first time at once, the second
+/// of them faults, or, rarely, neither does. The fault's cause is epx's:
+/// `foreign function epx:pixmap_attach/1 raised error:badarg`. One of two
+/// such shows may instead leave the window as it was, with no fault. Faults
+/// on a pixmap that foreign code made wider or higher than 16777216, with the
+/// cause `a width or height is beyond 16777216`.
 ///
 /// ### Examples
 ///

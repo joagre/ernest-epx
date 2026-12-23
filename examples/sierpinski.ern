@@ -5,9 +5,9 @@
 // three triangles of half its size at its corners, the middle one left
 // empty, down to triangles of one pixel, each written with `putPixel`. The
 // pixmap is written to the file named on the command line as a PPM image,
-// which an image viewer opens. Run with no file, it says how it is called
-// and ends with status 2; a file it cannot write is reported on standard
-// error, and it ends with status 1.
+// which an image viewer opens. Run with no file, or with any word after it
+// but `show`, it says how it is called and ends with status 2; a file it
+// cannot write is reported on standard error, and it ends with status 1.
 //
 // With the word `show` after the file, it opens a window of the picture's
 // size and shows the gasket in it once it is drawn. It then writes the

@@ -14,11 +14,11 @@
 // trace their rows and write them into one pixmap. Once every worker has
 // ended, the pixmap is written to the file named on the command line as a
 // PPM image, which an image viewer opens. The second argument is the count
-// of workers, 1 where it is not given. Run with no file, or with a count
-// that is not a whole number above 0, it says how it is called and ends
-// with status 2. A worker that does not return ends the program with its
-// reason on standard error and status 1, and so does a file it cannot
-// write.
+// of workers, 1 where it is not given. Run with no file, with a count that
+// is not a whole number above 0, or with any word after the count but
+// `show`, it says how it is called and ends with status 2. A worker that
+// does not return ends the program with its reason on standard error and
+// status 1, and so does a file it cannot write.
 //
 // With the word `show` after the other arguments, it opens a window of the
 // picture's size and shows the empty picture in it before the workers

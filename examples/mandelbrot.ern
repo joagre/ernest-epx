@@ -5,9 +5,9 @@
 // steps its point takes to escape, black where it does not escape within
 // the steps counted. The pixels are written into a pixmap one by one and
 // the pixmap to the file named on the command line, as a PPM image, which
-// an image viewer opens. Run with no file, it says how it is called and
-// ends with status 2; a file it cannot write is reported on standard
-// error, and it ends with status 1.
+// an image viewer opens. Run with no file, or with any word after it but
+// `show`, it says how it is called and ends with status 2; a file it
+// cannot write is reported on standard error, and it ends with status 1.
 //
 // With the word `show` after the file, it opens a window of the picture's
 // size before it draws, shows the picture in it once drawn, writes the

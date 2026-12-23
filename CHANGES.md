@@ -20,7 +20,8 @@ The other changes, each where it is read:
 - The README says that neither `ern unpack` nor `ern install` checks the machine the archive's NIF needs, and that elsewhere the host warns that the NIF did not load: README, *Using it*.
 - The README links the module pages at [ernest-lang.org/packages/ernest-epx/](https://ernest-lang.org/packages/ernest-epx/), where it linked `/projects/`: README, after its opening.
 - Where the library is installed, or is a package the program names, a run that gives epx's `ebin` by `--libs-dir` is refused, `both hold the application epx, and the host loads one`, as `ern 0.16.0` refuses it, where the pages named the refusal of the library's build alone: `Epx`'s page, README, *Using it*.
-- The examples name `Epx.Window` and `Epx.Gc` by a `use`, and so do the pages' examples that name one at more than one site, as Ernest's report §4.2 has it: each example's code, the pages of `Epx`, `Epx.Gc` and `Epx.Window`.
+- The examples name `Epx.Window` and `Epx.Gc` by a `use`, and so do the pages' examples that name one at more than one site, as Ernest's report §4.2 has it, and `Epx.Window`'s page says that the type is still written `Epx.Window` under `use Epx.Window`: each example's code, the pages of `Epx`, `Epx.Gc` and `Epx.Window`.
+- The pages say that the host writes why epx's NIF did not load before the first call that faults for it, where they said it wrote it first, which read as before each such call: design §5, `Epx`'s page.
 
 ## 0.6.0, 2026-12-20
 

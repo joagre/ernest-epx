@@ -9,9 +9,10 @@
 // second's a thin line, smoothed by the style `Antialiased`. The time is
 // UTC, read from `Clock.now`, since the standard library reads no time
 // zone. The pixmap is written to the file named on the command line as a
-// PPM image, which an image viewer opens. Run with no file, it says how it
-// is called and ends with status 2; a file it cannot write is reported on
-// standard error, and it ends with status 1.
+// PPM image, which an image viewer opens. Run with no file, or with any
+// word after it but `show` or `live`, it says how it is called and ends
+// with status 2; a file it cannot write is reported on standard error, and
+// it ends with status 1.
 //
 // With the word `show` after the file, it opens a window of the picture's
 // size before it draws, shows the face in it once drawn, writes the file,
@@ -24,18 +25,18 @@
 // What to look at:
 //
 // - A context holds what a drawing function draws with (`Epx.Gc`'s page,
-//   *The keys*): `face`, `drawTick` and `drawSecondHand` set the fill, the
-//   border and the line of one context before each part they draw, and the
-//   drawing functions read them.
+//   *The keys*): `drawFace`, `drawTick` and `drawSecondHand` set the fill,
+//   the border and the line of one context before each part they draw, and
+//   the drawing functions read them.
 // - A context is changed in place, as a pixmap is (*In place and shared*):
-//   `face` sets the fill's color to the ink once the dial is drawn, and the
-//   hands and the cap drawn after it are filled in the ink.
+//   `drawFace` sets the fill's color to the ink once the dial is drawn, and
+//   the hands and the cap drawn after it are filled in the ink.
 // - A hand is a triangle and not a wide line: it tapers from its width at
 //   the center to a point at its tip, which a triangle draws
 //   (`Epx.drawTriangle`) and a line, one width from end to end, does not.
 // - `hours`, `minutes` and `seconds` take the time apart, and `pointAt`
 //   places a point on the dial: pure arithmetic beside the parts that act,
-//   `main`, `picture`, `draw`, `write`, `face`, `drawTick`, `drawHand`,
+//   `main`, `picture`, `draw`, `write`, `drawFace`, `drawTick`, `drawHand`,
 //   `drawSecondHand`, `closeOnEnter`, `live` and `reader`.
 // - `Epx.toPpm` makes the bytes of the file, and `Fs.write` writes them,
 //   its failure a value (report Appendix E.17).
@@ -119,7 +120,7 @@ fn picture(time : Int) : Epx.Pixmap = {
 // The face at the time drawn over the pixmap.
 fn draw(pixmap : Epx.Pixmap, time : Int) : Unit = {
     Epx.fill(pixmap, paper);
-    face(pixmap, Gc.create(), time)
+    drawFace(pixmap, Gc.create(), time)
 }
 
 // The face written to the file, or why it could not be, on standard error.
@@ -172,7 +173,7 @@ fn reader(to : Address(FaceMsg)) : Unit = {
 }
 
 // The dial, its ticks and its hands at the time, drawn with one context.
-fn face(pixmap : Epx.Pixmap, context : Epx.Context, time : Int) : Unit = {
+fn drawFace(pixmap : Epx.Pixmap, context : Epx.Context, time : Int) : Unit = {
     Gc.setFillColor(context, dial);
     Gc.setBorderColor(context, ink);
     Gc.setBorderWidth(context, 5);
