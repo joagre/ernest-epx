@@ -1110,3 +1110,7 @@ On the user's word `main` and the tag `v0.7.0` were pushed, and GitHub marks the
 ## The framebuffer kept
 
 *2026-12-23.* Matrix's review of its 0.4.0, on Epx 0.7.0, ran its demo with neither `DISPLAY` nor `WAYLAND_DISPLAY` set: `open` answered, nothing was seen, and the run ended with status 0. epx had opened the framebuffer, as §11 and `Epx.Window`'s page say, and as *The full review* kept it. On the user's word it stays as epx has it. A fault where epx falls to the framebuffer by default, `EPX_BACKEND=fb` asking for it, would refuse the path epx's rule gives a machine whose screen is the framebuffer, and the library cannot tell such a machine from a desktop without judging the backend (principle 1). Nothing changes.
+
+## No probe of a pixmap's size
+
+*2026-12-23.* epx's author tests no huge pixmap: his `huge_pixmap_test` asks for 65,536 by 65,536 and writes the pixel at 0, 100, or takes a refusal. The library's two bounds keep out what such a pixmap broke in epx: below 2 GiB every byte offset fits an `int`, and a coordinate up to 16,777,216 is exact as a float. Every function was tried at 2.29 GB and 4.42 GB at `3fdacef` (*The sentences for 3fdacef*), and a reading of epx's C from there to `1a7089a` finds no address computed another way. A probe of every function at the far end of a pixmap 16,777,216 high and of one 16,777,216 wide, run at each move of the pin, was weighed, and on the user's word none is kept.
