@@ -2,7 +2,9 @@
 
 Each release's note, newest first, from the release after 0.2.0 on. Between releases the next release's section stands first, headed `## x.y.z, unreleased`, and each change writes its lines there in its commit; the release step dates the heading before its tag and copies the section to the release on GitHub, so that the note is written once (`docs/release.md`). In the repository, `docs/release.md` says what a section holds.
 
-## 0.7.0, unreleased
+## 0.7.0, 2026-12-23
+
+The seventh release, built with `ern 0.16.0`, from Ernest's archive `ern-0.16.0.tar.gz`, where 0.6.0 was built with `ern 0.15.0`. The library's functions do what 0.6.0's did, and epx is pinned at its `1a7089a`, as in 0.6.0: what changes is the Ernest it is written for, how it is built and tested, and what its pages say.
 
 **Moving from 0.6.0.** What a program or an operator of 0.6.0 changes:
 
