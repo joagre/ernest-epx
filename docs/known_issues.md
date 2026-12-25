@@ -6,7 +6,7 @@ The lines stand under headings by what meets them, and a new line goes in its fa
 
 ## The repository's own tests and tools
 
-- **`tools/docs.ern` reads a table directly under a paragraph's line as the paragraph's text.** Ernest's `Markdown` begins a table only after a blank line or another block (report Appendix G.2), where GitHub draws one, so the table's words count toward the paragraph's 150 and, on a first reader's page, its last sentence's 35, and a path in it is reported at the paragraph's first line.
+- **Under `ern` 0.16.0, `tools/docs.ern` reads a table directly under a paragraph's line as the paragraph's text.** Ernest 0.16.0's `Markdown` begins a table only after a blank line or another block (report Appendix G.2), where GitHub draws one, as 0.16.1's does, so the table's words count toward the paragraph's 150 and, on a first reader's page, its last sentence's 35, and a path in it is reported at the paragraph's first line.
 - **`tools/docs.ern` reads a module's doc blocks by its lines, not by Ernest's tokens.** A line of a `/* ... */` comment between two `///` runs reads as code and ends the block, where Ernest joins the runs. A `///` or `//!` line inside a block comment, or inside a string that spans lines, is read as a doc line.
 
 ## What `make release` carries
@@ -17,7 +17,7 @@ The lines stand under headings by what meets them, and a new line goes in its fa
 
 ## A run by hand
 
-- **A run at the checkout's top without `--libs-dir erl` finds no `priv/` of epx's, where the checkout's directory is neither `epx` nor begins with `epx-`.** epx finds its `priv/` by its application's name alone, and the host takes the root package's directory's name, up to its first `-`, for the application's (report §11.9), so in the clone `ernest-epx` epx's on_load fails, and the run faults after the host's reports. Every target that runs at the checkout's top passes `--libs-dir erl`. epx stands under `erl/` as a submodule, so the line stays until epx's own repository falls back to the `priv/` beside its beam.
+- **A run at the checkout's top without `--libs-dir erl` finds no `priv/` of epx's, where the checkout's directory is neither `epx` nor begins with `epx-`.** epx finds its `priv/` by its application's name alone, and the host takes the root package's directory's name, up to its first `-`, for the application's (report §11.9), so in the clone `ernest-epx` epx's on_load fails, and the run faults after the host's warning. Every target that runs at the checkout's top passes `--libs-dir erl`. epx stands under `erl/` as a submodule, so the line stays until epx's own repository falls back to the `priv/` beside its beam.
 
 ## A pixmap that foreign code made
 
