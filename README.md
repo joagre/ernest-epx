@@ -79,7 +79,7 @@ A program's `package.conf` names it so, the digest being the one `epx-0.7.0.tar.
 
 ## Building
 
-It needs [Ernest](https://ernest-lang.org) on your `PATH`: `ern 0.16.0`, the release this repository's `package.conf` names, or a later one. Before Ernest's 1.0 a later release may refuse the library: use the release `package.conf` names until a release of the library names the later one. `ERN=path/to/ern make` names another `ern`, and its directory stands first on `PATH` for everything the build starts. In a checkout, `make test`, `make install` and `make release` need git too, and `make release` needs `sha256sum` and `strip`. The repository has an `erl/`, so it is cloned with `--recursive`.
+It needs [Ernest](https://ernest-lang.org) on your `PATH`: `ern 0.16.0`, the release this repository's `package.conf` names, or a later one. Before Ernest's 1.0 a later release may refuse the library: use the release `package.conf` names until a release of the library names the later one. `ERN=path/to/ern make` names another `ern`, and its directory stands first on `PATH` for everything the build starts. In a checkout, `make test`, `make install` and `make release` need git too, and `make release` needs `sha256sum` and `strip`. The repository has a submodule under `erl/`, so it is cloned with `--recursive`.
 
 Where only root may write, as under `/usr/local`, run `make` as yourself first, then `sudo env PATH="$PATH" make install`, so that nothing in the checkout is compiled again and its files stay yours. Run `make uninstall` as `sudo env PATH="$PATH" make uninstall`. `env PATH="$PATH"` gives root your `ern` and `erl`, which its own `PATH` may lack. Where you built with `ERN=path/to/ern`, each `sudo` line ends with the same `ERN=path/to/ern`.
 
@@ -116,7 +116,7 @@ On a machine without `pkg-config` it also prints `pkg-config: not found`, also e
 
 ## The documents
 
-In the repository, `docs/README.md` says what each document is. [`CHANGES.md`](CHANGES.md) says what each release changes, and what a program or an operator of the release before changes.
+In the repository, `docs/README.md` says what each document is. [`CHANGES.md`](CHANGES.md) says what each release changes, and what a user of the release before must change.
 
 The tests live in the modules they test, which `make test` runs. In the repository, `test/` holds two modules of tests run end to end with the checkout as their working directory, and `make test` runs them too. One runs on two nodes, and one where epx opens no backend that shows a window. `tools/` holds the checker of the documents, which `make test` runs last. [`examples/`](examples/README.md) holds programs that use the library, which `make examples` builds and runs, and which `make test` runs before its check of the documents.
 
