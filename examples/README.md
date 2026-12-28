@@ -46,7 +46,7 @@ Each is built with the library on the load path, `--load-path build`, and run wi
 ern run --load-path build examples/build/mandelbrot.erc build/examples/mandelbrot.ppm show
 ```
 
-Do not rename the archive's directory but to `epx`: epx finds its NIF by the name of the directory that holds its `ebin`.
+Keep the name of the archive's directory, or rename it to `epx` and to nothing else: epx finds its NIF by the name of the directory that holds its `ebin`.
 
 ## The pictures
 

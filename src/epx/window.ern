@@ -85,12 +85,13 @@
 //!
 //! **Bounds.** A window's coordinates are from -32767 to 32767, and its width
 //! and height from 1 to 32767, one below 1 being 1. The place and the size are
-//! asked of the window manager. It may give the window another size, and many
-//! put it where they choose, whatever `x` and `y` are. From its first `show`
-//! on, a window keeps its size: the window manager offers no resize. Before
-//! that it can be resized. Its first `show` then sets it back to the size it
-//! was given, and may leave it white until the next. So show a pixmap soon
-//! after `open`. A window has no title, and a pixel's alpha is not shown.
+//! asked of the window manager. Many put the window where they choose, whatever
+//! `x` and `y` are. Until its first `show`, a window may have another size than
+//! the one `open` asked, and can be resized. The first `show` sets it to the
+//! size asked, and from then on the window manager offers no resize. Where that
+//! `show` changes the size, the window may be white until the next one. So show
+//! a pixmap soon after `open`. A window has no title, and a pixel's alpha is
+//! not shown.
 //!
 //! **A call's cost.** A call answers at once, but for the first `open` of a
 //! node, which waits for epx's application to start. The backend copies the
@@ -158,10 +159,10 @@
 
 /// A new window on the screen at `x`, `y`, `width` pixels wide and `height`
 /// high, starting epx's application where it is not running. A width or a
-/// height below 1 is 1. The place and the size are asked of the window
-/// manager, which may put the window elsewhere or give it another size. The
-/// window keeps its size from its first `show` on. What the window shows
-/// where no pixmap was shown in it is not stated.
+/// height below 1 is 1. The place and the size are asked of the window manager,
+/// which may put the window elsewhere, and may give it another size until its
+/// first `show` sets the size asked. What the window shows where no pixmap was
+/// shown in it is not stated.
 ///
 /// ### Errors
 ///

@@ -84,7 +84,7 @@ The program's `package.conf` names the release's archive by its name, its versio
 }
 ```
 
-The digest is published beside the archive, and the first command below prints it. You download the archive to the program's `lib/` yourself, since `ern unpack` reads no network. `ern unpack` checks the digest and unpacks the archive there, `ern build` builds it before the program, and a run loads it with no option. With the module `main.ern` in the program's `src/`:
+The digest is published beside the archive, and the first `curl` below prints it. You download the archive to the program's `lib/` yourself, since `ern unpack` reads no network. `ern unpack` checks the digest and unpacks the archive there, `ern build` builds it before the program, and a run loads it with no option. With the module `main.ern` in the program's `src/`:
 
 ```
 mkdir -p lib
