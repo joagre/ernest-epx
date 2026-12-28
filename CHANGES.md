@@ -7,7 +7,15 @@ Each release's note, newest first, from the release after 0.2.0 on. Between rele
 **Moving from 0.7.0.** What a program or an operator of 0.7.0 changes:
 
 - Ernest is installed anew, `ern 0.17.0`, the release `package.conf` names, and a program of `ern 0.16.0` changes as Ernest's own notes say, in the `CHANGES.md` installed under `share/doc/ernest/`: README, *Building*.
-- Where root unpacked an earlier archive of the library with `tar`, its files can belong to another user of the machine: the user with the name the archive holds, or else with its number, 1000, or 1001 in 0.1.0's. For as long as the directory stands, that user can change the files, and root runs the changed files at the next `make` there. `ls -l` in the directory shows the owner. Where that is a user you would not let act as root, remove the directory, take the library out with `ern uninstall epx` where root installed it from there, and install this release. Nothing shows for certain whether a file was changed. Files that `ern unpack` wrote belong to the user who ran it, and need nothing.
+- Where root unpacked an earlier archive of the library with `tar`, another user of the machine may be able to change its files, and root runs the changed files at the next `make` there. The files belong to the user and the group with the names the archive holds, or else with its numbers: user 1000 and group 1001, or 1001 for both in 0.1.0's. The owner may write them, and so may each member of the group. What to do stands below. Files that `ern unpack` wrote belong to the user who ran it, and need nothing.
+
+**Where root unpacked an earlier archive.** `ls -l` in the directory shows the owner and the group. Where the owner, or any member of the group, is a user you would not let act as root:
+
+1. Run nothing in the directory, and remove it.
+2. Where root installed the library from there, take it out with `ern uninstall epx`.
+3. Install this release.
+
+Nothing shows for certain whether a file was changed.
 
 The other changes, each where it is read:
 
