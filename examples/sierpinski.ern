@@ -32,7 +32,8 @@
 //   its failure a value (report Appendix E.17).
 //
 // Run it from the repository's root once `make examples` has run,
-// and with the word `show` on a machine with a screen:
+// and with the word `show` on a machine with a screen. In an unpacked
+// archive leave out `--libs-dir erl`:
 //
 //     ern build --source-root examples --build-root examples/build --load-path build \
 //         examples/sierpinski.ern

@@ -1,11 +1,11 @@
 name: Defect
-description: The program breaks a rule its design states, or fails where it should not.
+description: The library breaks a rule its design states, or fails where it should not.
 body:
   - type: input
     id: version
     attributes:
       label: Version
-      description: The program's release, or its commit.
+      description: The library's release, or its commit.
       placeholder: 0.7.0
     validations:
       required: true
@@ -13,7 +13,7 @@ body:
     id: ern
     attributes:
       label: ern --version
-      description: What `ern --version` prints, and the OTP release Ernest runs on.
+      description: What `ern --version` prints, and the OTP release Ernest runs on, which `erl -noshell -eval 'io:put_chars(erlang:system_info(otp_release)), halt().'` prints.
       placeholder: ern 0.17.0, OTP 29
     validations:
       required: true
@@ -37,7 +37,7 @@ body:
     id: happened
     attributes:
       label: What happened
-      description: What the program did, with what it wrote.
+      description: What the library did, with what the program that uses it wrote.
     validations:
       required: true
   - type: textarea

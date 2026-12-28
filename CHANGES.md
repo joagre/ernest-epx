@@ -7,7 +7,7 @@ Each release's note, newest first, from the release after 0.2.0 on. Between rele
 **Moving from 0.7.0.** What a program or an operator of 0.7.0 changes:
 
 - Ernest is installed anew, `ern 0.17.0`, the release `package.conf` names, and a program of `ern 0.16.0` changes as Ernest's own notes say, in the `CHANGES.md` installed under `share/doc/ernest/`: README, *Building*.
-- Where root unpacked an earlier archive of the library with `tar`, another user of the machine may be able to change its files, and root runs the changed files at the next `make` there. The files belong to the user and the group with the names the archive holds, or else with its numbers: user 1000 and group 1001, or 1001 for both in 0.1.0's. The owner may write them, and so may each member of the group. What to do stands below. Files that `ern unpack` wrote belong to the user who ran it, and need nothing.
+- Where root unpacked an earlier archive of the library with `tar`, another user of the machine may be able to change its files. The next `make` that root runs there then runs what they changed, as root. The files belong to the user and the group with the names the archive holds, or else with its numbers: user 1000 and group 1001, or 1001 for both in 0.1.0's. The owner may write them, and so may each member of the group. What to do stands below. Files that `ern unpack` wrote belong to the user who ran it, and need nothing.
 
 **Where root unpacked an earlier archive.** `ls -l` in the directory shows the owner and the group. Where the owner, or any member of the group, is a user you would not let act as root:
 
@@ -26,9 +26,10 @@ The other changes, each where it is read:
 - The pages say what else they left out: where `scale` crashes the node, that a triangle with no fill writes each corner's pixel twice, what the end of the display does to a program, and that a node opens epx's backend once: `scale`, `drawTriangle`, and `Epx.Window`'s *The backend* and *The display*.
 - `make install` and `make uninstall` refuse a `DESTDIR`, as they refuse a `PREFIX`, since `ern install` writes into the installation of the `ern` that runs: the Makefile's head.
 - `make install` enters a library that every user may read, whatever mask the checkout was made under: the Makefile's `install`.
-- `make test`, `make install`, `make release` and `make format` refuse a checkout where git tracks a symbolic link, a submodule outside `erl/`, or a file under `src/`, `examples/` or `assets/` whose name holds a character the shell could read as its own: the Makefile's `listed`.
+- `make test`, `make install`, `make release` and `make format` refuse a checkout where git tracks a symbolic link, a submodule outside `erl/`, or a file under `src/`, `examples/` or `assets/` whose name holds a character the shell could read as its own. The refusal names the file: `docs/build.md`.
 - After this release, `VERSION` in a checkout between releases ends in `-dev`, and `make release` refuses there: README, *Building*.
-- The README says where to report a security hole: README, *The documents*.
+- The README says where to report a security hole, gives the commands for each way to use the library, and names Erlang's headers among what the build takes: README, *Using it*, *Building* and *The documents*.
+- The archive and the installation carry the notices of the code that epx holds and that is not its own: libschrift, whose notice every earlier archive lacks though its code stands in the NIF, Wings 3D and xdg-shell: `THIRD_PARTY_LICENSES`.
 
 ## 0.7.0, 2026-12-23
 
@@ -70,7 +71,7 @@ The other changes, each where it is read:
 - The README names the machines the archive's NIF loads on, Linux on x86-64 with glibc 2.33 or later and the X11 and xcb libraries, and says that elsewhere the library is built from a checkout, by `make install` or by `make release` for that machine: README, *Using it*.
 - In a checkout, `make` lays epx's compiled Erlang and its NIF out at the top, in `ebin/` and `priv/`, as the archive holds them, so that a checkout linked under a program's `lib/epx` loads epx, where its first call faulted with `no module epx on the load path`; `make clean` removes them. A run of a program under the checkout, started there without `--libs-dir erl`, then takes that `ebin/`, and unless the checkout's directory is `epx` or begins with `epx-`, its first call faults with `epx's on_load function failed` after the host's reports, where it faulted with `no module epx on the load path`: README, *Building*, and design §5.
 - The archive's NIF carries no debug information, which made up three quarters of its size, and neither it nor epx's modules name the directory that built them; `make release` needs `strip`: README, *Building*.
-- The README says where the module pages stand on Ernest's site, [ernest-lang.org/projects/ernest-epx/](https://ernest-lang.org/projects/ernest-epx/): README, after its opening.
+- The README says where the module pages stand on Ernest's site, [ernest-lang.org/projects/ernest-epx/](https://ernest-lang.org/packages/ernest-epx/): README, after its opening.
 - `make install` enters the library's license notices, `LICENSE` and `THIRD_PARTY_LICENSES`, into the installation with it, which `ern 0.15.0` copies with a package: README, *Using it*.
 - The pages say that a NIF the host cannot load faults the first call as a missing one does, with `epx's on_load function failed` in the cause, the host writing why first: design §5, `Epx`'s page.
 - The pages say how `toPpm` and `Epx.Window.show` fault on a pixmap that foreign code made: one wider or higher than 16777216 with `a width or height is beyond 16777216`, and for `toPpm` one in any format but `Rgb` whose copy in `Rgb` reaches 2 GiB with `the pixmap's bytes reach 2 GiB`. `toPpm`'s *Errors* names the pixels' bytes where the host cannot allocate them, where it named the file's, and says that a program out of memory for the file's bytes ends at once, as Ernest's report §10 has it, where it said a call faults there: design §5 and §12, `toPpm`, `Epx.Window.show`.

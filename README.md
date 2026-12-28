@@ -34,7 +34,7 @@ cd ernest-epx
 make examples
 ```
 
-`make examples` builds the library and every example and runs each, writing its picture to `build/examples/<program>.ppm`, which an image viewer opens. On a machine with a screen, the word `show` after the file shows the picture in a window as well. The ray tracers take their counts between the file and the word: the workers, and then for Whitted's spheres the samples a side. [`examples/README.md`](examples/README.md) gives that line for each.
+`make examples` builds the library and every example and runs each, writing its picture to `build/examples/<program>.ppm`, which an image viewer opens. On a machine with a screen, the word `show` after the file shows the picture in a window as well. The ray tracers take their counts between the file and `show`: the workers, and then for Whitted's spheres the samples a side. [`examples/README.md`](examples/README.md) gives that line for each.
 
 The window shows a pixmap on the screen, and nothing comes back from it: no key, no click and none of epx's other events reach the program. Epx is a library and not a program: a program adds it to its load path, as *Using it* says.
 
@@ -42,7 +42,11 @@ Its modules are `Epx`, over pixmaps and the drawing functions, `Epx.Gc`, over th
 
 ## Using it
 
-A program outside this repository puts the library's build on its load path when it is compiled and when it is run. When it is run, epx's `ebin` stands there too: `--libs-dir` names the directory that holds epx, and puts the `ebin` of each application in it on the load path. Below, `<repo>` stands for this repository's path once `make` has built it:
+A program outside this repository finds the library in one of three ways: by its load path, installed beside `ern`, or as a package that the program's `package.conf` names.
+
+### By the load path
+
+The program puts the library's build on its load path when it is compiled and when it is run. A run needs epx, the Erlang library this one stands over, too: `--libs-dir` names the directory that holds it. Below, `<repo>` stands for this repository's path once `make` has built it:
 
 ```
 ern build --load-path <repo>/build main.ern
@@ -51,17 +55,20 @@ ern run --load-path <repo>/build --libs-dir <repo>/erl main.erc
 
 `main.ern` is a module whose `export fn main() : Unit` is the program's entry point, as Ernest's guide has it. `examples/sierpinski.ern`, whose function stands above, is such a program whole: it draws into a pixmap and writes it to a file as a PPM image. Without the `export`, `ern run` refuses it: `Main.main is a function Main keeps private; an entry point is an exported fn of no parameters whose result is Unit`.
 
-`make install`, in a checkout or in the unpacked archive, builds the library and, by `ern install`, adds it to the installation of the `ern` that runs, with its manual pages and its license notices. A program with no `package.conf` of its own then loads it with no option, `ern build main.ern` and `ern run main.erc`. The two lines above are then refused, the first with `Epx is the package epx's` and the second with `both hold the application epx, and the host loads one`. `man Ernest.Epx.Gc` and the like read the pages where `man` reads Ernest's own, and `make uninstall` takes the library and its pages out.
+### Installed
 
-The archive `make release` writes is a package as Ernest's report §11.9 has one, and the published one is built on Linux on x86-64 with the NIF compiled there. `epx-<version>/` holds `package.conf`, `VERSION`, `src/` and `build/`, and epx's compiled Erlang in `ebin/`. Beside `ebin/` stands epx's NIF, `priv/epx_nif.so`, the one file of epx's `priv/` the library loads. A program names the archive by an entry of its own `package.conf`, with its name, its version, its URL and its digest, the checksum published with the release as `epx-<version>.tar.gz.sha256`. The program puts the archive under its `lib/`, where `ern unpack` unpacks it. `ern build` builds it, and a run loads it with no option. In the archive, `make examples` builds and runs the examples, with epx's `ebin` at the archive's top on the load path.
+`make install`, in a checkout or in the unpacked archive, builds the library and, by `ern install`, adds it to the installation of the `ern` that runs, with its manual pages and its license notices. `ern install epx-0.7.0.tar.gz` does the same with the release's archive, not unpacked. A program with no `package.conf` of its own then loads the library with no option:
 
-The archive's NIF loads on Linux on x86-64, with glibc 2.33 or later and the X11 and xcb libraries, on Debian and Ubuntu the packages `libx11-6` and `libxcb1`. Neither `ern unpack` nor `ern install` checks the machine. On any other machine, `ern unpack`, `ern build` and `ern install` succeed without a word. When the program runs, the host warns that the NIF did not load, and each call that reaches the C faults, the first once the host has warned. Where the C builds, a checkout of the release's tag serves that machine. There `make install` enters the library into the installation, or `make release` writes an archive for that machine, which a program names in its `package.conf` by that archive's own digest.
+```
+ern build main.ern
+ern run main.erc
+```
 
-`make release` writes the digest beside the archive. The program puts that archive under its `lib/`, and its entry leaves out the URL, since that archive is published nowhere; `ern unpack` fetches nothing, and unpacks what stands under `lib/`.
+Once the library is installed, the two commands of *By the load path* are refused, the first with `Epx is the package epx's` and the second with `both hold the application epx, and the host loads one`. `man Ernest.Epx.Gc` and the like read the pages where `man` reads Ernest's own, and `make uninstall` takes the library and its pages out.
 
-The archive of 0.7.0, published beside its tag with its checksum, is https://github.com/joagre/ernest-epx/releases/download/v0.7.0/epx-0.7.0.tar.gz, built with `ern 0.16.0`, the release its `package.conf` names. Before Ernest's 1.0 a later `ern` may refuse it, as *Building* says of the library.
+### As a package
 
-A program's `package.conf` names it so, the digest being the one `epx-0.7.0.tar.gz.sha256` holds beside the archive:
+The program's `package.conf` names the release's archive by its name, its version, its URL and its digest, the one that `epx-0.7.0.tar.gz.sha256` holds beside the archive:
 
 ```
 {
@@ -77,9 +84,29 @@ A program's `package.conf` names it so, the digest being the one `epx-0.7.0.tar.
 }
 ```
 
+You download the archive to the program's `lib/`. `ern unpack` then checks its digest and unpacks it there, `ern build` builds it before the program, and a run loads it with no option. With the module `main.ern` in the program's `src/`:
+
+```
+mkdir -p lib
+curl -L -o lib/epx-0.7.0.tar.gz https://github.com/joagre/ernest-epx/releases/download/v0.7.0/epx-0.7.0.tar.gz
+ern unpack
+ern build src
+ern run build/main.erc
+```
+
+The archive of 0.7.0, published beside its tag with its checksum, is https://github.com/joagre/ernest-epx/releases/download/v0.7.0/epx-0.7.0.tar.gz, built with `ern 0.16.0`, the release its `package.conf` names. Before Ernest's 1.0 a later `ern` may refuse it, as *Building* says of the library.
+
+The archive is a package as Ernest's report §11.9 has one. Its directory, `epx-<version>/`, holds `package.conf`, `VERSION`, `src/` and `build/`, and epx's compiled Erlang in `ebin/`. Beside `ebin/` stands epx's NIF, `priv/epx_nif.so`, the one file of epx's `priv/` the library loads. There `make examples` builds and runs the examples, with epx's `ebin` at the archive's top on the load path.
+
+### The machines the archive serves
+
+The published archive is built on Linux on x86-64 with the NIF compiled there. That NIF loads on Linux on x86-64, with glibc 2.33 or later and the X11 and xcb libraries, on Debian and Ubuntu the packages `libx11-6` and `libxcb1`. Neither `ern unpack` nor `ern install` checks the machine. On any other machine, `ern unpack`, `ern build` and `ern install` succeed without a word. When the program runs there, the host warns that the NIF did not load, and each call that reaches the C faults.
+
+Where epx's C builds, a checkout of the release's tag serves another machine. `make install` there enters the library into the installation. Or `make release` there writes an archive for that machine, `build/epx-<version>.tar.gz`, and its digest beside it. You copy that archive to the program's `lib/`. The program's entry then names that archive's digest and leaves out the URL, since the archive is published nowhere.
+
 ## Building
 
-It needs [Ernest](https://ernest-lang.org) on your `PATH`: `ern 0.17.0`, the release this repository's `package.conf` names, or a later one. Before Ernest's 1.0 a later release may refuse the library: use the release `package.conf` names until a release of the library names the later one. `ERN=path/to/ern make` names another `ern`, and its directory stands first on `PATH` for everything the build starts. In a checkout, `make test`, `make install` and `make release` need git too, and `make release` needs `sha256sum` and `strip`. The repository has a submodule under `erl/`, so it is cloned with `--recursive`.
+It needs [Ernest](https://ernest-lang.org) on your `PATH`: `ern 0.17.0`, the release this repository's `package.conf` names, or a later one. Before Ernest's 1.0 a later release may refuse the library: use the release `package.conf` names until a release of the library names the later one. `ERN=path/to/ern make` names another `ern`, and its directory stands first on `PATH` for everything the build starts. In a checkout, `make test`, `make format`, `make install` and `make release` need git too, and `make release` needs `sha256sum` and `strip`. The repository has a submodule under `erl/`, so it is cloned with `--recursive`.
 
 Where only root may write, as under `/usr/local`, run `make` as yourself first, then `sudo env PATH="$PATH" make install`, so that nothing in the checkout is compiled again and its files stay yours. Run `make uninstall` as `sudo env PATH="$PATH" make uninstall`. `env PATH="$PATH"` gives root your `ern` and `erl`, which its own `PATH` may lack. Where you built with `ERN=path/to/ern`, each `sudo` line ends with the same `ERN=path/to/ern`.
 
@@ -88,14 +115,13 @@ make            # builds: epx under erl/ by its own make, then the library compi
 make lib        # lib/ filled by ern unpack, and each Erlang application ERL_DEPS names built by its
                 # own make
 make test       # in a checkout: the check of the layout, every module's tests, test/ and the examples
-                # where they exist, a build of a program that depends on this one, and the check
-                # of the documents
+                # where they exist, a build and a run of a program that depends on this one, and
+                # the check of the documents
 make examples   # each program of examples/ built and run, what it writes under build/examples/
 make doc        # the module pages under build/doc/, and the manual pages under build/man/man3/
 make format     # lays every module out, as make test checks
-make probe      # in a checkout, on a display, once erl/epx is moved to another commit
-                # of epx's: checks that no message epx sends about a window reaches
-                # the program that opened it (docs/design.md §11)
+make probe      # in a checkout, on a display: the maintainer's check that no message epx sends
+                # about a window reaches the program that opened it (docs/design.md §11)
 make release    # in a checkout: make test, then the archive, build/epx-VERSION.tar.gz, and its
                 # checksum beside it; needs an ern from a release, not a development build, and every
                 # change committed
@@ -111,18 +137,22 @@ In a checkout between releases, `VERSION` names the release the checkout works t
 
 `make release` carries the packages under `lib/` and what is built under `erl/` as they stand. It does not check that each package there is one `package.conf` names, or that git tracks each source under `erl/`. An archive to publish is therefore made in a fresh clone.
 
-epx is a git submodule under `erl/`, which `make lib` builds there by its own `make`, its NIF among it. The tests and the examples take its `ebin` and `priv` by `--libs-dir erl`. A program under the checkout, run from the checkout's top without that option, takes instead the `ebin/` that `make lib` lays out at the top. It finds epx's NIF there only where the checkout's directory is `epx` or begins with `epx-`, so not in the `ernest-epx` that `git clone` makes. There a call faults with `epx's on_load function failed`, once the host has written why. `lib/` holds the packages `package.conf` names, and it names none. epx's NIF needs a C compiler and the X11 and xcb headers, on Debian and Ubuntu the packages `gcc`, `libx11-dev` and `libxcb1-dev`. epx's own `make` may print warnings from its C and Erlang sources, which are expected.
+epx is a git submodule under `erl/`, which `make lib` builds there by its own `make`, its NIF among it. That takes Erlang's compiler and its C headers, a C compiler, and the X11 and xcb headers. On Debian and Ubuntu these are the packages `make`, `gcc`, `libx11-dev` and `libxcb1-dev`, and `erlang-dev` where Erlang itself is from the packages. An Erlang built from source has its headers with it.
 
-On a machine without `pkg-config` it also prints `pkg-config: not found`, also expected: epx then builds no Wayland backend, which it builds only where `pkg-config` finds Wayland's headers. The module pages are CommonMark, and the manual pages roff. `make clean` also removes the archive `make release` wrote, and the `ebin/` and `priv/` that `make lib` laid out at the top from `erl/`. It leaves what epx's own `make` built under `erl/`.
+epx's own `make` may print warnings from its C and Erlang sources, which are expected. On a machine without `pkg-config` it also prints `pkg-config: not found`, also expected: epx then builds no Wayland backend. It builds one only where `pkg-config` finds Wayland's headers and `wayland-scanner` is on `PATH`.
+
+The tests and the examples take epx's `ebin` and `priv` by `--libs-dir erl`. Without that option, a program under the checkout that is run from the checkout's top takes the `ebin/` that `make lib` lays out there, and epx looks for its NIF by the name of the directory that holds it. It finds the NIF where that directory is `epx` or begins with `epx-`, and not in the `ernest-epx` that `git clone` makes. There a call faults with `epx's on_load function failed`, once the host has written why.
+
+`lib/` holds the packages `package.conf` names, and it names none. The module pages are CommonMark, and the manual pages roff. `make clean` also removes the archive `make release` wrote, and the `ebin/` and `priv/` that `make lib` laid out at the top from `erl/`. It leaves what epx's own `make` built under `erl/`.
 
 ## The documents
 
 In the repository, `docs/README.md` says what each document is. [`CHANGES.md`](CHANGES.md) says what each release changes, and what a user of the release before must change.
 
-The tests live in the modules they test, which `make test` runs. In the repository, `test/` holds two modules of tests run end to end with the checkout as their working directory, and `make test` runs them too. One runs on two nodes, and one where epx opens no backend that shows a window. `tools/` holds the checker of the documents, which `make test` runs last. [`examples/`](examples/README.md) holds programs that use the library, which `make examples` builds and runs, and which `make test` runs before its check of the documents.
+The tests live in the modules they test, which `make test` runs. In the repository, `test/` holds two modules of tests that run programs end to end, with the checkout as their working directory, and `make test` runs them too. `two_nodes.ern` runs a program on two nodes. `no_backend.ern` opens a window where epx has no backend that shows one. `tools/` holds the checker of the documents, which `make test` runs last. [`examples/`](examples/README.md) holds programs that use the library, which `make examples` builds and runs, and which `make test` runs before its check of the documents.
 
 Report a security hole privately, through the *Security* tab of [the repository](https://github.com/joagre/ernest-epx), *Report a vulnerability*, and not in an issue.
 
 ## License
 
-Epx is released under the Zero-Clause BSD license, 0BSD, the terms in [`LICENSE`](LICENSE). epx itself is under the MIT license, carried with its notice in [`THIRD_PARTY_LICENSES`](THIRD_PARTY_LICENSES).
+Epx is released under the Zero-Clause BSD license, 0BSD, the terms in [`LICENSE`](LICENSE). epx itself is under the MIT license. [`THIRD_PARTY_LICENSES`](THIRD_PARTY_LICENSES) carries its notice, and those of the code epx holds that is not its own.

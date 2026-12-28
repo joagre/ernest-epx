@@ -1,13 +1,13 @@
 //! Windows on the screen, each showing a pixmap as it is drawn, over epx's
 //! windows and the backend that draws them.
 //!
-//! Use it to watch a picture while a program draws it: a window shows a
-//! pixmap, or a rectangle of one, each time `show` or `showArea` is called.
-//! A window is a value of `Epx`'s type `Epx.Window`, which `open` answers.
-//! Under `use Epx.Window`, `Window` names that type where a type is written,
-//! `window : Window`, and this module before a function, `Window.show`. A
-//! picture to keep is made the bytes of a PPM file with `Epx.toPpm`, and
-//! written with `Fs.write`: a window keeps nothing once it is closed.
+//! Use it to watch a picture while a program draws it: a window shows a pixmap,
+//! or a rectangle of one, each time `show` or `showArea` is called. A window is
+//! a value of `Epx`'s type `Epx.Window`, which `open` answers. Under
+//! `use Epx.Window`, the type is written `Window`, as in `window : Window`, and
+//! a function of this module as in `Window.show`. A picture to keep is made the
+//! bytes of a PPM file with `Epx.toPpm`, and written with `Fs.write`: a window
+//! keeps nothing once it is closed.
 //!
 //! A program puts epx's `ebin` directory on its load path when it is run,
 //! as for `Epx`. `open` starts epx's application, which opens the backend
@@ -58,11 +58,10 @@
 //! process makes meanwhile may be seen half done. Any process that holds a
 //! window and a pixmap may show the one in the other.
 //!
-//! **The first show.** Two processes that show one pixmap for its first time
-//! at once may fault the one that comes second, or have one of them leave
-//! the window as it was. So a program makes a pixmap's first `show` from one
-//! process, and has another process show it only once that `show` has
-//! answered.
+//! **The first show.** Where two processes show one pixmap for its first time
+//! at once, the second may fault, or the `show` of one may leave its window as
+//! it was. So a program makes a pixmap's first `show` from one process, and has
+//! another process show it only once that `show` has answered.
 //!
 //! **No flicker.** The backend draws into a copy of the window kept off the
 //! screen, and puts the copy on the screen whole. So a picture shown a row at

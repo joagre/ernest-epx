@@ -21,12 +21,11 @@
 // color is the average of a square of rays, as many a side as the count,
 // 256 for 16, through points jittered within it. Each of those rays,
 // wherever it meets a surface, draws one point of the light's disc for its
-// shadow and, on the floor, one direction
-// scattered about the mirrored one for its reflection, so that over the
-// rays of a pixel its shadows come out soft and the floor's reflection
-// glossy, and no ray branches into many for them. With 1 sample a pixel
-// has one ray, through its middle, a shadow is cast from the disc's
-// center, and the floor is a mirror.
+// shadow and, on the floor, one direction scattered about the mirrored one
+// for its reflection, so that over the rays of a pixel its shadows come out
+// soft and the floor's reflection glossy, and no ray branches into many for
+// them. With 1 sample a pixel has one ray, through its middle, a shadow is
+// cast from the disc's center, and the floor is a mirror.
 //
 // The rows are shared out in turn among workers, processes that each
 // trace their rows and write them into one pixmap. Once every worker has
@@ -81,9 +80,10 @@
 // Run it from the repository's root once `make examples` has run,
 // with sixteen samples a side on one worker and on eight, compare the
 // times the shell gives and the two pictures, and watch the eight workers
-// fill the window on a machine with a screen. On a laptop of four cores the
-// sixteen-sample runs take about 12 minutes on one worker and 5 on eight,
-// the eight spending 37 minutes of processor time:
+// fill the window on a machine with a screen. On a laptop of four cores, in
+// 2026-10, the sixteen-sample runs took about 12 minutes on one worker and
+// 5 on eight, the eight spending 37 minutes of processor time. In an unpacked archive
+// leave out `--libs-dir erl`:
 //
 //     ern build --source-root examples --build-root examples/build --load-path build \
 //         examples/whitted.ern
@@ -214,9 +214,10 @@ let rightward : Vector = Vector(x = 1.0, y = 0.0, z = 0.0)
 let spacing : Float = 0.85 / Int.toFloat(height)
 
 // The light, a level disc of that center and radius above the spheres, to
-// their left and behind them, and how its light falls: the ambient part on every point,
-// the diffuse part on a point it reaches by Lambert's law, and the white
-// highlight's strength and how tight it is, each toward the disc's center.
+// their left and behind them, and how its light falls: the ambient part on
+// every point, the diffuse part on a point it reaches by Lambert's law, and
+// the white highlight's strength and how tight it is, each toward the disc's
+// center.
 let light : Vector = Vector(x = -5.0, y = 4.5, z = 3.0)
 
 let lightRadius : Float = 1.0
@@ -320,7 +321,7 @@ fn render(command : Command, window : Option(Window)) : Unit = {
     let ended =
         Process.runEach(List.range(0, count - 1),
                         fn(index) = renderRows(pixmap, window, command.samples, index, count));
-    List.forEach(ended, fn(outcome) = match outcome {
+    match List.tryForEach(ended, fn(outcome) = outcome) {
         Right(_) ->
             Unit
       | Left(reason) -> {
@@ -328,7 +329,7 @@ fn render(command : Command, window : Option(Window)) : Unit = {
             Io.printlnError("whitted: a worker ended: \{reasonText}");
             Os.exit(1)
         }
-    });
+    };
     match Fs.write(Path(command.name), Epx.toPpm(pixmap), 5000) {
         Right(_) ->
             Unit

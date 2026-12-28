@@ -7,8 +7,8 @@
 // it reaches the program. The probe opens window A by `open`, makes window B
 // in its own process, asks epx for a sync of A and then of B, and takes the
 // first message that reaches it: B's synced passes, and anything else faults
-// with what it was. It takes no arguments and runs on a display, as make
-// probe runs it.
+// with it and with the two windows, as the host writes them. It takes no
+// arguments and runs on a display, as make probe runs it.
 //
 
 use Epx.Window
@@ -36,8 +36,13 @@ export fn main() : Unit receiving Foreign.Term = {
         Some(message) when message == synced(made) ->
             Io.println("window B's synced came first: nothing epx sent of window A, which "
                            <> "Epx.Window.open made, reached the probe")
-      | Some(message) ->
-            fault(described(message, opened, made) <> " reached the probe before window B's synced")
+      | Some(message) -> {
+            let arrived = Io.show(message);
+            let windowA = Io.show(opened);
+            let windowB = Io.show(made);
+            fault("\{arrived} reached the probe before window B's synced; window A is \{windowA} "
+                      <> "and window B \{windowB}")
+        }
       | None ->
             fault("window B's synced did not come within 10000 ms")
     }
@@ -53,36 +58,7 @@ fn madeHere(x : Int, y : Int, width : Int, height : Int) : Window receiving Fore
 
 // The message epx sends the window's maker in answer to its sync.
 fn synced(window : Window) : Foreign.Term =
-    Foreign.term(#(epxEvent, window, Foreign.atom("synced")))
-
-let epxEvent : Foreign.Term = Foreign.atom("epx_event")
-
-// What arrived, in words: an epx event by its window, A, B or another, and
-// the event as the host writes it, and any other message as the host writes
-// it.
-fn described(message : Foreign.Term, opened : Window, made : Window) : String =
-    match eventOf(message) {
-        Some(#(window, event)) -> windowName(window, opened, made) <> "'s " <> Io.show(event)
-      | None -> Io.show(message)
-    }
-
-// The window and the event of an epx event, `{epx_event, Window, Event}`.
-fn eventOf(message : Foreign.Term) : Option(#(Foreign.Term, Foreign.Term)) =
-    if rawIsTuple(message) then eventIn(rawElements(message)) else None
-
-fn eventIn(elements : List(Foreign.Term)) : Option(#(Foreign.Term, Foreign.Term)) =
-    match elements {
-        [tag, window, event] when tag == epxEvent -> Some(#(window, event))
-      | _ -> None
-    }
-
-fn windowName(window : Foreign.Term, opened : Window, made : Window) : String =
-    if window == Foreign.term(opened) then
-        "window A"
-    else if window == Foreign.term(made) then
-        "window B"
-    else
-        "the window " <> Io.show(window)
+    Foreign.term(#(Foreign.atom("epx_event"), window, Foreign.atom("synced")))
 
 // Each has epx deliver into the mailbox of the window's maker, the probe's
 // for window B (report §4.7): `window_create/4` makes its caller the maker,
@@ -96,9 +72,3 @@ foreign fn rawAttach(window : Window) : Unit receiving Foreign.Term =
 
 foreign fn rawSync(window : Window) : Unit receiving Foreign.Term =
     "epx:window_sync/1"
-
-foreign fn rawIsTuple(term : Foreign.Term) : Bool =
-    "erlang:is_tuple/1"
-
-foreign fn rawElements(tuple : Foreign.Term) : List(Foreign.Term) =
-    "erlang:tuple_to_list/1"

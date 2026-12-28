@@ -332,7 +332,7 @@ fn succeeded(arguments : List(String)) : Either(String, String) = {
 // first.
 fn removedTree(path : Path) : Either(Io.Error, Unit) = {
     let entries <- Fs.list(path, 5000);
-    let _ <- List.tryMap(entries, fn(entry) = match entry.kind {
+    let _ <- List.tryForEach(entries, fn(entry) = match entry.kind {
         Fs.Directory -> removedTree(entry.path)
       | _ -> Fs.remove(entry.path, 5000)
     });

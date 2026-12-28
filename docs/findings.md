@@ -2,33 +2,9 @@
 
 The full review of 2026-12-28, at `9563339`, on Ernest 0.17.1 with epx at `1a7089a`. K, C, D and W read it, each its whole area, W on a headless display. S did not run, since nothing reads outside input. Each line gives a verdict, and leaves when its work is done, dropped, planned or a known issue. The readers' whole lists stand below the lines.
 
-## To fix, code and tests, by an agent
+## At the release's commit
 
-- **C15**: the probe's 32 lines that word a failure.
-- **C16, K8**: the examples' and `test/`'s smaller things, and the run line that an unpacked archive refuses.
-
-## To fix, the design and the pages, by the session
-
-- **K23 to K31, K34 to K36, K43**: sentences of the three pages read twice, and what `==` and `Io.show` say of a pixmap.
-
-## To fix, the other documents, by the session
-
-- **D2**: `THIRD_PARTY_LICENSES` lacks libschrift's notice, which the NIF needs, and the source of `epx_lzw` is looked up. **D12**: its sentence on `priv/`.
-- **D7, D18, K3, K7, K14 to K20, K22, K44, D21**: the README.
-- **D8, K21**: the design owns when the probe runs, and the README's row points there. **D9**: two examples end without Enter.
-- **D10**: epx's own Makefile sets `CC`, so the strip alone keeps the checkout's path out of the NIF.
-- **D13, K41, K42**: `CHANGES.md`. **D14**: the plan's review is dated and its table takes 0.5.0 to 0.7.0.
-- **D19, D20, D22, K37 to K40**: the defect's form, `assets/README.md` and `examples/README.md`.
 - **K5, K13**: sentences that go with the release's commit, as the plan says.
-
-## Ernest's, each searched on its tracker before it is filed
-
-- **C19 to C24, K48 to K54, D23.** K2 is ernest-language/ernest#156 already.
-
-## The template's
-
-- **D10**: the Makefile's head says that the C under `erl/` names no path, which is not so where an application's own Makefile sets `CC`.
-- **K11**: with no `ern` on `PATH`, make says `ern: No such file or directory` and not what to install.
 
 ## Dropped
 
@@ -42,9 +18,17 @@ The full review of 2026-12-28, at `9563339`, on Ernest 0.17.1 with epx at `1a708
 - **K12**: the note names the directories this library has.
 - **K32, K33, K46, K47**: names decided, a hint the page gives in *In place and shared*, and a message of the host's.
 - **K55**: no finding.
+- **C19, C22, C23's first**: Ernest's 13, 34 and 59, and 14, answered. **C20**: Ernest's guide teaches the pair. **C21, C24**: the declaration is the check, and a `foreign fn` is trusted, as the report says.
+- **K23, K48**: the package is named for its namespace, as Ernest asks, and `ern doc` writes that name.
+- **K51**: Ernest's 14. **K52**: report §11.9 says it. **K53**: no release before 1.0 can promise it. **K54**: a count, with no ask.
 
 ## Done
 
+- **C15, C16, K8**: the probe, the examples and `test/`.
+- **K24 to K31, K34, K35, K43**: the pages of `Epx`, `Epx.Gc` and `Epx.Window`.
+- **D2, D12**: `THIRD_PARTY_LICENSES` carries the notices of libschrift, Wings 3D and xdg-shell. **D18, D21, K3, K7, K14 to K22, K44**: the README. **D7**: there, and the template's 72.
+- **D8 to D10, D13, D14, D19, D20, D22, K36 to K42**: the other documents.
+- **K49, K50, C23's second, D23**: ernest-language/ernest#192 to #195, in `language_feedback.md`. **D18, K11**: ernest-language/ernest-template#73. The template's Makefile says what D10 says of its head.
 - **D1, K1**: the note on archives that root unpacked names the group beside the owner.
 - **C1 to C4, C8 to C13, C17**: *The tests hold each argument*. C8's sentence of design §1 stays: it says what a reader of epx's pages finds changed.
 - **C5, C6**: `open` makes its window by `Process.run`, on the user's word, and `rawCreate` and `rawAttach` are declared `receiving Foreign.Term`.

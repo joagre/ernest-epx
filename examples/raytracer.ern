@@ -55,7 +55,8 @@
 //
 // Run it from the repository's root once `make examples` has run,
 // with one worker and with eight, and compare the times the shell gives;
-// and with the word `show` on a machine with a screen:
+// and with the word `show` on a machine with a screen. In an unpacked
+// archive leave out `--libs-dir erl`:
 //
 //     ern build --source-root examples --build-root examples/build --load-path build \
 //         examples/raytracer.ern
@@ -68,6 +69,10 @@
 //
 
 use Epx.Window
+
+// What the command line asks for: the file to write, the count of workers,
+// and whether the window is shown.
+type Command = Command(name : String, workers : Int, shown : Bool)
 
 // A point or a direction in the scene: `x` grows to the right, `y` upward,
 // and `z` away from the eye.
@@ -201,11 +206,11 @@ let longitudeBands : Int = 16
 
 export fn main() : Unit =
     match commandLine(Os.arguments) {
-        Some(#(name, count, false)) ->
-            render(name, count, None)
-      | Some(#(name, count, true)) -> {
+        Some(Command(shown = false) as command) ->
+            render(command, None)
+      | Some(command) -> {
             let window = Window.open(0, 0, width, height);
-            render(name, count, Some(window));
+            render(command, Some(window));
             closeOnEnter(window)
         }
       | None -> {
@@ -214,38 +219,40 @@ export fn main() : Unit =
         }
     }
 
-// The file named, the count of workers, 1 where none is given, and whether
-// the word `show` ends the arguments; or `None` for no file, a word after
+// The command the arguments give: the file named, the count of workers, 1
+// where none is given, and whether the word `show` ends the arguments; or
+// `None` for no file, a word after
 // the count other than `show`, or a count that is not a whole number above
 // 0.
-fn commandLine(arguments : List(String)) : Option(#(String, Int, Bool)) =
+fn commandLine(arguments : List(String)) : Option(Command) =
     match arguments {
-        [name] -> Some(#(name, 1, false))
-      | [name, "show"] -> Some(#(name, 1, true))
+        [name] -> counted(name, "1", false)
+      | [name, "show"] -> counted(name, "1", true)
       | [name, count] -> counted(name, count, false)
       | [name, count, "show"] -> counted(name, count, true)
       | _ -> None
     }
 
-// The arguments with the count read, or `None` where it is not a whole
+// The command with its count read, or `None` where it is not a whole
 // number above 0.
-fn counted(name : String, count : String, shown : Bool) : Option(#(String, Int, Bool)) =
+fn counted(name : String, count : String, shown : Bool) : Option(Command) =
     match String.toInt(count) {
-        Some(workers) when workers > 0 -> Some(#(name, workers, shown))
+        Some(workers) when workers > 0 -> Some(Command(=name, =workers, =shown))
       | _ -> None
     }
 
-// The picture traced by `count` workers, shown in the window as it is
+// The picture traced by the command's workers, shown in the window as it is
 // traced where there is one, and written to the file, or why it could not
 // be, on standard error. A worker that does not return ends the program
 // with its reason on standard error.
-fn render(name : String, count : Int, window : Option(Window)) : Unit = {
+fn render(command : Command, window : Option(Window)) : Unit = {
     let pixmap = Epx.create(width, height, Epx.Rgb);
+    let count = command.workers;
     showRows(window, pixmap, 0, height);
     let ended =
         Process.runEach(List.range(0, count - 1),
                         fn(index) = renderRows(pixmap, window, index, count));
-    List.forEach(ended, fn(outcome) = match outcome {
+    match List.tryForEach(ended, fn(outcome) = outcome) {
         Right(_) ->
             Unit
       | Left(reason) -> {
@@ -253,13 +260,13 @@ fn render(name : String, count : Int, window : Option(Window)) : Unit = {
             Io.printlnError("raytracer: a worker ended: \{reasonText}");
             Os.exit(1)
         }
-    });
-    match Fs.write(Path(name), Epx.toPpm(pixmap), 5000) {
+    };
+    match Fs.write(Path(command.name), Epx.toPpm(pixmap), 5000) {
         Right(_) ->
             Unit
       | Left(error) -> {
             let errorText = Io.errorText(error);
-            Io.printlnError("raytracer: \{name}: \{errorText}");
+            Io.printlnError("raytracer: \{command.name}: \{errorText}");
             Os.exit(1)
         }
     }

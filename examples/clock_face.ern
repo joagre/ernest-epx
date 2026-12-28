@@ -51,7 +51,8 @@
 //   sleep: the wait is written as any wait is, on what it waits for.
 //
 // Run it from the repository's root once `make examples` has run,
-// and with the word `show` or `live` on a machine with a screen:
+// and with the word `show` or `live` on a machine with a screen. In an
+// unpacked archive leave out `--libs-dir erl`:
 //
 //     ern build --source-root examples --build-root examples/build --load-path build \
 //         examples/clock_face.ern
@@ -193,20 +194,22 @@ fn drawTick(pixmap : Epx.Pixmap, context : Epx.Context, mark : Int) : Unit = {
     let hour = mark % 5 == 0;
     let inner = if hour then radius - 20 else radius - 12;
     Gc.setLineWidth(context, if hour then 4 else 1);
-    let #(#(x1, y1), #(x2, y2)) = #(pointAt(mark, inner), pointAt(mark, radius - 6));
+    let #(x1, y1) = pointAt(mark, inner);
+    let #(x2, y2) = pointAt(mark, radius - 6);
     Epx.drawLine(pixmap, context, x1, y1, x2, y2)
 }
 
-// The hand from the center toward the mark, as long as given and as wide
-// at the center: the triangle of its tip and the two corners a quarter
-// turn either side of it.
+// The hand from the center toward the mark, `length` long, and `width` wide
+// at the center: the triangle of its tip and the two corners a quarter turn
+// either side of it.
 fn drawHand(pixmap : Epx.Pixmap,
             context : Epx.Context,
             mark : Int,
             length : Int,
             width : Int) : Unit = {
-    let #(#(x1, y1), #(x2, y2), #(x3, y3)) =
-        #(pointAt(mark, length), pointAt(mark + 15, width / 2), pointAt(mark - 15, width / 2));
+    let #(x1, y1) = pointAt(mark, length);
+    let #(x2, y2) = pointAt(mark + 15, width / 2);
+    let #(x3, y3) = pointAt(mark - 15, width / 2);
     Epx.drawTriangle(pixmap, context, x1, y1, x2, y2, x3, y3)
 }
 

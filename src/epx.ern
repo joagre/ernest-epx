@@ -32,13 +32,16 @@
 //! that collection come sooner, and a process that waits runs no collection.
 //! So a program that draws many pictures in turn draws them into one pixmap.
 //! Its width, its height and its format are fixed when it is made, and every
-//! pixel of a pixmap `create` makes is 0 in every channel. It stays on the
-//! node that made it. An adapted address sent to another node keeps nothing
-//! alive that its function captured. Once a pixmap that the function captured
-//! is freed, a message from the other node runs the function on the freed
-//! pixmap. The call there faults the process the address names, as a fault in
-//! an adapted address's function does (report §6.5). Its cause names epx's
-//! function and `badarg`, such as
+//! pixel of a pixmap `create` makes is 0 in every channel.
+//!
+//! **One node.** A pixmap stays on the node that made it: the compiler refuses
+//! a program that would send it to another (report §3.11). A process on another
+//! node can write into it through an adapted address, whose function holds the
+//! pixmap and runs on the pixmap's node. That function does not keep the pixmap
+//! alive: a process of the pixmap's node must hold it too. Where none does, the
+//! host frees the pixmap, and the next message from the other node faults the
+//! process the address names (report §6.5). The cause names epx's function and
+//! `badarg`, such as
 //! `foreign function epx:pixmap_put_pixel/4 raised error:badarg`.
 //!
 //! **In place and shared.** A pixmap is not a value. `fill`, `putPixel` and
@@ -50,6 +53,10 @@
 //! read may see a write half done. A function may read a clip half set and
 //! reach outside the pixmap, which may crash the node, as `setClip` says.
 //! `copy` makes a pixmap that shares nothing with the first.
+//!
+//! `==` of two pixmaps says whether they are the same pixmap, and nothing of
+//! their pixels: a pixmap and its copy differ. To compare pixels, compare what
+//! `getPixels` answers. `Io.show` of a pixmap writes the host's name for it.
 //!
 //! `subPixmap` makes a sub-pixmap: a pixmap over a rectangle of the pixels of
 //! another, its parent. The two share those pixels, so a write to either is
@@ -71,9 +78,9 @@
 //! each with a cause of its own: `a scroll's amount is beyond 16777216` and
 //! `a radius is beyond 16777216`.
 //!
-//! A pixmap's bytes are its row's bytes times its height. A row's bytes are
-//! the pixmap's width times its format's bytes a pixel, rounded up to a
-//! multiple of 16, and a sub-pixmap's row has as many bytes as its parent's.
+//! A pixmap takes its height times the bytes of a row. A row takes the
+//! pixmap's width times the bytes of a pixel in its format, rounded up to a
+//! multiple of 16. A row of a sub-pixmap takes as many bytes as its parent's.
 //! `create` faults on a pixmap whose bytes reach 2 GiB, with the cause
 //! `the pixmap's bytes reach 2 GiB`.
 //!
@@ -111,9 +118,9 @@
 //! `fill`, `copyTo`, `flip`, `scroll`, `scale` and `toPpm`. Nor does one that
 //! touches each pixel of a large rectangle: `fillArea`, `getPixels`,
 //! `putPixels`, `copyArea` and the blends. `scale` of an 8192 by 8192 pixmap
-//! holds its scheduler for seconds. A line of width 1, and the edges of a
-//! triangle or a polygon of width 0 or 1 drawn with no fill, are traced whole,
-//! the part outside the pixmap among them. A line from corner to corner of the
+//! holds its scheduler for seconds. A line of width 1 is traced whole, the part
+//! outside the pixmap too. So is each edge of a triangle or a polygon with no
+//! fill, where the line's width is 0 or 1. A line from corner to corner of the
 //! coordinates' bounds holds its scheduler for tens of milliseconds. A process
 //! killed during a call ends only when the call returns, and other processes'
 //! alarms and the program's end may wait for it.
@@ -276,10 +283,10 @@ export type Operation =
   /// The target atop the source, as `SrcAtop` with the two swapped.
   | DstAtop
   /// The source where the target is not, and the target where the source is
-  /// not. Its alpha is the two alphas summed less twice their product divided
-  /// by 256, rounded down. Its color is the source's color channels scaled by
-  /// 255 less the target's alpha, blended by the source's alpha into the
-  /// target's color channels scaled by the target's alpha.
+  /// not. Its alpha is the two alphas summed, less twice their product divided
+  /// by 256, and the whole is rounded down. Its color is the source's color
+  /// channels scaled by 255 less the target's alpha, blended by the source's
+  /// alpha into the target's color channels scaled by the target's alpha.
   | Xor
   /// The source as it is, its alpha among its channels.
   | Copy
@@ -718,9 +725,9 @@ export foreign fn copyTo(source : Pixmap, target : Pixmap) : Unit =
 /// // => <<0, 0, 0, 1, 1, 1, 2, 2, 2>>
 /// ```
 ///
-/// A row that begins left of the source's clip is cut to it, and the
-/// source's pixel 0 still lands where the whole row puts it, at the
-/// target's 2:
+/// A row that begins left of the source is cut to it, and no pixel moves for
+/// that. Here the row's three pixels, the source's -1, 0 and 1, go to the
+/// target's 1, 2 and 3, and only the last two are there to copy:
 ///
 /// ```ernest
 /// {
@@ -965,9 +972,9 @@ foreign fn rawAlphaArea(source : Pixmap,
 
 /// Blends the source's rectangle into the target's by the source's own alpha
 /// scaled by `fade`. Each channel of the target, alpha among them, moves
-/// `a / 256` of the way to the source's, rounded down. Here `a` is the
-/// source's alpha times `fade / 256`, rounded down, but at a fade of 255 it
-/// is the source's alpha itself. A fade of 0 leaves the target as it was, and
+/// `a / 256` of the way to the source's, rounded down. At a fade of 255 `a`
+/// is the source's alpha. At a lower one it is the source's alpha times
+/// `fade / 256`, rounded down. A fade of 0 leaves the target as it was, and
 /// one of 255 from a source with alpha blends as `SrcBlend` does. From a
 /// source without alpha, `Rgb` or `Bgr`, each color channel of the target
 /// moves `fade / 256` of the way to the source's, rounded down, and the
@@ -1531,9 +1538,9 @@ foreign fn rawDrawTriangle(pixmap : Pixmap,
 /// A polygon of no points draws nothing. With a fill, one point is that
 /// pixel and two points the line between them, both ends among them, in
 /// the fill's color and one pixel wide whatever the line's width. With no
-/// fill, one point is a line of no length, that pixel where the line's
-/// width is at most 1, and two points the line between them, drawn as an
-/// edge is.
+/// fill, one point is a line from the point to itself, which is that pixel
+/// where the line's width is at most 1. Two points are the line between them,
+/// drawn as an edge is.
 ///
 /// ### Errors
 ///

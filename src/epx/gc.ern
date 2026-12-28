@@ -14,9 +14,9 @@
 //! - the fill's style and color, which `drawRectangle`, `drawEllipse`,
 //!   `drawRoundedRectangle`, `drawTriangle` and `drawPolygon` fill with; a
 //!   fill style of `None` is no fill;
-//! - the line's style and width, which `drawLine` draws with, `drawPoint`
-//!   the style alone, and `drawTriangle` and `drawPolygon` their edges
-//!   where they have no fill;
+//! - the line's style and width: `drawLine` draws with both, `drawPoint` with
+//!   the style alone, and `drawTriangle` and `drawPolygon` draw their edges
+//!   with both where they have no fill;
 //! - the border's style, color and width, which `drawRectangle`,
 //!   `drawEllipse` and `drawRoundedRectangle` draw their border with,
 //!   within what it borders;

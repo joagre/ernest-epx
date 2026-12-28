@@ -9,6 +9,7 @@ The lines stand under headings by what meets them, and a new line goes in its fa
 - **A port program or any other executable under `priv/` is carried with its debug information.** `release` strips each `.so` alone, so a NIF loses its debug information and such a file keeps it. A path of the checkout that such a file names is refused as a NIF's is.
 - **A `CC` given on make's command line reaches each Erlang application's make without the map.** Make passes it down over the environment's, so what the application builds may name the checkout's paths, and `release` refuses a path that is left once it has stripped the file.
 - **A checkout at a short path, such as `/src` or `/code` in a container, may be refused for a path it does not carry.** `release` refuses a file of the stage's `ebin/` or `priv/` that holds the path's bytes anywhere, and a short path can stand in a file's code or data: `/src` stands in a NIF that names its source `libsodium/src/libsodium/sodium/codecs.c`. A clone at a longer path does not meet it.
+- **The strip alone keeps the checkout's path out of epx's NIF.** epx's own Makefile sets `CC`, which wins over the environment's, so the option `-ffile-prefix-map` never reaches epx's C, and a NIF that `make` built names the checkout. `release` strips the NIF, and refuses one that still names the path.
 
 ## A checkout's path
 
