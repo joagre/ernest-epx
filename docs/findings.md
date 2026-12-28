@@ -4,7 +4,6 @@ The full review of 2026-12-28, at `9563339`, on Ernest 0.17.1 with epx at `1a708
 
 ## Decisions for the user
 
-- **W1, W2, W3**: what the library promises of a window that epx does not keep, and the pull requests to epx. A window minimized and brought back is white until the next `show`; one not yet shown can be resized; one closed while minimized can come back.
 - **C5, C6**: `open` makes its window in `Process.run`, and `rawCreate` and `rawAttach` are declared `receiving Foreign.Term`. It changes design §11 and §12, and sharpens *The window made in a process of its own*.
 
 ## To fix, code and tests, by an agent
@@ -16,19 +15,11 @@ The full review of 2026-12-28, at `9563339`, on Ernest 0.17.1 with epx at `1a708
 
 ## To fix, the design and the pages, by the session
 
-- **C7, C18**: `scale` to half or less both ways ends the node where its copy cannot be allocated. Said in the design and on its page, and a report in `epx_bugs.md`.
-- **K6**: a triangle with no fill writes the pixel at each corner twice.
-- **D5**: a filled polygon whose tables cannot be allocated draws nothing.
-- **D5, W4**: the end of the display server ends the program with status 1.
-- **D6, D16**: the backend's rule is Linux's, and Wayland's backend needs `wayland-scanner` too.
-- **W5, W6, W7, W8**: a window manager may place every window itself, epx writes the X server's errors, a backend is chosen once for the node, and `show`'s example is as white as no picture.
-- **W9**: a window shows nothing on a display that is not 24 bits deep.
-- **K23 to K31, K34 to K36, K43, K45**: sentences of the three pages read twice, what `==` and `Io.show` say of a pixmap, and that a window takes the keyboard.
+- **K23 to K31, K34 to K36, K43**: sentences of the three pages read twice, and what `==` and `Io.show` say of a pixmap.
 
 ## To fix, the other documents, by the session
 
 - **D2**: `THIRD_PARTY_LICENSES` lacks libschrift's notice, which the NIF needs, and the source of `epx_lzw` is looked up. **D12**: its sentence on `priv/`.
-- **D3, W9, W10, W11**: reports in `epx_bugs.md`. **D4**: the plan's sentence on what is left. **D17**: a heading.
 - **D7, D18, K3, K7, K14 to K20, K22, K44, D21**: the README.
 - **D8, K21**: the design owns when the probe runs, and the README's row points there. **D9**: two examples end without Enter.
 - **D10**: epx's own Makefile sets `CC`, so the strip alone keeps the checkout's path out of the NIF.
@@ -61,6 +52,9 @@ The full review of 2026-12-28, at `9563339`, on Ernest 0.17.1 with epx at `1a708
 ## Done
 
 - **D1, K1**: the note on archives that root unpacked names the group beside the owner.
+- **W1 to W3**: the design and the page promise what epx keeps, on the user's word, and the pull requests wait until 0.8.0 is out.
+- **W4 to W9, C7, C18, D5, D6, D16, K6, K45**: said in the design, on the pages, or both.
+- **D3, W1 to W3, W9 to W11, C18**: `epx_bugs.md` 48 to 55. **D4**: the plan. **D17**: the heading.
 
 ## K, the cold reader
 

@@ -10,11 +10,13 @@ The library is done: a 2-D library of pixmaps, pixels and the drawing functions,
 
 The next release is 0.8.0, a minor since the floor rose. Its commit takes out of the README's *Building* the two sentences on the time before it, and the commit after its tag sets `VERSION` to `0.8.1-dev` (*The template's v0.17.0, v0.17.1 and v0.17.2, and the floor 0.17*).
 
-What is left: 42, the one defect epx has not fixed, milestone 9, which waits on epx's author.
+What is left is milestone 9: 42, which waits on epx's author, and the pull requests for 48 to 55, which wait until 0.8.0 is out.
 
 ## Milestone 9: what epx has not fixed, after 0.2.0
 
 **Left.** 42, whose fix waits on epx's author's word on how a pixmap's clip is guarded against a set from another process, a lock of the NIF's for each pixmap or another way, which epx's issue 6 asks him. 2026-11-28 (*42 and 44*).
+
+The pull requests for 48 to 55, once 0.8.0 is out, each on the user's word. With 50, 51 and 52 fixed, design §11 and `Epx.Window`'s page promise again that a window keeps its picture and its size, and that a closed one stays closed. 2026-12-28 (*What a window keeps, until epx keeps more*).
 
 **Decided.**
 

@@ -4,7 +4,7 @@ The dated rationale for the design and the plan, a file for each day with its ne
 
 ## Index
 
-**2026-12-28.** [The template's v0.17.0, v0.17.1 and v0.17.2, and the floor 0.17](2026-12-28.md#the-templates-v0170-v0171-and-v0172-and-the-floor-017)
+**2026-12-28.** [The template's v0.17.0, v0.17.1 and v0.17.2, and the floor 0.17](2026-12-28.md#the-templates-v0170-v0171-and-v0172-and-the-floor-017); [What a window keeps, until epx keeps more](2026-12-28.md#what-a-window-keeps-until-epx-keeps-more)
 
 **2026-12-27.** [The template's v0.16.8](2026-12-27.md#the-templates-v0168); [The template's v0.16.9](2026-12-27.md#the-templates-v0169)
 

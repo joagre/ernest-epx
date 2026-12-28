@@ -770,7 +770,10 @@ foreign fn rawCopyArea(source : Pixmap,
 /// ### Errors
 ///
 /// Faults on a width or a height above 16777216, with the cause `a width or
-/// height is beyond 16777216`.
+/// height is beyond 16777216`. Scaled to half or less, in width and height
+/// both, the source is copied first, in the target's format. Where the host
+/// has no memory for that copy, the node crashes with no fault, a defect of
+/// epx's.
 ///
 /// ### Examples
 ///
@@ -1460,7 +1463,9 @@ foreign fn rawDrawRoundedRectangle(pixmap : Pixmap,
 /// triangle whose corners lie on one row is the line between them, and one
 /// whose corners are one pixel is that pixel. With no fill, it is its three
 /// edges, each a line from corner to corner in the context's foreground by its
-/// line's style, one pixel wide where the line's width is 0 or 1. Where the
+/// line's style, one pixel wide where the line's width is 0 or 1. The pixel
+/// at each corner is then written twice, once by each edge that meets there,
+/// which shows where the line blends; `drawPolygon` writes it once. Where the
 /// width is above 1, which pixels the edges cover is not stated. It reads the
 /// context's fill style and color, and with no fill its foreground, line style
 /// and line width.
