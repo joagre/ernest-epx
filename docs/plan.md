@@ -1,6 +1,6 @@
 # Plan
 
-The roadmap: what will be built, in what order, and what is built already. Why anything is the way it is belongs to [`log.md`](log.md), whose entries a parenthesis names in italics, and how the program is arranged to [`design.md`](design.md).
+The roadmap: what will be built, in what order, and what is built already. Why anything is the way it is belongs to the log, [`log/`](log/README.md), whose entries a parenthesis names in italics, and how the program is arranged to [`design.md`](design.md).
 
 Each milestone to come says what is left, what is decided and what is done, each with its date; the finished ones end the page in a table. A gap stands in the milestone whose item closes it, and a decision the user must make stands as `CLAUDE.md`'s *The work* says.
 
