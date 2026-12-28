@@ -18,7 +18,7 @@ The lines stand under headings by what meets them, and a new line goes in its fa
 
 ## A run by hand
 
-- **`make format` under an `ern` before 0.16.0 does not stop, and may lay the modules out in that `ern`'s own layout.** Where the two layouts differ, `make test` under the release `package.conf` names refuses the modules, with the command that lays them out again.
+- **`make format` under an `ern` before 0.16.0 is not refused, and may lay the modules out in that `ern`'s own layout.** Such an `ern` lays out each module it can read, and ends with an error where it cannot read one. Where the two layouts differ, `make test` under the release `package.conf` names refuses the modules, with the command that lays them out again.
 - **A run at the checkout's top without `--libs-dir erl` finds no `priv/` of epx's, where the checkout's directory is neither `epx` nor begins with `epx-`.** epx finds its `priv/` by its application's name alone, and the host takes the root package's directory's name, up to its first `-`, for the application's (report §11.9), so in the clone `ernest-epx` epx's on_load fails, and the run faults after the host's warning. Ernest keeps the host's rule, as ernest-language/ernest#143 decided. Every target that runs at the checkout's top passes `--libs-dir erl`. epx stands under `erl/` as a submodule, so the line stays until epx itself takes the `priv/` beside its module's `ebin/` where `code:priv_dir` answers `{error, bad_name}`.
 
 ## A pixmap that foreign code made

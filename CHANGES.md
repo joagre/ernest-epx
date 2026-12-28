@@ -27,6 +27,7 @@ The other changes, each where it is read:
 - `make install` and `make uninstall` refuse a `DESTDIR`, as they refuse a `PREFIX`, since `ern install` writes into the installation of the `ern` that runs: the Makefile's head.
 - `make install` enters a library that every user may read, whatever mask the checkout was made under: the Makefile's `install`.
 - `make test`, `make install`, `make release` and `make format` refuse a checkout where git tracks a symbolic link, a submodule outside `erl/`, or a file under `src/`, `examples/` or `assets/` whose name holds a character the shell could read as its own. The refusal names the file: `docs/build.md`.
+- With no `ern` that can be run, `make` names the release it needs, where Ernest is found, and `ERN=`, where it ended in `make: ern: No such file or directory`: README, *Building*.
 - After this release, `VERSION` in a checkout between releases ends in `-dev`, and `make release` refuses there: README, *Building*.
 - The README says where to report a security hole, gives the commands for each way to use the library, and names Erlang's headers among what the build takes: README, *Using it*, *Building* and *The documents*.
 - The archive and the installation carry the notices of the code that epx holds and that is not its own: libschrift, whose notice every earlier archive lacks though its code stands in the NIF, Wings 3D and xdg-shell: `THIRD_PARTY_LICENSES`.
