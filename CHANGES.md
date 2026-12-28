@@ -22,6 +22,7 @@ The other changes, each where it is read:
 - Every file of the archive is root's, by number, and only its owner may write it: the Makefile's `release`.
 - Under `use Epx.Window` the type is written `Window`, and the examples write it so. `Epx.Window` written whole is accepted too: `Epx.Window`'s page.
 - What a window keeps is said as it is. On some desktops a window that was covered or minimized is white until something is shown in it again, and one pixel is enough. A window keeps its size from its first `show` on, and one closed while it is minimized may come back: `Epx.Window`'s page, *Out of sight* and *Bounds*, `close`, and design §11.
+- Where `Epx.Window.open` finds no backend that shows a window, the caller's line on standard error no longer ends by naming the callee. The causes are as they were: `open`.
 - The pages say what else they left out: where `scale` crashes the node, that a triangle with no fill writes each corner's pixel twice, what the end of the display does to a program, and that a node opens epx's backend once: `scale`, `drawTriangle`, and `Epx.Window`'s *The backend* and *The display*.
 - `make install` and `make uninstall` refuse a `DESTDIR`, as they refuse a `PREFIX`, since `ern install` writes into the installation of the `ern` that runs: the Makefile's head.
 - `make install` enters a library that every user may read, whatever mask the checkout was made under: the Makefile's `install`.

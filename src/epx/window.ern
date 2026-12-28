@@ -152,10 +152,6 @@
 // Types
 //
 
-// What `open` asks of the opener, the process of the library's own that
-// makes the window: the window, answered once it is made (design §11).
-type OpenerMsg = Open(Reply(Epx.Window))
-
 //
 // Opening and closing a window
 //
@@ -179,8 +175,7 @@ type OpenerMsg = Open(Reply(Epx.Window))
 /// opens no backend that shows a window, with the cause
 /// `epx opened no backend that shows a window`. Either of these two faults is
 /// written twice on standard error: first by the library's own process that
-/// makes the window, and then by the caller, whose line names that process as
-/// its callee.
+/// makes the window, and then by the caller.
 ///
 /// ### Examples
 ///
@@ -192,27 +187,23 @@ export fn open(x : Int, y : Int, width : Int, height : Int) : Epx.Window = {
     let top = windowCoordinate(y);
     let columns = windowExtent(width);
     let rows = windowExtent(height);
-    // Made in the opener, which ends once it has answered, so that what epx
-    // sends of the window reaches no mailbox; the opener's fault faults
-    // `open` with its cause (design §11, §12).
-    let opener = spawn(fn() = answerOpen(left, top, columns, rows));
-    Address.callForever(opener, Open)
+    // Made in a process that has ended when `open` answers, so that what epx
+    // sends of the window reaches no mailbox; its fault faults `open` with
+    // its cause (design §11, §12).
+    match Process.run(fn() = makeWindow(left, top, columns, rows)) {
+        Right(window) -> window
+      | Left(Fault(cause)) -> fault(cause)
+      | Left(reason) -> fault(Io.show(reason))
+    }
 }
 
-// The opener: it takes `open`'s request, answers it with the window it
-// makes, and ends (design §11).
-fn answerOpen(x : Int, y : Int, width : Int, height : Int) : Unit receiving OpenerMsg =
-    receive {
-        Open(reply) -> answer(reply, makeWindow(x, y, width, height))
-    }
-
-// The window made on the screen in the opener, epx's application started
-// first, its size fixed, and a fault where the backend shows nothing
-// (design §11, §12).
-fn makeWindow(x : Int, y : Int, width : Int, height : Int) : Epx.Window = {
+// The window made on the screen, epx's application started first, its size
+// fixed, and a fault where the backend shows nothing (design §11, §12). epx
+// sends what it sends of the window to the process that calls this.
+fn makeWindow(x : Int, y : Int, width : Int, height : Int) : Epx.Window receiving Foreign.Term = {
     rawStart();
-    // No event flag: epx sends the opener, the window's maker, no key and
-    // no button, its close button alone excepted (design §11).
+    // No event flag: epx sends the window's maker no key and no button, its
+    // close button alone excepted (design §11).
     let window = rawCreate(x, y, width, height);
     // Attached before the backend is read, so that a display epx could not
     // open faults with epx's own cause (design §12).
@@ -234,10 +225,13 @@ fn makeWindow(x : Int, y : Int, width : Int, height : Int) : Epx.Window = {
 foreign fn rawStart() : Unit =
     "epx:start/0"
 
-foreign fn rawCreate(x : Int, y : Int, width : Int, height : Int) : Epx.Window =
+foreign fn rawCreate(x : Int,
+                     y : Int,
+                     width : Int,
+                     height : Int) : Epx.Window receiving Foreign.Term =
     "epx:window_create/4"
 
-foreign fn rawAttach(window : Epx.Window) : Unit =
+foreign fn rawAttach(window : Epx.Window) : Unit receiving Foreign.Term =
     "epx:window_attach/1"
 
 // The name of the backend epx opened, which it gives as a list of Latin-1

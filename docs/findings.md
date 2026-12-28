@@ -2,10 +2,6 @@
 
 The full review of 2026-12-28, at `9563339`, on Ernest 0.17.1 with epx at `1a7089a`. K, C, D and W read it, each its whole area, W on a headless display. S did not run, since nothing reads outside input. Each line gives a verdict, and leaves when its work is done, dropped, planned or a known issue. The readers' whole lists stand below the lines.
 
-## Decisions for the user
-
-- **C5, C6**: `open` makes its window in `Process.run`, and `rawCreate` and `rawAttach` are declared `receiving Foreign.Term`. It changes design §11 and §12, and sharpens *The window made in a process of its own*.
-
 ## To fix, code and tests, by an agent
 
 - **C1, C2, C3, C4**: tests that hold where each area function reads and writes, each argument's check, both ends of each bound, and x apart from y.
@@ -52,6 +48,7 @@ The full review of 2026-12-28, at `9563339`, on Ernest 0.17.1 with epx at `1a708
 ## Done
 
 - **D1, K1**: the note on archives that root unpacked names the group beside the owner.
+- **C5, C6**: `open` makes its window by `Process.run`, on the user's word, and `rawCreate` and `rawAttach` are declared `receiving Foreign.Term`.
 - **W1 to W3**: the design and the page promise what epx keeps, on the user's word, and the pull requests wait until 0.8.0 is out.
 - **W4 to W9, C7, C18, D5, D6, D16, K6, K45**: said in the design, on the pages, or both.
 - **D3, W1 to W3, W9 to W11, C18**: `epx_bugs.md` 48 to 55. **D4**: the plan. **D17**: the heading.
