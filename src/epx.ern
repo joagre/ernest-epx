@@ -36,10 +36,10 @@
 //!
 //! **One node.** A pixmap stays on the node that made it: the compiler refuses
 //! a program that would send it to another (report §3.11). A process on another
-//! node can write into it through an adapted address, whose function holds the
-//! pixmap and runs on the pixmap's node. That function does not keep the pixmap
-//! alive: a process of the pixmap's node must hold it, or a sub-pixmap of it
-//! must live. Once neither does, the host frees the pixmap, and the next
+//! node can write into it through an adapted address, whose function captured
+//! the pixmap and runs on the pixmap's node. That function does not keep the
+//! pixmap alive: a process of the pixmap's node must hold it, or a sub-pixmap
+//! of it must live. Once neither does, the host frees the pixmap, and the next
 //! message from the other node faults the process the address names (report
 //! §6.5). The cause names epx's function and `badarg`, such as
 //! `foreign function epx:pixmap_put_pixel/4 raised error:badarg`.
@@ -56,7 +56,8 @@
 //!
 //! `==` of two pixmaps says whether they are the same pixmap, and nothing of
 //! their pixels: a pixmap and its copy differ. To compare pixels, compare what
-//! `getPixels` answers. `Io.show` of a pixmap writes the host's name for it.
+//! `getPixels` answers. `Io.show` of a pixmap answers the host's term for it,
+//! `{epx_pixmap,…}`.
 //!
 //! `subPixmap` makes a sub-pixmap: a pixmap over a rectangle of the pixels of
 //! another, its parent. The two share those pixels, so a write to either is
@@ -78,9 +79,9 @@
 //! each with a cause of its own: `a scroll's amount is beyond 16777216` and
 //! `a radius is beyond 16777216`.
 //!
-//! A pixmap takes its height times the bytes of a row. A row takes the
-//! pixmap's width times the bytes of a pixel in its format, rounded up to a
-//! multiple of 16. A row of a sub-pixmap takes as many bytes as its parent's.
+//! A pixmap's bytes are its height times the bytes of a row. The bytes of a row
+//! are the pixmap's width times the bytes of a pixel in its format, rounded up
+//! to a multiple of 16. A sub-pixmap's row has as many bytes as its parent's.
 //! `create` faults on a pixmap whose bytes reach 2 GiB, with the cause
 //! `the pixmap's bytes reach 2 GiB`.
 //!
@@ -725,9 +726,10 @@ export foreign fn copyTo(source : Pixmap, target : Pixmap) : Unit =
 /// // => <<0, 0, 0, 1, 1, 1, 2, 2, 2>>
 /// ```
 ///
-/// A row that begins left of the source is cut to it, and no pixel moves for
-/// that. Here the row's three pixels, the source's -1, 0 and 1, go to the
-/// target's 1, 2 and 3, and only the last two are there to copy:
+/// A row that begins left of the source is cut to it, and each pixel that
+/// remains lands where the whole row would put it. Here the row's three pixels,
+/// the source's -1, 0 and 1, go to the target's 1, 2 and 3, and only the last
+/// two are there to copy:
 ///
 /// ```ernest
 /// {

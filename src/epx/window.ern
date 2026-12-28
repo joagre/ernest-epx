@@ -32,15 +32,16 @@
 //! `DISPLAY` names no X server, and `fb` where `/dev/fb0` cannot be opened. It
 //! faults too where epx opens `none`, which shows nothing. Under `xcb`, where
 //! no X server answers, `open` may crash the node, a defect of epx's, with no
-//! fault and nothing on standard error. What a window on the framebuffer or
-//! on `xcb` shows is not stated. epx chooses and opens its backend once, at
-//! the node's first `open`: where that finds none, each later `open` faults
-//! too, whatever has changed.
+//! fault and nothing on standard error. What a window on the framebuffer or on
+//! `xcb` shows is not stated. epx chooses and opens its backend once, at the
+//! node's first `open`. Where that `open` faults for want of a backend that
+//! shows a window, each later one faults too, whatever has changed.
 //!
-//! **The display.** A window shows nothing on an X display that is not 24
-//! bits deep. epx writes the display's errors on standard error, lines that
-//! begin `X11 error`, and the program goes on. Where the display ends once a
-//! window has been opened, the program ends with status 1 and no fault.
+//! **The display.** A window shows nothing on an X display that is not 24 bits
+//! deep. epx writes the display's errors on standard error, lines that begin
+//! `X11 error`, and the program goes on. Where the display ends once a window
+//! has been opened, the program ends with status 1 and no fault, once Xlib has
+//! written `X connection to :0 broken` or the like there.
 //!
 //! **A window's life.** A window lives while a process of its node holds it,
 //! and the host frees it and takes it off the screen once none does. A process
@@ -75,21 +76,21 @@
 //! tells a program that its window is white, so a program that shows a
 //! picture once and then waits may show that pixel now and then.
 //!
-//! **The close button.** A window takes the keyboard when it opens, as the
-//! desktop has it, but reads no key and no button, and its close button does
-//! nothing. epx sends its messages about a window to the process
-//! that made it. That process is the library's own, and it has ended by the
-//! time `open` answers. So no process takes what epx sends: a program receives
-//! as it would without a window, and closes the window with `close`.
+//! **The close button.** Most desktops give a new window the keyboard. A window
+//! reads no key and no button, and its close button does nothing. epx sends its
+//! messages about a window to the process that made it. That process is the
+//! library's own, and it has ended by the time `open` answers. So no process
+//! takes what epx sends: a program receives as it would without a window, and
+//! closes the window with `close`.
 //!
-//! **Bounds.** A window's coordinates are from -32767 to 32767, and its
-//! width and height from 1 to 32767, one below 1 being 1. The place and
-//! the size are asked of the window manager. It may give the window another
-//! size, and many put it where they choose, whatever `x` and `y` are. From
-//! its first `show` on, a window keeps its size: the window manager offers no
-//! resize. Before that it can be resized, and a picture first shown in a
-//! window that was may be white until it is shown again. So show a pixmap
-//! soon after `open`. A window has no title, and a pixel's alpha is not shown.
+//! **Bounds.** A window's coordinates are from -32767 to 32767, and its width
+//! and height from 1 to 32767, one below 1 being 1. The place and the size are
+//! asked of the window manager. It may give the window another size, and many
+//! put it where they choose, whatever `x` and `y` are. From its first `show`
+//! on, a window keeps its size: the window manager offers no resize. Before
+//! that it can be resized. Its first `show` then sets it back to the size it
+//! was given, and may leave it white until the next. So show a pixmap soon
+//! after `open`. A window has no title, and a pixel's alpha is not shown.
 //!
 //! **A call's cost.** A call answers at once, but for the first `open` of a
 //! node, which waits for epx's application to start. The backend copies the
@@ -249,11 +250,11 @@ foreign fn rawAdjustSize(window : Epx.Window, parameters : List(#(Foreign.Term, 
 
 /// Takes the window off the screen, once the backend has drawn the
 /// rectangles shown before it: it answers at once, and the window stays on
-/// the screen until then. A window closed on the screen is not brought back:
-/// a pixmap shown in it afterwards is not seen, and a second `close` does
-/// nothing. One closed while it is minimized stays in the window manager's
-/// list and may be brought back from there, white. A `close` then takes it
-/// off.
+/// the screen until then. A window closed while it is on the screen is not
+/// brought back: a pixmap shown in it afterwards is not seen, and a second
+/// `close` does nothing. One closed while it is minimized stays in the window
+/// manager's list. Brought back from there, it is white, a `show` in it is
+/// seen, and a second `close` takes it off.
 ///
 /// ### Examples
 ///

@@ -82,8 +82,8 @@
 // times the shell gives and the two pictures, and watch the eight workers
 // fill the window on a machine with a screen. On a laptop of four cores, in
 // 2026-10, the sixteen-sample runs took about 12 minutes on one worker and
-// 5 on eight, the eight spending 37 minutes of processor time. In an unpacked archive
-// leave out `--libs-dir erl`:
+// 5 on eight, the eight spending 37 minutes of processor time. In an
+// unpacked archive leave out `--libs-dir erl`:
 //
 //     ern build --source-root examples --build-root examples/build --load-path build \
 //         examples/whitted.ern
