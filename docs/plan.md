@@ -6,17 +6,15 @@ Each milestone to come says what is left, what is decided and what is done, each
 
 ## Where we are
 
-The library is done: a 2-D library of pixmaps, pixels and the drawing functions, with its six examples, and no more of it is planned. Its last release is 0.7.0, 2026-12-23. The last full review is that of 2026-12-28, at `9563339`, whose open findings stand in [`findings.md`](findings.md). The floor is 0.17, on Ernest's 0.17.0, and epx is pinned at `1a7089a`.
+The library is done: a 2-D library of pixmaps, pixels and the drawing functions, with its six examples, and no more of it is planned. Its last release is 0.8.0, 2026-12-28. The last full review is that of 2026-12-28, at `9563339`. The floor is 0.17, on Ernest's 0.17.0, and epx is pinned at `1a7089a`.
 
-The next release is 0.8.0, a minor since the floor rose. Its commit takes out of the README's *Building* the two sentences on the time before it, and the commit after its tag sets `VERSION` to `0.8.1-dev` (*The template's v0.17.0, v0.17.1 and v0.17.2, and the floor 0.17*).
-
-What is left is milestone 9: 42, which waits on epx's author, and the pull requests for 48 to 55, which wait until 0.8.0 is out.
+What is left is milestone 9: 42, which waits on epx's author, and the pull requests for 48 to 55, each on the user's word.
 
 ## Milestone 9: what epx has not fixed, after 0.2.0
 
 **Left.** 42, whose fix waits on epx's author's word on how a pixmap's clip is guarded against a set from another process, a lock of the NIF's for each pixmap or another way, which epx's issue 6 asks him. 2026-11-28 (*42 and 44*).
 
-The pull requests for 48 to 55, once 0.8.0 is out, each on the user's word. With 50, 51 and 52 fixed, design §11 and `Epx.Window`'s page promise again that a window keeps its picture and its size, and that a closed one stays closed. 2026-12-28 (*What a window keeps, until epx keeps more*).
+The pull requests for 48 to 55, each on the user's word. With 50, 51 and 52 fixed, design §11 and `Epx.Window`'s page promise again that a window keeps its picture and its size, and that a closed one stays closed. 2026-12-28 (*What a window keeps, until epx keeps more*).
 
 **Decided.**
 
@@ -53,3 +51,4 @@ The pull requests for 48 to 55, once 0.8.0 is out, each on the user's word. With
 | Release 0.5.0 | the floor 0.14, issue 1's work, `make install` with the manual pages, and the backend's rule stated | 2026-12-13 | *The template's v0.14.1 and the floor 0.14*, *The rest of issue 1*, *The release review of 0.5.0*, *The release 0.5.0* |
 | Release 0.6.0 | the floor 0.15, the icon and the social preview, and what machine the archive's NIF serves | 2026-12-20 | *The icon and the social preview*, *The NIF serves the machine that built it*, *The floor is 0.15, and the template's v0.15.0 and v0.15.1*, *The release review of 0.6.0*, *The release 0.6.0* |
 | Release 0.7.0 | the floor 0.16, and Ernest's answers to 115 to 118 | 2026-12-23 | *The template's v0.15.3 to v0.16.2, and the floor 0.16*, *Ernest's 115 to 118 answered*, *The release review of 0.7.0*, *The release 0.7.0* |
+| Release 0.8.0 | the floor 0.17, the log split by day, the full review at `9563339`, the archive's files root's own, the window's promises as epx keeps them, and `open` by `Process.run` | 2026-12-28 | *The template's v0.17.0, v0.17.1 and v0.17.2, and the floor 0.17*, *What a window keeps, until epx keeps more*, *The window made by `Process.run`*, *The tests hold each argument*, *The template's v0.17.3*, *The full review and the release review of 0.8.0* |

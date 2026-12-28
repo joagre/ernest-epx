@@ -6,7 +6,7 @@ body:
     attributes:
       label: Version
       description: The library's release, or its commit.
-      placeholder: 0.7.0
+      placeholder: 0.8.0
     validations:
       required: true
   - type: input
@@ -14,7 +14,7 @@ body:
     attributes:
       label: ern --version
       description: What `ern --version` prints, and the OTP release Ernest runs on, which `erl -noshell -eval 'io:put_chars(erlang:system_info(otp_release)), halt().'` prints.
-      placeholder: ern 0.17.0, OTP 29
+      placeholder: ern 0.17.1, OTP 29
     validations:
       required: true
   - type: input

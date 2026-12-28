@@ -38,7 +38,7 @@ make examples
 
 The window shows a pixmap on the screen, and nothing comes back from it: no key, no click and none of epx's other events reach the program. Epx is a library and not a program: a program adds it to its load path, as *Using it* says.
 
-Its modules are `Epx`, over pixmaps and the drawing functions, `Epx.Gc`, over the graphics context they draw with, and `Epx.Window`, over the window that shows a pixmap. Their pages stand in the release's archive from 0.3.0 on: `docs/modules/epx.md`, `docs/modules/epx/gc.md` and `docs/modules/epx/window.md`, and the manual pages under `docs/man/man3/`, which `man -M docs/man Ernest.Epx.Gc` and the like read. In a checkout `make doc` writes them under `build/doc/` and `build/man/man3/`, which `man -M build/man Ernest.Epx.Gc` and the like read. The last release is 0.7.0.
+Its modules are `Epx`, over pixmaps and the drawing functions, `Epx.Gc`, over the graphics context they draw with, and `Epx.Window`, over the window that shows a pixmap. Their pages stand in the release's archive from 0.3.0 on: `docs/modules/epx.md`, `docs/modules/epx/gc.md` and `docs/modules/epx/window.md`, and the manual pages under `docs/man/man3/`, which `man -M docs/man Ernest.Epx.Gc` and the like read. In a checkout `make doc` writes them under `build/doc/` and `build/man/man3/`, which `man -M build/man Ernest.Epx.Gc` and the like read. The last release is 0.8.0.
 
 ## Using it
 
@@ -57,7 +57,7 @@ ern run --load-path <repo>/build --libs-dir <repo>/erl main.erc
 
 ### Installed
 
-`make install`, in a checkout or in the unpacked archive, builds the library and, by `ern install`, adds it to the installation of the `ern` that runs, with its manual pages and its license notices. `ern install epx-0.7.0.tar.gz` does the same with the release's archive, not unpacked. A program with no `package.conf` of its own then loads the library with no option:
+`make install`, in a checkout or in the unpacked archive, builds the library and, by `ern install`, adds it to the installation of the `ern` that runs, with its manual pages and its license notices. `ern install epx-0.8.0.tar.gz` does the same with the release's archive, not unpacked. A program with no `package.conf` of its own then loads the library with no option:
 
 ```
 ern build main.ern
@@ -68,17 +68,17 @@ Once the library is installed, the two commands of *By the load path* are refuse
 
 ### As a package
 
-The program's `package.conf` names the release's archive by its name, its version, its URL and its digest, the one that `epx-0.7.0.tar.gz.sha256` holds beside the archive:
+The program's `package.conf` names the release's archive by its name, its version, its URL and its digest, the one that `epx-0.8.0.tar.gz.sha256` holds beside the archive:
 
 ```
 {
-  "ernest": "0.16.0",
+  "ernest": "0.17.0",
   "packages": [
     {
       "name": "epx",
-      "version": "0.7.0",
-      "url": "https://github.com/joagre/ernest-epx/releases/download/v0.7.0/epx-0.7.0.tar.gz",
-      "sha256": "<the 64 hexadecimal digits of epx-0.7.0.tar.gz.sha256>"
+      "version": "0.8.0",
+      "url": "https://github.com/joagre/ernest-epx/releases/download/v0.8.0/epx-0.8.0.tar.gz",
+      "sha256": "<the 64 hexadecimal digits of epx-0.8.0.tar.gz.sha256>"
     }
   ]
 }
@@ -88,13 +88,13 @@ You download the archive to the program's `lib/`. `ern unpack` then checks its d
 
 ```
 mkdir -p lib
-curl -L -o lib/epx-0.7.0.tar.gz https://github.com/joagre/ernest-epx/releases/download/v0.7.0/epx-0.7.0.tar.gz
+curl -L -o lib/epx-0.8.0.tar.gz https://github.com/joagre/ernest-epx/releases/download/v0.8.0/epx-0.8.0.tar.gz
 ern unpack
 ern build src
 ern run build/main.erc
 ```
 
-The archive of 0.7.0, published beside its tag with its checksum, is https://github.com/joagre/ernest-epx/releases/download/v0.7.0/epx-0.7.0.tar.gz, built with `ern 0.16.0`, the release its `package.conf` names. Before Ernest's 1.0 a later `ern` may refuse it, as *Building* says of the library.
+The archive of 0.8.0, published beside its tag with its checksum, is https://github.com/joagre/ernest-epx/releases/download/v0.8.0/epx-0.8.0.tar.gz, built with `ern 0.17.1`. Its `package.conf` names `ern 0.17.0`, the least release that builds it. Before Ernest's 1.0 a release later than `ern 0.17.1` may refuse it, as *Building* says of the library.
 
 The archive is a package as Ernest's report §11.9 has one. Its directory, `epx-<version>/`, holds `package.conf`, `VERSION`, `src/` and `build/`, and epx's compiled Erlang in `ebin/`. Beside `ebin/` stands epx's NIF, `priv/epx_nif.so`, the one file of epx's `priv/` the library loads. There `make examples` builds and runs the examples, with epx's `ebin` at the archive's top on the load path.
 
@@ -133,7 +133,7 @@ make clean      # removes what the build wrote, and leaves the archives under li
 
 Each target that builds the library stops under an `ern` older than the release `package.conf` names, with a line that names both releases.
 
-In a checkout between releases, `VERSION` names the release the checkout works toward, with `-dev` after it, `0.8.1-dev`. `make install` there installs the build as that version. `make release` refuses there, since a `package.conf` can name only a release. This holds from the release 0.8.0 on. Until then, `VERSION` still names the last release, 0.7.0, and `make release` writes an archive under that release's name with other code.
+In a checkout between releases, `VERSION` names the release the checkout works toward, with `-dev` after it, `0.8.1-dev`. `make install` there installs the build as that version. `make release` refuses there, since a `package.conf` can name only a release.
 
 `make release` carries the packages under `lib/` and what is built under `erl/` as they stand. It does not check that each package there is one `package.conf` names, or that git tracks each source under `erl/`. An archive to publish is therefore made in a fresh clone.
 
