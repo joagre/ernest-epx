@@ -4,8 +4,6 @@ The full review of 2026-12-28, at `9563339`, on Ernest 0.17.1 with epx at `1a708
 
 ## To fix, code and tests, by an agent
 
-- **C1, C2, C3, C4**: tests that hold where each area function reads and writes, each argument's check, both ends of each bound, and x apart from y.
-- **C8, C9, C10, C11, C12, C13, C17**: a stale comment, two pairs of helpers that are one each, names the glossary refuses, a helper written twice, and getters that take the key as the setters do.
 - **C15**: the probe's 32 lines that word a failure.
 - **C16, K8**: the examples' and `test/`'s smaller things, and the run line that an unpacked archive refuses.
 
@@ -48,6 +46,7 @@ The full review of 2026-12-28, at `9563339`, on Ernest 0.17.1 with epx at `1a708
 ## Done
 
 - **D1, K1**: the note on archives that root unpacked names the group beside the owner.
+- **C1 to C4, C8 to C13, C17**: *The tests hold each argument*. C8's sentence of design §1 stays: it says what a reader of epx's pages finds changed.
 - **C5, C6**: `open` makes its window by `Process.run`, on the user's word, and `rawCreate` and `rawAttach` are declared `receiving Foreign.Term`.
 - **W1 to W3**: the design and the page promise what epx keeps, on the user's word, and the pull requests wait until 0.8.0 is out.
 - **W4 to W9, C7, C18, D5, D6, D16, K6, K45**: said in the design, on the pages, or both.

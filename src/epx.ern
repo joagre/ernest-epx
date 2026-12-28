@@ -475,7 +475,7 @@ foreign fn rawInfo(pixmap : Pixmap, key : Foreign.Term) : Int =
 /// Faults on a pixmap that foreign code made in a format `Format` does not
 /// name, with the cause `the pixmap's format is none of Format's`.
 export fn format(pixmap : Pixmap) : Format = {
-    let term = rawPixelFormat(pixmap, Foreign.atom("pixel_format"));
+    let term = rawFormat(pixmap, Foreign.atom("pixel_format"));
     match List.find(formats, fn(known) = formatAtom(known) == term) {
         Some(found) -> found
       | None -> fault("the pixmap's format is none of Format's")
@@ -484,7 +484,7 @@ export fn format(pixmap : Pixmap) : Format = {
 
 let formats : List(Format) = [Argb, Rgba, Abgr, Bgra, Rgb, Bgr]
 
-foreign fn rawPixelFormat(pixmap : Pixmap, key : Foreign.Term) : Foreign.Term =
+foreign fn rawFormat(pixmap : Pixmap, key : Foreign.Term) : Foreign.Term =
     "epx:pixmap_info_/2"
 
 //
@@ -1614,7 +1614,7 @@ export fn toPpm(pixmap : Pixmap) : Bytes = {
 // is read as epx names it, so that a format `Format` does not name is
 // copied as any other is.
 fn inRgb(pixmap : Pixmap, columns : Int, rows : Int) : Pixmap =
-    if rawPixelFormat(pixmap, Foreign.atom("pixel_format")) == formatAtom(Rgb) then
+    if rawFormat(pixmap, Foreign.atom("pixel_format")) == formatAtom(Rgb) then
         pixmap
     else {
         let copied = create(columns, rows, Rgb);
@@ -1637,39 +1637,33 @@ let byteLimit : Int = 2147483648
 
 // A coordinate as epx takes it, once it is within the limit (design §4).
 fn coordinate(value : Int) : Int =
-    if value < -coordinateLimit || value > coordinateLimit then
-        fault("a coordinate is beyond 16777216")
-    else
-        value
+    within(value, "a coordinate is beyond 16777216")
 
 // A width or a height as epx takes it: one below 0 is 0, and one past the
 // limit faults (design §4).
 fn extent(value : Int) : Int =
-    if value > coordinateLimit then
-        fault("a width or height is beyond 16777216")
-    else if value < 0 then
-        0
-    else
-        value
+    atMost(value, "a width or height is beyond 16777216")
 
 // A scroll's amount as epx takes it, once it is within the limit; past it
 // the amount faults with a cause of its own (design §5).
 fn scrollAmount(value : Int) : Int =
-    if value < -coordinateLimit || value > coordinateLimit then
-        fault("a scroll's amount is beyond 16777216")
-    else
-        value
+    within(value, "a scroll's amount is beyond 16777216")
 
 // A rounded rectangle's radius as epx takes it: one below 0 is 0, as a
 // width is, and one past the limit faults, with a cause of its own (design
 // §9, §10).
 fn radius(value : Int) : Int =
-    if value > coordinateLimit then
-        fault("a radius is beyond 16777216")
-    else if value < 0 then
-        0
-    else
-        value
+    atMost(value, "a radius is beyond 16777216")
+
+// The value where it is within the limit either side of 0; past it, a fault
+// with the cause.
+fn within(value : Int, cause : String) : Int =
+    if value < -coordinateLimit || value > coordinateLimit then fault(cause) else value
+
+// The value where it is from 0 to the limit, and 0 where it is below 0; past
+// the limit, a fault with the cause.
+fn atMost(value : Int, cause : String) : Int =
+    if value > coordinateLimit then fault(cause) else Int.max(0, value)
 
 // A color as epx takes and answers it, `{A, R, G, B}`.
 type alias Channels = #(Int, Int, Int, Int)
@@ -1755,6 +1749,142 @@ fn reds(pixmap : Pixmap) : List(Int) = {
              fn(index) = getPixel(pixmap, index % columns, index / columns).red)
 }
 
+// A call that takes one number, by the name of what the number is.
+type alias Call = #(String, (Int) -> Bytes)
+
+// The calls that do not fault with the cause at each value, each as its name,
+// the value and what came instead.
+fn unrefused(calls : List(Call), values : List(Int), cause : String) : List(String) =
+    List.flatMap(calls,
+                 fn(#(name, call)) =
+                     List.filterMap(values,
+                                    fn(value) = match Test.faults(fn() = call(value), cause) {
+                                        Test.Passed -> None
+                                      | Test.Failed(text) -> Some("\{name} at \{value}: \{text}")
+                                    }))
+
+// The pixmap's width and height, as a call's answer.
+fn sized(pixmap : Pixmap) : Bytes = {
+    let columns = width(pixmap);
+    let rows = height(pixmap);
+    String.toUtf8("\{columns} by \{rows}")
+}
+
+// The bytes of a gray pixmap of 2 by 2 in `Rgb` once it is written.
+fn grayWritten(write : (Pixmap) -> Unit) : Bytes = {
+    let target = create(2, 2, Rgb);
+    fill(target, rgb(100, 100, 100));
+    write(target);
+    getPixels(target, 0, 0, 2, 2)
+}
+
+// An area function on a source, a target, `sourceX`, `sourceY`, `targetX`,
+// `targetY`, a width and a height.
+type alias AreaWrite = (Pixmap, Pixmap, Int, Int, Int, Int, Int, Int) -> Unit
+
+// The five area functions by name, `blendArea` and `fadeArea` by 128 and
+// `operationArea` with `Copy`.
+let areaFunctions : List(#(String, AreaWrite)) =
+    [#("copyArea", copyArea),
+     #("blendArea",
+       fn(source, target, sourceX, sourceY, targetX, targetY, width, height) =
+           blendArea(source, target, 128, sourceX, sourceY, targetX, targetY, width, height)),
+     #("fadeArea",
+       fn(source, target, sourceX, sourceY, targetX, targetY, width, height) =
+           fadeArea(source, target, 128, sourceX, sourceY, targetX, targetY, width, height)),
+     #("shadowArea", shadowArea),
+     #("operationArea",
+       fn(source, target, sourceX, sourceY, targetX, targetY, width, height) =
+           operationArea(source, target, Copy, sourceX, sourceY, targetX, targetY, width, height))]
+
+// The functions that take a rectangle of one pixmap, by name, each on `x`,
+// `y`, a width and a height, answering the size it makes, the pixels it reads
+// or the pixels it leaves; beside each, its answer for a rectangle with no
+// pixels.
+fn rectangleFunctions() : List(#(String, (Int, Int, Int, Int) -> Bytes, Bytes)) = {
+    let unwritten = grayWritten(fn(_) = Unit);
+    [#("subPixmap",
+       fn(x, y, width, height) = sized(subPixmap(numbered(2, 2), x, y, width, height)),
+       String.toUtf8("0 by 0")),
+     #("getPixels", fn(x, y, width, height) = getPixels(numbered(2, 2), x, y, width, height), <<>>),
+     #("fillArea",
+       fn(x, y, width, height) =
+           grayWritten(fn(target) = fillArea(target, x, y, width, height, white)),
+       unwritten),
+     #("putPixels",
+       fn(x, y, width, height) =
+           grayWritten(fn(target) = putPixels(target, x, y, width, height, Rgb, <<>>)),
+       unwritten),
+     #("setClip",
+       fn(x, y, width, height) = grayWritten(fn(target) = {
+           setClip(target, x, y, width, height);
+           fillArea(target, 0, 0, 2, 2, white)
+       }),
+       unwritten)]
+}
+
+// What an area function leaves of a gray target from a white source, both 2
+// by 2.
+fn areaWritten(write : AreaWrite,
+               sourceX : Int,
+               sourceY : Int,
+               targetX : Int,
+               targetY : Int,
+               width : Int,
+               height : Int) : Bytes = {
+    let source = create(2, 2, Rgb);
+    fill(source, white);
+    grayWritten(fn(target) =
+                    write(source, target, sourceX, sourceY, targetX, targetY, width, height))
+}
+
+// Every argument of this module's functions that is a coordinate, but the
+// drawing functions', which `Epx.Gc` tests.
+fn coordinates() : List(Call) =
+    [#("getPixel's x", fn(value) = String.toUtf8(Io.show(getPixel(numbered(2, 2), value, 0)))),
+     #("getPixel's y", fn(value) = String.toUtf8(Io.show(getPixel(numbered(2, 2), 0, value)))),
+     #("putPixel's x", fn(value) = grayWritten(fn(target) = putPixel(target, value, 0, white))),
+     #("putPixel's y", fn(value) = grayWritten(fn(target) = putPixel(target, 0, value, white)))]
+        <> List.flatMap(rectangleFunctions(),
+                        fn(#(name, run, _)) =
+                            [#("\{name}'s x", fn(value) = run(value, 0, 1, 1)),
+                             #("\{name}'s y", fn(value) = run(0, value, 1, 1))])
+        <> List.flatMap(areaFunctions,
+                        fn(#(name, write)) =
+                            [#("\{name}'s sourceX",
+                               fn(value) = areaWritten(write, value, 0, 0, 0, 1, 1)),
+                             #("\{name}'s sourceY",
+                               fn(value) = areaWritten(write, 0, value, 0, 0, 1, 1)),
+                             #("\{name}'s targetX",
+                               fn(value) = areaWritten(write, 0, 0, value, 0, 1, 1)),
+                             #("\{name}'s targetY",
+                               fn(value) = areaWritten(write, 0, 0, 0, value, 1, 1))])
+
+// Every argument of this module's functions that is a width or a height, but
+// the drawing functions', beside what the call answers where it is 0.
+fn extents() : List(#(Call, Bytes)) = {
+    let unwritten = grayWritten(fn(_) = Unit);
+    let scaled =
+        fn(width : Int, height : Int) : Bytes =
+            grayWritten(fn(target) = scale(numbered(2, 2), target, width, height));
+    [#(#("create's width", fn(value) = sized(create(value, 1, Rgb))), String.toUtf8("0 by 1")),
+     #(#("create's height", fn(value) = sized(create(1, value, Rgb))), String.toUtf8("1 by 0")),
+     #(#("scale's width", fn(value) = scaled(value, 1)), unwritten),
+     #(#("scale's height", fn(value) = scaled(1, value)), unwritten)]
+        <> List.flatMap(rectangleFunctions(),
+                        fn(#(name, run, empty)) =
+                            [#(#("\{name}'s width", fn(value) = run(0, 0, value, 1)), empty),
+                             #(#("\{name}'s height", fn(value) = run(0, 0, 1, value)), empty)])
+        <> List.flatMap(areaFunctions,
+                        fn(#(name, write)) =
+                            [#(#("\{name}'s width",
+                                 fn(value) = areaWritten(write, 0, 0, 0, 0, value, 1)),
+                               unwritten),
+                             #(#("\{name}'s height",
+                                 fn(value) = areaWritten(write, 0, 0, 0, 0, 1, value)),
+                               unwritten)])
+}
+
 // design §1: a pixmap is made, filled, written and read back through epx.
 let roundTrip = Test.Case(name = "a pixmap made, filled, written and read", run = fn() = {
     let pixmap = create(4, 3, Argb);
@@ -1823,14 +1953,15 @@ let fadedWithoutAlpha = Test.Case(name = "fadeArea from a source without alpha",
     // The target's pixel once the blend has run from a source in the pair's
     // first format into a target in its second.
     let written =
-        fn(#(known, targetFormat) : #(Format, Format), blend : (Pixmap, Pixmap) -> Unit) : Color = {
-            let source = create(1, 1, known);
-            let target = create(1, 1, targetFormat);
-            fill(source, rgb(0, 255, 64));
-            fill(target, Color(alpha = 100, red = 255, green = 0, blue = 128));
-            blend(source, target);
-            getPixel(target, 0, 0)
-        };
+        fn(#(format, targetFormat) : #(Format, Format), blend : (Pixmap, Pixmap) -> Unit) : Color =
+            {
+                let source = create(1, 1, format);
+                let target = create(1, 1, targetFormat);
+                fill(source, rgb(0, 255, 64));
+                fill(target, Color(alpha = 100, red = 255, green = 0, blue = 128));
+                blend(source, target);
+                getPixel(target, 0, 0)
+            };
     let fadedBy =
         fn(fade : Int) : (Pixmap, Pixmap) -> Unit =
             fn(source, target) = fadeArea(source, target, fade, 0, 0, 0, 0, 1, 1);
@@ -1839,9 +1970,9 @@ let fadedWithoutAlpha = Test.Case(name = "fadeArea from a source without alpha",
             blendArea(source, target, 255, 0, 0, 0, 0, 1, 1);
     let pairs =
         List.flatMap([Rgb, Bgr],
-                     fn(known) =
+                     fn(format) =
                          List.map([Argb, Rgba, Abgr, Bgra],
-                                  fn(targetFormat) = #(known, targetFormat)));
+                                  fn(targetFormat) = #(format, targetFormat)));
     let faded =
         List.map(pairs,
                  fn(pair) = List.map([1, 100, 254, 255], fn(fade) = written(pair, fadedBy(fade))));
@@ -1893,16 +2024,16 @@ let scaledAndFlipped =
 // bytes a pixel and four. A regression test, written after the code.
 let subPixmapShares = Test.Case(name = "subPixmap shares a rectangle's pixels", run = fn() = {
     let color = Color(alpha = 7, red = 1, green = 2, blue = 3);
-    let throughSubPixmap = fn(known : Format) : #(Format, Bytes) = {
-        let parent = create(3, 2, known);
+    let throughSubPixmap = fn(format : Format) : #(Format, Bytes) = {
+        let parent = create(3, 2, format);
         let corner = subPixmap(parent, 1, 1, 2, 1);
         fill(corner, color);
-        #(format(corner), getPixels(parent, 0, 0, 3, 2))
+        #(Epx.format(corner), getPixels(parent, 0, 0, 3, 2))
     };
-    let filledArea = fn(known : Format) : #(Format, Bytes) = {
-        let pixmap = create(3, 2, known);
+    let filledArea = fn(format : Format) : #(Format, Bytes) = {
+        let pixmap = create(3, 2, format);
         fillArea(pixmap, 1, 1, 2, 1, color);
-        #(known, getPixels(pixmap, 0, 0, 3, 2))
+        #(format, getPixels(pixmap, 0, 0, 3, 2))
     };
     Test.equal(List.map(formats, throughSubPixmap), List.map(formats, filledArea))
 })
@@ -2010,10 +2141,10 @@ let compared = Test.Case(name = "a pixmap is equal to itself alone", run = fn() 
 // the order its name lists.
 let formatsCross = Test.Case(name = "each format crosses and orders its bytes", run = fn() = {
     let color = Color(alpha = 7, red = 1, green = 2, blue = 3);
-    let read = List.map(formats, fn(known) = {
-        let pixmap = create(1, 1, known);
+    let read = List.map(formats, fn(format) = {
+        let pixmap = create(1, 1, format);
         fill(pixmap, color);
-        #(format(pixmap), getPixels(pixmap, 0, 0, 1, 1))
+        #(Epx.format(pixmap), getPixels(pixmap, 0, 0, 1, 1))
     });
     Test.equal(read,
                [#(Argb, <<7, 1, 2, 3>>),
@@ -2099,28 +2230,13 @@ let bounded = Test.Case(name = "a coordinate and a size reach 16777216", run = f
 // design §4: a width or a height below 0 is 0, and a rectangle with no
 // pixels reads and writes nothing.
 let belowZero = Test.Case(name = "a width or height below 0 is 0", run = fn() = {
-    let made = create(-1, 2, Argb);
-    let source = create(2, 1, Rgb);
-    let pixmap = create(2, 1, Rgb);
-    fill(source, white);
-    fill(pixmap, rgb(1, 2, 3));
-    fillArea(pixmap, 0, 0, -1, 1, white);
-    putPixels(pixmap, 0, 0, 2, -1, Rgb, <<>>);
-    copyArea(source, pixmap, 0, 0, 0, 0, -2, 1);
-    blendArea(source, pixmap, 128, 0, 0, 0, 0, 2, -1);
-    fadeArea(source, pixmap, 128, 0, 0, 0, 0, -2, -1);
-    shadowArea(source, pixmap, 0, 0, 0, 0, -1, 1);
-    operationArea(source, pixmap, Copy, 0, 0, 0, 0, 1, -1);
-    scale(source, pixmap, 2, -5);
-    let unwritten = getPixels(pixmap, 0, 0, 2, 1);
-    setClip(pixmap, 0, 0, -1, -1);
-    putPixel(pixmap, 0, 0, white);
-    Test.equal(#(width(made),
-                 height(made),
-                 unwritten,
-                 getPixels(pixmap, 0, 0, -3, 1),
-                 getPixels(pixmap, 0, 0, 2, 1)),
-               #(0, 2, <<1, 2, 3, 1, 2, 3>>, <<>>, <<1, 2, 3, 1, 2, 3>>))
+    let wrong = List.flatMap(extents(), fn(#(#(name, call), empty)) = {
+        // Each in a process of its own, so that one that faults has its name.
+        let answered =
+            List.map([0, -1], fn(value) = #(name, value, Process.run(fn() = call(value))));
+        List.filter(answered, fn(#(_, _, answer)) = answer != Right(empty))
+    });
+    Test.equal(wrong, [])
 })
 
 // design §4: outside the clip `putPixel` writes nothing and `getPixel`
@@ -2152,12 +2268,9 @@ let targetClipped = Test.Case(name = "the target's clip bounds what is written",
     };
     let writes =
         [fn(target) = putPixels(target, 0, 0, 2, 1, Rgb, <<1, 2, 3, 4, 5, 6>>),
-         fn(target) = scale(source, target, 2, 1),
-         fn(target) = copyArea(source, target, 0, 0, 0, 0, 2, 1),
-         fn(target) = blendArea(source, target, 128, 0, 0, 0, 0, 2, 1),
-         fn(target) = fadeArea(source, target, 128, 0, 0, 0, 0, 2, 1),
-         fn(target) = shadowArea(source, target, 0, 0, 0, 0, 2, 1),
-         fn(target) = operationArea(source, target, Copy, 0, 0, 0, 0, 2, 1)];
+         fn(target) = scale(source, target, 2, 1)]
+            <> List.map(areaFunctions,
+                        fn(#(_, write)) = fn(target) = write(source, target, 0, 0, 0, 0, 2, 1));
     Test.equal(List.map(writes, written),
                [<<255, 100, 100, 100, 255, 4, 5, 6>>,
                 <<255, 100, 100, 100, 255, 255, 255, 255>>,
@@ -2175,20 +2288,14 @@ let sourceClipped = Test.Case(name = "the source's clip bounds what is read", ru
     let source = create(3, 1, Argb);
     fill(source, white);
     setClip(source, 1, 0, 1, 1);
-    let written = fn(write : (Pixmap) -> Unit) : Bytes = {
+    let written = fn(#(_, write) : #(String, AreaWrite)) : Bytes = {
         let target = create(3, 1, Argb);
         fill(target, rgb(100, 100, 100));
-        write(target);
+        write(source, target, 0, 0, 0, 0, 3, 1);
         getPixels(target, 0, 0, 3, 1)
     };
-    let writes =
-        [fn(target) = copyArea(source, target, 0, 0, 0, 0, 3, 1),
-         fn(target) = blendArea(source, target, 128, 0, 0, 0, 0, 3, 1),
-         fn(target) = fadeArea(source, target, 128, 0, 0, 0, 0, 3, 1),
-         fn(target) = shadowArea(source, target, 0, 0, 0, 0, 3, 1),
-         fn(target) = operationArea(source, target, Copy, 0, 0, 0, 0, 3, 1)];
     let gray = <<255, 100, 100, 100>>;
-    Test.equal(List.map(writes, written),
+    Test.equal(List.map(areaFunctions, written),
                List.map([<<255, 255, 255, 255>>,
                          <<255, 177, 177, 177>>,
                          <<255, 176, 176, 176>>,
@@ -2293,6 +2400,32 @@ let putPixelsCut = Test.Case(name = "putPixels cuts its rectangle to the pixmap"
                [[2, 3, 0], [2, 3], [0, 0, 1], [0, 0, 0, 0, 0, 2, 3, 0]])
 })
 
+// design §4: each area function reads the source's pixel at `sourceX`,
+// `sourceY` and writes the target's at `targetX`, `targetY`, and no other:
+// from 1, 2 to 4, 3 it leaves what it leaves from a pixmap of that pixel
+// alone into a sub-pixmap of the target's.
+let placed = Test.Case(name = "each area function reads and writes at its place", run = fn() = {
+    let color = rgb(200, 100, 50);
+    let source = create(4, 5, Argb);
+    fill(source, rgb(10, 20, 30));
+    putPixel(source, 1, 2, color);
+    let one = create(1, 1, Argb);
+    fill(one, color);
+    let written = fn(write : (Pixmap) -> Unit) : Bytes = {
+        let target = create(6, 5, Argb);
+        fill(target, white);
+        write(target);
+        getPixels(target, 0, 0, 6, 5)
+    };
+    let misplaced = List.filterMap(areaFunctions, fn(#(name, write)) = {
+        let there = written(fn(target) = write(source, target, 1, 2, 4, 3, 1, 1));
+        let alone =
+            written(fn(target) = write(one, subPixmap(target, 4, 3, 1, 1), 0, 0, 0, 0, 1, 1));
+        if there == alone && there != written(fn(_) = Unit) then None else Some(name)
+    });
+    Test.equal(misplaced, [])
+})
+
 // design §4: in an area function a source pixel lands where its place in
 // the rectangle puts it, in a rectangle that begins outside the source's
 // clip and is cut to it, and in one of `copyArea` that overlaps itself.
@@ -2348,7 +2481,7 @@ let sharedCopied = Test.Case(name = "a copy between pixmaps that share pixels", 
 // design §4: `scroll` shifts the source into the target to the right by a
 // `right` above 0 and down by a `down` above 0, to the left and up by one
 // below 0, and `Filled` fills what the shift uncovers. A regression test,
-// written after the code; it does not cover amounts at their bounds.
+// written after the code; amounts at their bounds are the next test's.
 let scrolled = Test.Case(name = "scroll shifts right and down above 0", run = fn() = {
     let shifted = fn(right : Int, down : Int) : List(Int) = {
         let target = create(3, 2, Rgb);
@@ -2362,8 +2495,9 @@ let scrolled = Test.Case(name = "scroll shifts right and down above 0", run = fn
 // design §4: `Wrapped` takes the shift modulo the common area's width and
 // height, so that a shift by a whole width copies the source as it is, and
 // `Filled` fills the whole area where the shift reaches its width or
-// height. A regression test, written after the code; it does not cover a
-// common area smaller than either pixmap, nor a shift by both amounts.
+// height; an amount of 16777216 either way is taken. A regression test,
+// written after the code; it does not cover a common area smaller than
+// either pixmap, nor a shift by both amounts.
 let scrollWrapped = Test.Case(name = "scroll wraps modulo the size or fills", run = fn() = {
     let shifted = fn(right : Int, down : Int, backfill : Backfill) : List(Int) = {
         let target = create(3, 3, Rgb);
@@ -2376,12 +2510,16 @@ let scrollWrapped = Test.Case(name = "scroll wraps modulo the size or fills", ru
                 shifted(-3, 0, Wrapped),
                 shifted(0, 1, Wrapped),
                 shifted(0, -4, Wrapped),
+                shifted(16777216, 0, Wrapped),
+                shifted(0, -16777216, Wrapped),
                 shifted(3, 0, filled),
                 shifted(0, -5, filled)],
                [[3, 1, 2, 6, 4, 5, 9, 7, 8],
                 [3, 1, 2, 6, 4, 5, 9, 7, 8],
                 [1, 2, 3, 4, 5, 6, 7, 8, 9],
                 [7, 8, 9, 1, 2, 3, 4, 5, 6],
+                [4, 5, 6, 7, 8, 9, 1, 2, 3],
+                [3, 1, 2, 6, 4, 5, 9, 7, 8],
                 [4, 5, 6, 7, 8, 9, 1, 2, 3],
                 List.repeat(99, 9),
                 List.repeat(99, 9)])
@@ -2479,39 +2617,67 @@ let scrollUnclipped = Test.Case(name = "scroll reads neither clip", run = fn() =
                #([3, 1, 2, 6, 4, 5], [9, 1, 2, 9, 4, 5]))
 })
 
-// design §5: the library refuses a coordinate, a size, a scroll's amount
-// and a pixmap's bytes past their bounds, a channel, an alpha and a fade
-// outside 0 to 255, and bytes of another size, before epx is called. The
-// cases of `subPixmap` and `scroll` are regression cases, written after the
-// code; they do not cover a value at its bound, which is taken.
+// design §5: the library refuses each coordinate, each width and height and
+// each of a scroll's amounts past its bound before epx is called.
+let argumentsRefused = Test.Case(name = "each argument past 16777216 faults", run = fn() = {
+    let amounts =
+        [#("scroll's right",
+           fn(value) = grayWritten(fn(target) = scroll(numbered(2, 2), target, value, 0, Wrapped))),
+         #("scroll's down",
+           fn(value) =
+               grayWritten(fn(target) = scroll(numbered(2, 2), target, 0, value, Wrapped)))];
+    let sizes = List.map(extents(), fn(#(call, _)) = call);
+    let bothWays = [-16777217, 16777217];
+    Test.equal(unrefused(coordinates(), bothWays, "a coordinate is beyond 16777216")
+                   <> unrefused(sizes, [16777217], "a width or height is beyond 16777216")
+                   <> unrefused(amounts, bothWays, "a scroll's amount is beyond 16777216"),
+               [])
+})
+
+// design §5: the library refuses a color with any channel outside 0 to 255
+// wherever it takes one, an alpha and a fade outside them, a pixmap whose
+// bytes reach 2 GiB, and bytes too few or too many, before epx is called.
 let refused = Test.Case(name = "the library's own faults", run = fn() = {
-    let pixmap = create(2, 1, Argb);
-    let tooRed = Color(alpha = 255, red = 256, green = 0, blue = 0);
-    let unseen = Color(alpha = -1, red = 0, green = 0, blue = 0);
-    let coordinateCause = "a coordinate is beyond 16777216";
-    let extentCause = "a width or height is beyond 16777216";
-    let channelCause = "a channel of a Color is outside 0 to 255";
-    let amountCause = "a scroll's amount is beyond 16777216";
-    Test.equal([Test.faults(fn() = fillArea(pixmap, -16777217, 0, 1, 1, white), coordinateCause),
-                Test.faults(fn() = putPixel(pixmap, 0, 16777217, white), coordinateCause),
-                Test.faults(fn() = setClip(pixmap, 0, 0, 16777217, 1), extentCause),
-                Test.faults(fn() = create(1, 16777217, Argb), extentCause),
-                Test.faults(fn() = create(42, 16777216, Rgb), "the pixmap's bytes reach 2 GiB"),
-                Test.faults(fn() = fill(pixmap, tooRed), channelCause),
-                Test.faults(fn() = fillArea(pixmap, 0, 0, 1, 1, tooRed), channelCause),
-                Test.faults(fn() = putPixel(pixmap, 0, 0, unseen), channelCause),
-                Test.faults(fn() = blendArea(pixmap, pixmap, 256, 0, 0, 0, 0, 1, 1),
-                            "the alpha is outside 0 to 255"),
-                Test.faults(fn() = fadeArea(pixmap, pixmap, -1, 0, 0, 0, 0, 1, 1),
-                            "the fade is outside 0 to 255"),
-                Test.faults(fn() = putPixels(pixmap, 0, 0, 2, 1, Rgb, <<1, 2, 3, 4, 5>>),
-                            "the bytes are not width times height pixels in the format"),
-                Test.faults(fn() = subPixmap(pixmap, -16777217, 0, 1, 1), coordinateCause),
-                Test.faults(fn() = subPixmap(pixmap, 0, 0, 1, 16777217), extentCause),
-                Test.faults(fn() = scroll(pixmap, pixmap, 16777217, 0, Wrapped), amountCause),
-                Test.faults(fn() = scroll(pixmap, pixmap, 0, -16777217, Wrapped), amountCause),
-                Test.faults(fn() = scroll(pixmap, pixmap, 1, 0, Filled(tooRed)), channelCause)],
-               List.repeat(Test.Passed, 16))
+    let writes : List(#(String, (Pixmap, Color) -> Unit)) =
+        [#("fill", fill),
+         #("fillArea", fn(target, color) = fillArea(target, 0, 0, 1, 1, color)),
+         #("putPixel", fn(target, color) = putPixel(target, 0, 0, color)),
+         #("scroll", fn(target, color) = scroll(numbered(2, 2), target, 1, 0, Filled(color)))];
+    let colors =
+        [#("alpha", fn(value) = Color(..white, alpha = value)),
+         #("red", fn(value) = rgb(value, 0, 0)),
+         #("green", fn(value) = rgb(0, value, 0)),
+         #("blue", fn(value) = rgb(0, 0, value))];
+    let channelCalls =
+        List.flatMap(writes,
+                     fn(#(name, write)) =
+                         List.map(colors,
+                                  fn(#(channel, color)) =
+                                      #("\{name}'s \{channel}",
+                                        fn(value) =
+                                            grayWritten(fn(target) =
+                                                            write(target, color(value))))));
+    let alpha =
+        #("blendArea's alpha",
+          fn(value) = grayWritten(fn(target) = blendArea(target, target, value, 0, 0, 0, 0, 1, 1)));
+    let fade =
+        #("fadeArea's fade",
+          fn(value) = grayWritten(fn(target) = fadeArea(target, target, value, 0, 0, 0, 0, 1, 1)));
+    let put =
+        #("the size of putPixels' bytes",
+          fn(size) =
+              grayWritten(fn(target) =
+                              putPixels(target, 0, 0, 2, 1, Rgb, Bytes.repeat(<<1>>, size))));
+    let pixels = #("create's height at a width of 42", fn(value) = sized(create(42, value, Rgb)));
+    let outside = [-1, 256];
+    Test.equal(unrefused(channelCalls, outside, "a channel of a Color is outside 0 to 255")
+                   <> unrefused([alpha], outside, "the alpha is outside 0 to 255")
+                   <> unrefused([fade], outside, "the fade is outside 0 to 255")
+                   <> unrefused([put],
+                                [5, 7],
+                                "the bytes are not width times height pixels in the format")
+                   <> unrefused([pixels], [16777216], "the pixmap's bytes reach 2 GiB"),
+               [])
 })
 
 // design §5: `format` faults on a pixmap that foreign code made in a
@@ -2551,9 +2717,9 @@ let ppm = Test.Case(name = "toPpm writes a P6 file", run = fn() = {
 let ppmEitherWay = Test.Case(name = "toPpm writes one file from every format", run = fn() = {
     let pixels = <<1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18>>;
     let file = String.toUtf8("P6\n3 2\n255\n") <> pixels;
-    let written = fn(known : Format) : #(Bytes, Bytes) = {
-        let pixmap = create(3, 2, known);
-        let corner = subPixmap(create(5, 3, known), 1, 1, 3, 2);
+    let written = fn(format : Format) : #(Bytes, Bytes) = {
+        let pixmap = create(3, 2, format);
+        let corner = subPixmap(create(5, 3, format), 1, 1, 3, 2);
         putPixels(pixmap, 0, 0, 3, 2, Rgb, pixels);
         putPixels(corner, 0, 0, 3, 2, Rgb, pixels);
         #(toPpm(pixmap), toPpm(corner))

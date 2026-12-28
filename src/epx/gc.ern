@@ -237,7 +237,7 @@ export fn setFillStyle(context : Epx.Context, style : Option(Style)) : Unit =
 /// // => None
 /// ```
 export fn fillStyle(context : Epx.Context) : Option(Style) = {
-    let atoms = rawGetStyle(context, Foreign.atom("fill_style"));
+    let atoms = getStyle(context, "fill_style");
     if List.isEmpty(atoms) then None else Some(styleOf(atoms))
 }
 
@@ -274,7 +274,7 @@ export fn setFillColor(context : Epx.Context, color : Epx.Color) : Unit =
 /// // => Epx.Color(alpha = 255, red = 255, green = 0, blue = 0)
 /// ```
 export fn fillColor(context : Epx.Context) : Epx.Color =
-    colorOf(rawGetColor(context, Foreign.atom("fill_color")))
+    getColor(context, "fill_color")
 
 //
 // The line
@@ -315,7 +315,7 @@ export fn setLineStyle(context : Epx.Context, style : Style) : Unit =
 /// // => Epx.Gc.Solid
 /// ```
 export fn lineStyle(context : Epx.Context) : Style =
-    styleOf(rawGetStyle(context, Foreign.atom("line_style")))
+    styleOf(getStyle(context, "line_style"))
 
 /// Sets the width a line, and a triangle's and a polygon's edges, are drawn
 /// in, in pixels. A width below 0 is 0.
@@ -352,7 +352,7 @@ export fn setLineWidth(context : Epx.Context, width : Int) : Unit =
 /// // => 1
 /// ```
 export fn lineWidth(context : Epx.Context) : Int =
-    rawGetWidth(context, Foreign.atom("line_width"))
+    getWidth(context, "line_width")
 
 //
 // The border
@@ -395,7 +395,7 @@ export fn setBorderStyle(context : Epx.Context, style : Style) : Unit =
 /// ```
 export fn borderStyle(context : Epx.Context) : Style = {
     // The placement within the shape left out (design §8).
-    let placed = rawGetStyle(context, Foreign.atom("border_style"));
+    let placed = getStyle(context, "border_style");
     styleOf(List.filter(placed, fn(atom) = atom != inside))
 }
 
@@ -434,7 +434,7 @@ export fn setBorderColor(context : Epx.Context, color : Epx.Color) : Unit =
 /// // => Epx.Color(alpha = 255, red = 0, green = 0, blue = 0)
 /// ```
 export fn borderColor(context : Epx.Context) : Epx.Color =
-    colorOf(rawGetColor(context, Foreign.atom("border_color")))
+    getColor(context, "border_color")
 
 /// Sets the width of the border of a rectangle, a rounded rectangle and an
 /// ellipse, in pixels. A width below 0 is 0, and a border of width 0 is
@@ -472,7 +472,7 @@ export fn setBorderWidth(context : Epx.Context, width : Int) : Unit =
 /// // => 0
 /// ```
 export fn borderWidth(context : Epx.Context) : Int =
-    rawGetWidth(context, Foreign.atom("border_width"))
+    getWidth(context, "border_width")
 
 //
 // The foreground
@@ -513,13 +513,14 @@ export fn setForeground(context : Epx.Context, color : Epx.Color) : Unit =
 /// // => Epx.Color(alpha = 255, red = 0, green = 0, blue = 255)
 /// ```
 export fn foreground(context : Epx.Context) : Epx.Color =
-    colorOf(rawGetColor(context, Foreign.atom("foreground_color")))
+    getColor(context, "foreground_color")
 
 //
 // What crosses to epx
 //
 
-// A key set: epx's `gc_set` answers `ok`.
+// A key is given by epx's name for it (design §7), and a color or a width
+// is checked before epx is called (design §10).
 fn setStyle(context : Epx.Context, key : String, atoms : List(Foreign.Term)) : Unit =
     rawSetStyle(context, Foreign.atom(key), atoms)
 
@@ -528,6 +529,15 @@ fn setColor(context : Epx.Context, key : String, color : Epx.Color) : Unit =
 
 fn setWidth(context : Epx.Context, key : String, width : Int) : Unit =
     rawSetWidth(context, Foreign.atom(key), extent(width))
+
+fn getStyle(context : Epx.Context, key : String) : List(Foreign.Term) =
+    rawGetStyle(context, Foreign.atom(key))
+
+fn getColor(context : Epx.Context, key : String) : Epx.Color =
+    colorOf(rawGetColor(context, Foreign.atom(key)))
+
+fn getWidth(context : Epx.Context, key : String) : Int =
+    rawGetWidth(context, Foreign.atom(key))
 
 foreign fn rawSetStyle(context : Epx.Context,
                        key : Foreign.Term,
@@ -729,7 +739,7 @@ let shared = Test.Case(name = "a context is shared and a copy is not", run = fn(
 // placement inside, and no fill as no atoms.
 let stylesCross = Test.Case(name = "each style crosses as its atoms", run = fn() = {
     let context = create();
-    let read = fn(key : String) : List(Foreign.Term) = rawGetStyle(context, Foreign.atom(key));
+    let read = fn(key : String) : List(Foreign.Term) = getStyle(context, key);
     let atoms = fn(names : List(String)) : List(Foreign.Term) = List.map(names, Foreign.atom);
     let crossed = List.map(styles, fn(style) = {
         setLineStyle(context, style);
@@ -974,18 +984,42 @@ let wideDiagonal = Test.Case(name = "a wide diagonal line is a band centered on 
 // width is 0; with a fill a border of width 0 is none.
 let rectangles = Test.Case(name = "drawRectangle's border lies within it", run = fn() = {
     let drawn = fn(fill : Option(Style), width : Int) : List(String) = {
-        let pixmap = blank(8, 6);
+        let pixmap = blank(8, 7);
         let context = create();
         setFillStyle(context, fill);
         setBorderWidth(context, width);
-        Epx.drawRectangle(pixmap, context, 1, 1, 6, 4);
+        Epx.drawRectangle(pixmap, context, 1, 2, 6, 4);
         rows(pixmap)
     };
     Test.equal([drawn(Some(Solid), 0), drawn(Some(Solid), 1), drawn(None, 0), drawn(None, 2)],
-               [["........", ".RRRRRR.", ".RRRRRR.", ".RRRRRR.", ".RRRRRR.", "........"],
-                ["........", ".BBBBBB.", ".BRRRRB.", ".BRRRRB.", ".BBBBBB.", "........"],
-                ["........", ".BBBBBB.", ".B....B.", ".B....B.", ".BBBBBB.", "........"],
-                ["........", ".BBBBBB.", ".BBBBBB.", ".BBBBBB.", ".BBBBBB.", "........"]])
+               [["........",
+                 "........",
+                 ".RRRRRR.",
+                 ".RRRRRR.",
+                 ".RRRRRR.",
+                 ".RRRRRR.",
+                 "........"],
+                ["........",
+                 "........",
+                 ".BBBBBB.",
+                 ".BRRRRB.",
+                 ".BRRRRB.",
+                 ".BBBBBB.",
+                 "........"],
+                ["........",
+                 "........",
+                 ".BBBBBB.",
+                 ".B....B.",
+                 ".B....B.",
+                 ".BBBBBB.",
+                 "........"],
+                ["........",
+                 "........",
+                 ".BBBBBB.",
+                 ".BBBBBB.",
+                 ".BBBBBB.",
+                 ".BBBBBB.",
+                 "........"]])
 })
 
 // design §9: a border wider than its rectangle's width and height writes
@@ -1006,14 +1040,14 @@ let borderWider =
         Test.equal(List.map([Some(Solid), None], drawn), [within, within])
     })
 
-// An ellipse drawn at 1, 1 into a white pixmap a pixel larger on every
-// side, as its rows.
+// An ellipse drawn at 1, 2 into a white pixmap two pixels larger at the top
+// and one on every other side, as its rows.
 fn ellipseDrawn(fill : Option(Style), border : Int, width : Int, height : Int) : List(String) = {
-    let pixmap = blank(width + 2, height + 2);
+    let pixmap = blank(width + 2, height + 3);
     let context = create();
     setFillStyle(context, fill);
     setBorderWidth(context, border);
-    Epx.drawEllipse(pixmap, context, 1, 1, width, height);
+    Epx.drawEllipse(pixmap, context, 1, 2, width, height);
     rows(pixmap)
 }
 
@@ -1029,11 +1063,27 @@ let ellipses = Test.Case(name = "drawEllipse draws the pixels its shape holds", 
                 ellipseDrawn(Some(Solid), 0, 1, 4),
                 ellipseDrawn(None, 0, 1, 4),
                 ellipseDrawn(Some(Solid), 0, 0, 4)],
-               [["........", "..RRRR..", ".RRRRRR.", ".RRRRRR.", "..RRRR..", "........"],
-                ["....", "....", ".RR.", ".RR.", ".RR.", ".RR.", ".RR.", ".RR.", "....", "...."],
-                ["...", ".R.", ".R.", ".R.", ".R.", "..."],
-                ["...", ".B.", ".B.", ".B.", ".B.", "..."],
-                ["..", "..", "..", "..", "..", ".."]])
+               [["........",
+                 "........",
+                 "..RRRR..",
+                 ".RRRRRR.",
+                 ".RRRRRR.",
+                 "..RRRR..",
+                 "........"],
+                ["....",
+                 "....",
+                 "....",
+                 ".RR.",
+                 ".RR.",
+                 ".RR.",
+                 ".RR.",
+                 ".RR.",
+                 ".RR.",
+                 "....",
+                 "...."],
+                ["...", "...", ".R.", ".R.", ".R.", ".R.", "..."],
+                ["...", "...", ".B.", ".B.", ".B.", ".B.", "..."],
+                ["..", "..", "..", "..", "..", "..", ".."]])
 })
 
 // design §9: an ellipse's border is the shape less the shape inset by the
@@ -1046,16 +1096,35 @@ let ellipseBorders = Test.Case(name = "an ellipse's border is its width across",
                 ellipseDrawn(Some(Solid), 1, 6, 4),
                 ellipseDrawn(Some(Solid), 2, 7, 5),
                 ellipseDrawn(Some(Solid), 2, 6, 4)],
-               [["........", "..BBBB..", ".B....B.", ".B....B.", "..BBBB..", "........"],
-                ["........", "..BBBB..", ".BRRRRB.", ".BRRRRB.", "..BBBB..", "........"],
+               [["........",
+                 "........",
+                 "..BBBB..",
+                 ".B....B.",
+                 ".B....B.",
+                 "..BBBB..",
+                 "........"],
+                ["........",
+                 "........",
+                 "..BBBB..",
+                 ".BRRRRB.",
+                 ".BRRRRB.",
+                 "..BBBB..",
+                 "........"],
                 [".........",
+                 ".........",
                  "..BBBBB..",
                  ".BBBBBBB.",
                  ".BBRRRBB.",
                  ".BBBBBBB.",
                  "..BBBBB..",
                  "........."],
-                ["........", "..BBBB..", ".BBBBBB.", ".BBBBBB.", "..BBBB..", "........"]])
+                ["........",
+                 "........",
+                 "..BBBB..",
+                 ".BBBBBB.",
+                 ".BBBBBB.",
+                 "..BBBB..",
+                 "........"]])
 })
 
 // design §9: an ellipse far past a radius of 65535 is drawn as any other
@@ -1080,12 +1149,12 @@ let largeEllipses = Test.Case(name = "an ellipse past a radius of 65535 is drawn
 // design §9: a rounded rectangle with both radii 0 has square corners, its
 // border the border's width on every side and the whole shape where the
 // width doubled reaches the height; a radius above half its side is that
-// half exactly, 3.5 for 7, 2.5 for 5 and 4 for 8, and one below 0 is 0;
-// and one of width or height 0 draws nothing, of width or height 1 a line
-// of pixels in the fill's color where there is a fill and no border. A
-// regression test, written after the code; it does not cover which pixels
-// a corner covers but at radii 3 on 7 by 7, nor a line of width or height
-// 1 in the border's color.
+// half exactly, 3.5 for 7, 2.5 for 5 and 4 for 8, one of 16777216 among
+// them, and one below 0 is 0; and one of width or height 0 draws nothing,
+// of width or height 1 a line of pixels in the fill's color where there is
+// a fill and no border. A regression test, written after the code; it does
+// not cover which pixels a corner covers but at radii 3 on 7 by 7, nor a
+// line of width or height 1 in the border's color.
 let roundedRectangles =
     Test.Case(name = "drawRoundedRectangle's corners and its radii", run = fn() = {
         let drawn =
@@ -1094,10 +1163,10 @@ let roundedRectangles =
                height : Int,
                radiusX : Int,
                radiusY : Int) : List(String) = {
-                let pixmap = blank(width + 2, height + 2);
+                let pixmap = blank(width + 2, height + 3);
                 let context = create();
                 setBorderWidth(context, border);
-                Epx.drawRoundedRectangle(pixmap, context, 1, 1, width, height, radiusX, radiusY);
+                Epx.drawRoundedRectangle(pixmap, context, 1, 2, width, height, radiusX, radiusY);
                 rows(pixmap)
             };
         Test.equal(#(drawn(0, 6, 4, 0, 0),
@@ -1109,11 +1178,20 @@ let roundedRectangles =
                      drawn(0, 7, 7, 4, 4) == drawn(0, 7, 7, 3, 3),
                      drawn(0, 5, 9, 9, 9) == drawn(0, 5, 9, 2, 4),
                      drawn(0, 12, 8, 6, 9) == drawn(0, 12, 8, 6, 4),
+                     drawn(0, 7, 7, 16777216, 4) == drawn(0, 7, 7, 4, 4),
+                     drawn(0, 7, 7, 4, 16777216) == drawn(0, 7, 7, 4, 4),
                      drawn(0, 4, 0, 1, 1),
                      drawn(0, 4, 1, 1, 1),
                      drawn(0, 6, 4, -5, -5) == drawn(0, 6, 4, 0, 0)),
-                   #(["........", ".RRRRRR.", ".RRRRRR.", ".RRRRRR.", ".RRRRRR.", "........"],
+                   #(["........",
+                      "........",
+                      ".RRRRRR.",
+                      ".RRRRRR.",
+                      ".RRRRRR.",
+                      ".RRRRRR.",
+                      "........"],
                      ["........",
+                      "........",
                       ".BBBBBB.",
                       ".BRRRRB.",
                       ".BRRRRB.",
@@ -1121,6 +1199,7 @@ let roundedRectangles =
                       ".BBBBBB.",
                       "........"],
                      ["..........",
+                      "..........",
                       ".BBBBBBBB.",
                       ".BBBBBBBB.",
                       ".BBRRRRBB.",
@@ -1129,6 +1208,7 @@ let roundedRectangles =
                       ".BBBBBBBB.",
                       ".........."],
                      ["..........",
+                      "..........",
                       ".BBBBBBBB.",
                       ".BBBBBBBB.",
                       ".BBBBBBBB.",
@@ -1137,6 +1217,7 @@ let roundedRectangles =
                       ".BBBBBBBB.",
                       ".........."],
                      [".........",
+                      ".........",
                       "..RRRRR..",
                       ".RRRRRRR.",
                       ".RRRRRRR.",
@@ -1149,18 +1230,19 @@ let roundedRectangles =
                      false,
                      false,
                      true,
-                     ["......", "......"],
-                     ["......", ".RRRR.", "......"],
+                     true,
+                     true,
+                     ["......", "......", "......"],
+                     ["......", "......", ".RRRR.", "......"],
                      true))
     })
 
 // design §9: a filled polygon is the pixels within its figure by the
 // even-odd rule as epx scans them, in the fill's color, a concave figure and
-// a square within a square among them; with no fill it is its
-// edges in the foreground; no points draw nothing, one point its pixel,
-// and two the line between them. A regression test, written after the code;
-// the outline's edges neither horizontal nor vertical, and its widths but
-// 1, are the next test's.
+// a square within a square among them; with no fill it is its edges in the
+// foreground; no points draw nothing, one point its pixel, and two the line
+// between them. A regression test, written after the code; the edges neither
+// horizontal nor vertical, and the line's widths but 1, are the next test's.
 let polygons = Test.Case(name = "drawPolygon fills by even-odd or draws its edges", run = fn() = {
     let drawn = fn(fill : Option(Style), size : Int, points : List(#(Int, Int))) : List(String) = {
         let pixmap = blank(size, size);
@@ -1197,51 +1279,53 @@ let polygons = Test.Case(name = "drawPolygon fills by even-odd or draws its edge
 
 // design §9: a polygon's edge with no fill is one pixel wide where the
 // line's width is 0 or 1, both its ends among its pixels, whichever end
-// the list names first, so that a concave outline has the vertex its two
+// the list names first, so that a concave polygon has the vertex its two
 // diagonal edges share; and one point at a line's width of 3 is a line of
 // no length, three pixels down. A regression test, written after the
 // code; it does not cover a diagonal edge wider than 1.
-let polygonOutlines =
-    Test.Case(name = "a polygon's diagonal edge draws both its ends", run = fn() = {
-        let drawn = fn(width : Int, size : Int, points : List(#(Int, Int))) : List(String) = {
-            let pixmap = blank(size, size);
-            let context = create();
-            setFillStyle(context, None);
-            setLineWidth(context, width);
-            Epx.drawPolygon(pixmap, context, points);
-            rows(pixmap)
-        };
-        let diagonal = ["L...", ".L..", "..L.", "...L"];
-        Test.equal([drawn(1, 7, [#(0, 0), #(6, 0), #(6, 6), #(3, 3), #(0, 6)]),
-                    drawn(1, 4, [#(0, 0), #(3, 3)]),
-                    drawn(1, 4, [#(3, 3), #(0, 0)]),
-                    drawn(0, 5, [#(1, 1), #(3, 1), #(3, 3), #(1, 3)]),
-                    drawn(3, 7, [#(3, 3)])],
-                   [["LLLLLLL", "L.....L", "L.....L", "L..L..L", "L.L.L.L", "LL...LL", "L.....L"],
-                    diagonal,
-                    diagonal,
-                    [".....", ".LLL.", ".L.L.", ".LLL.", "....."],
-                    [".......", ".......", "...L...", "...L...", "...L...", ".......", "......."]])
-    })
+let polygonEdges = Test.Case(name = "a polygon's diagonal edge draws both its ends", run = fn() = {
+    let drawn = fn(width : Int, size : Int, points : List(#(Int, Int))) : List(String) = {
+        let pixmap = blank(size, size);
+        let context = create();
+        setFillStyle(context, None);
+        setLineWidth(context, width);
+        Epx.drawPolygon(pixmap, context, points);
+        rows(pixmap)
+    };
+    let diagonal = ["L...", ".L..", "..L.", "...L"];
+    Test.equal([drawn(1, 7, [#(0, 0), #(6, 0), #(6, 6), #(3, 3), #(0, 6)]),
+                drawn(1, 4, [#(0, 0), #(3, 3)]),
+                drawn(1, 4, [#(3, 3), #(0, 0)]),
+                drawn(0, 5, [#(1, 1), #(3, 1), #(3, 3), #(1, 3)]),
+                drawn(3, 7, [#(3, 3)])],
+               [["LLLLLLL", "L.....L", "L.....L", "L..L..L", "L.L.L.L", "LL...LL", "L.....L"],
+                diagonal,
+                diagonal,
+                [".....", ".LLL.", ".L.L.", ".LLL.", "....."],
+                [".......", ".......", "...L...", "...L...", "...L...", ".......", "......."]])
+})
+
+// The color of a white pixel once `drawPoint` has written it `count` times
+// with the context.
+fn pointBlended(context : Epx.Context, count : Int) : Epx.Color = {
+    let pixmap = blank(1, 1);
+    List.forEach(List.range(1, count), fn(_) = Epx.drawPoint(pixmap, context, 0, 0));
+    Epx.getPixel(pixmap, 0, 0)
+}
 
 // design §9: a polygon with no fill writes the pixel at a point once where
 // the line's width is at most 1, and where two edges cross, or the width
-// is above 1, a pixel two edges cover is written by each, as a blended
-// outline shows against a point blended once and twice: a square's corner,
-// one point and two points once, a bowtie's crossing and a wide square's
-// corner twice. A regression test, written after the code; it does not
-// cover a crossing of edges wider than 1.
+// is above 1, a pixel two edges cover is written by each, as blended edges
+// show against a point blended once and twice: a square's corner, one point
+// and two points once, a bowtie's crossing and a wide square's corner twice.
+// A regression test, written after the code; it does not cover a crossing of
+// edges wider than 1.
 let polygonWrites =
-    Test.Case(name = "a polygon's outline writes a point once and a crossing twice", run = fn() = {
+    Test.Case(name = "a polygon's edges write a point once and a crossing twice", run = fn() = {
         let context = create();
         setFillStyle(context, None);
         setLineStyle(context, Blend);
         setForeground(context, Epx.Color(alpha = 128, red = 0, green = 0, blue = 0));
-        let blended = fn(count : Int) : Epx.Color = {
-            let pixmap = blank(1, 1);
-            List.forEach(List.range(1, count), fn(_) = Epx.drawPoint(pixmap, context, 0, 0));
-            Epx.getPixel(pixmap, 0, 0)
-        };
         let drawn = fn(width : Int, size : Int, points : List(#(Int, Int))) : Epx.Pixmap = {
             let pixmap = blank(size, size);
             setLineWidth(context, width);
@@ -1262,7 +1346,8 @@ let polygonWrites =
                     Epx.getPixel(wide, 5, 2),
                     Epx.getPixel(bowtie, 2, 2),
                     Epx.getPixel(wide, 8, 2)],
-                   List.repeat(blended(1), 7) <> List.repeat(blended(2), 2))
+                   List.repeat(pointBlended(context, 1), 7)
+                       <> List.repeat(pointBlended(context, 2), 2))
     })
 
 // design §9: with a fill, a polygon of one point is that pixel and of two
@@ -1287,9 +1372,8 @@ let filledFewPoints =
 
 // design §9: a triangle with a fill is, on each row, every pixel from the
 // leftmost to the rightmost of its edges' pixels, in the fill's color, this
-// one's corners and edges among them;
-// with no fill it is its edges in the foreground, one pixel wide where the
-// line's width is 0 or 1.
+// one's corners and edges among them; with no fill it is its edges in the
+// foreground, one pixel wide where the line's width is 0 or 1.
 let triangles = Test.Case(name = "drawTriangle fills or draws its edges", run = fn() = {
     let drawn = fn(fill : Option(Style), width : Int) : List(String) = {
         let pixmap = blank(5, 5);
@@ -1331,14 +1415,14 @@ let filledCovered =
         let point = create();
         setLineStyle(point, Blend);
         setForeground(point, translucent);
-        let blended = fn(count : Int) : Epx.Color = {
-            let pixmap = blank(1, 1);
-            List.forEach(List.range(1, count), fn(_) = Epx.drawPoint(pixmap, point, 0, 0));
-            Epx.getPixel(pixmap, 0, 0)
-        };
         let mark = fn(pixmap : Epx.Pixmap, x : Int, y : Int) : String = {
             let color = Epx.getPixel(pixmap, x, y);
-            if color == blended(1) then "1" else if color == blended(2) then "2" else letter(color)
+            if color == pointBlended(point, 1) then
+                "1"
+            else if color == pointBlended(point, 2) then
+                "2"
+            else
+                letter(color)
         };
         let drawn =
             fn(fill : Option(Style), draw : (Epx.Pixmap, Epx.Context) -> Unit) : List(String) = {
@@ -1397,46 +1481,123 @@ let drawingClipped = Test.Case(name = "the drawing functions write within the cl
                 ["....", ".RR.", ".R..", "...."]])
 })
 
-// design §10: the library refuses a coordinate, a polygon's among them, a
-// width, a radius and a channel past their bounds before epx is called.
-// The ellipse's width, the rounded rectangle's and the polygon's cases
-// among them are regression cases, written after the code; they do not
-// cover a value at its bound, which is taken.
+// The drawing functions that take a rectangle, by name.
+let rectangleFunctions : List(#(String, (Epx.Pixmap, Epx.Context, Int, Int, Int, Int) -> Unit)) =
+    [#("drawRectangle", Epx.drawRectangle),
+     #("drawEllipse", Epx.drawEllipse),
+     #("drawRoundedRectangle",
+       fn(pixmap, context, x, y, width, height) =
+           Epx.drawRoundedRectangle(pixmap, context, x, y, width, height, 1, 1))]
+
+// A white pixmap of 3 by 3 once it is drawn into with a new context, as its
+// rows.
+fn drawnNew(draw : (Epx.Pixmap, Epx.Context) -> Unit) : List(String) = {
+    let pixmap = blank(3, 3);
+    draw(pixmap, create());
+    rows(pixmap)
+}
+
+// The width and the height of each drawing function that takes them, by
+// name, on what it leaves of a white pixmap.
+fn extents() : List(#(String, (Int) -> List(String))) =
+    List.flatMap(rectangleFunctions,
+                 fn(#(name, draw)) =
+                     [#("\{name}'s width",
+                        fn(value) =
+                            drawnNew(fn(pixmap, context) = draw(pixmap, context, 1, 1, value, 1))),
+                      #("\{name}'s height",
+                        fn(value) =
+                            drawnNew(fn(pixmap, context) = draw(pixmap, context, 1, 1, 1, value)))])
+
+// design §4, §9: a width or a height below 0 is 0, and a shape of either 0
+// draws nothing.
+let extentsBelowZero = Test.Case(name = "a shape's width or height below 0 is 0", run = fn() = {
+    let empty = rows(blank(3, 3));
+    let wrong = List.flatMap(extents(), fn(#(name, draw)) = {
+        // Each in a process of its own, so that one that faults has its name.
+        let answered =
+            List.map([0, -1], fn(value) = #(name, value, Process.run(fn() = draw(value))));
+        List.filter(answered, fn(#(_, _, answer)) = answer != Right(empty))
+    });
+    Test.equal(wrong, [])
+})
+
+// The calls that do not fault with the cause at each value, each as its name,
+// the value and what came instead.
+fn unrefused(calls : List(#(String, (Int) -> a)),
+             values : List(Int),
+             cause : String) : List(String) =
+    List.flatMap(calls,
+                 fn(#(name, call)) =
+                     List.filterMap(values,
+                                    fn(value) = match Test.faults(fn() = call(value), cause) {
+                                        Test.Passed -> None
+                                      | Test.Failed(text) -> Some("\{name} at \{value}: \{text}")
+                                    }))
+
+// design §10: the library refuses each coordinate, a polygon's among them,
+// each width and height, each radius and each channel past its bounds before
+// epx is called.
 let refused = Test.Case(name = "the drawing functions' and the context's faults", run = fn() = {
     let pixmap = blank(2, 2);
     let context = create();
-    let tooRed = Epx.Color(alpha = 255, red = 256, green = 0, blue = 0);
-    let unseen = Epx.Color(alpha = -1, red = 0, green = 0, blue = 0);
-    let coordinateCause = "a coordinate is beyond 16777216";
-    let extentCause = "a width or height is beyond 16777216";
-    let channelCause = "a channel of a Color is outside 0 to 255";
-    let radiusCause = "a radius is beyond 16777216";
+    let line = fn(x1, y1, x2, y2) = Epx.drawLine(pixmap, context, x1, y1, x2, y2);
+    let triangle =
+        fn(x1, y1, x2, y2, x3, y3) = Epx.drawTriangle(pixmap, context, x1, y1, x2, y2, x3, y3);
+    let polygon = fn(x, y) = Epx.drawPolygon(pixmap, context, [#(0, 0), #(x, y)]);
     let rounded =
-        fn(x : Int, width : Int, radiusX : Int, radiusY : Int) : Unit =
-            Epx.drawRoundedRectangle(pixmap, context, x, 0, width, 1, radiusX, radiusY);
-    Test.equal([Test.faults(fn() = Epx.drawPoint(pixmap, context, 16777217, 0), coordinateCause),
-                Test.faults(fn() = Epx.drawLine(pixmap, context, 0, 0, 0, -16777217),
-                            coordinateCause),
-                Test.faults(fn() = Epx.drawTriangle(pixmap, context, 0, 0, 1, 1, -16777217, 0),
-                            coordinateCause),
-                Test.faults(fn() = Epx.drawRectangle(pixmap, context, 0, 0, 1, 16777217),
-                            extentCause),
-                Test.faults(fn() = Epx.drawEllipse(pixmap, context, -16777217, 0, 1, 1),
-                            coordinateCause),
-                Test.faults(fn() = Epx.drawEllipse(pixmap, context, 0, 0, 16777217, 1),
-                            extentCause),
-                Test.faults(fn() = setLineWidth(context, 16777217), extentCause),
-                Test.faults(fn() = setBorderWidth(context, 16777217), extentCause),
-                Test.faults(fn() = setFillColor(context, tooRed), channelCause),
-                Test.faults(fn() = setBorderColor(context, unseen), channelCause),
-                Test.faults(fn() = setForeground(context, tooRed), channelCause),
-                Test.faults(fn() = rounded(16777217, 1, 0, 0), coordinateCause),
-                Test.faults(fn() = rounded(0, 16777217, 0, 0), extentCause),
-                Test.faults(fn() = rounded(0, 1, 16777217, 0), radiusCause),
-                Test.faults(fn() = rounded(0, 1, 0, 16777217), radiusCause),
-                Test.faults(fn() = Epx.drawPolygon(pixmap, context, [#(0, 0), #(16777217, 0)]),
-                            coordinateCause),
-                Test.faults(fn() = Epx.drawPolygon(pixmap, context, [#(0, -16777217)]),
-                            coordinateCause)],
-               List.repeat(Test.Passed, 17))
+        fn(radiusX, radiusY) =
+            Epx.drawRoundedRectangle(pixmap, context, 0, 0, 1, 1, radiusX, radiusY);
+    let coordinates =
+        [#("drawPoint's x", fn(value) = Epx.drawPoint(pixmap, context, value, 0)),
+         #("drawPoint's y", fn(value) = Epx.drawPoint(pixmap, context, 0, value)),
+         #("drawLine's x1", fn(value) = line(value, 0, 0, 0)),
+         #("drawLine's y1", fn(value) = line(0, value, 0, 0)),
+         #("drawLine's x2", fn(value) = line(0, 0, value, 0)),
+         #("drawLine's y2", fn(value) = line(0, 0, 0, value)),
+         #("drawTriangle's x1", fn(value) = triangle(value, 0, 0, 0, 0, 0)),
+         #("drawTriangle's y1", fn(value) = triangle(0, value, 0, 0, 0, 0)),
+         #("drawTriangle's x2", fn(value) = triangle(0, 0, value, 0, 0, 0)),
+         #("drawTriangle's y2", fn(value) = triangle(0, 0, 0, value, 0, 0)),
+         #("drawTriangle's x3", fn(value) = triangle(0, 0, 0, 0, value, 0)),
+         #("drawTriangle's y3", fn(value) = triangle(0, 0, 0, 0, 0, value)),
+         #("drawPolygon's x", fn(value) = polygon(value, 0)),
+         #("drawPolygon's y", fn(value) = polygon(0, value))]
+            <> List.flatMap(rectangleFunctions,
+                            fn(#(name, draw)) =
+                                [#("\{name}'s x",
+                                   fn(value) = draw(pixmap, context, value, 0, 1, 1)),
+                                 #("\{name}'s y",
+                                   fn(value) = draw(pixmap, context, 0, value, 1, 1))]);
+    let widths =
+        [#("setLineWidth", fn(value) = setLineWidth(context, value)),
+         #("setBorderWidth", fn(value) = setBorderWidth(context, value))];
+    let radii =
+        [#("drawRoundedRectangle's radiusX", fn(value) = rounded(value, 0)),
+         #("drawRoundedRectangle's radiusY", fn(value) = rounded(0, value))];
+    let setters =
+        [#("setFillColor", setFillColor),
+         #("setBorderColor", setBorderColor),
+         #("setForeground", setForeground)];
+    let colors =
+        [#("alpha", fn(value) = Epx.Color(..white, alpha = value)),
+         #("red", fn(value) = Epx.rgb(value, 0, 0)),
+         #("green", fn(value) = Epx.rgb(0, value, 0)),
+         #("blue", fn(value) = Epx.rgb(0, 0, value))];
+    let channelCalls =
+        List.flatMap(setters,
+                     fn(#(name, set)) =
+                         List.map(colors,
+                                  fn(#(channel, color)) =
+                                      #("\{name}'s \{channel}",
+                                        fn(value) = set(context, color(value)))));
+    let extentCause = "a width or height is beyond 16777216";
+    Test.equal(unrefused(coordinates, [-16777217, 16777217], "a coordinate is beyond 16777216")
+                   <> unrefused(extents(), [16777217], extentCause)
+                   <> unrefused(widths, [16777217], extentCause)
+                   <> unrefused(radii, [16777217], "a radius is beyond 16777216")
+                   <> unrefused(channelCalls,
+                                [-1, 256],
+                                "a channel of a Color is outside 0 to 255"),
+               [])
 })
