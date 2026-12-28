@@ -45,14 +45,14 @@ export fn main() : Unit receiving Foreign.Term = {
 
 // Window B, made and attached in the probe's own process, so that epx sends
 // the probe what it sends of B; `open` has started epx's application.
-fn madeHere(x : Int, y : Int, width : Int, height : Int) : Epx.Window receiving Foreign.Term = {
+fn madeHere(x : Int, y : Int, width : Int, height : Int) : Window receiving Foreign.Term = {
     let window = rawCreate(x, y, width, height);
     rawAttach(window);
     window
 }
 
 // The message epx sends the window's maker in answer to its sync.
-fn synced(window : Epx.Window) : Foreign.Term =
+fn synced(window : Window) : Foreign.Term =
     Foreign.term(#(epxEvent, window, Foreign.atom("synced")))
 
 let epxEvent : Foreign.Term = Foreign.atom("epx_event")
@@ -60,7 +60,7 @@ let epxEvent : Foreign.Term = Foreign.atom("epx_event")
 // What arrived, in words: an epx event by its window, A, B or another, and
 // the event as the host writes it, and any other message as the host writes
 // it.
-fn described(message : Foreign.Term, opened : Epx.Window, made : Epx.Window) : String =
+fn described(message : Foreign.Term, opened : Window, made : Window) : String =
     match eventOf(message) {
         Some(#(window, event)) -> windowName(window, opened, made) <> "'s " <> Io.show(event)
       | None -> Io.show(message)
@@ -76,7 +76,7 @@ fn eventIn(elements : List(Foreign.Term)) : Option(#(Foreign.Term, Foreign.Term)
       | _ -> None
     }
 
-fn windowName(window : Foreign.Term, opened : Epx.Window, made : Epx.Window) : String =
+fn windowName(window : Foreign.Term, opened : Window, made : Window) : String =
     if window == Foreign.term(opened) then
         "window A"
     else if window == Foreign.term(made) then
@@ -88,16 +88,13 @@ fn windowName(window : Foreign.Term, opened : Epx.Window, made : Epx.Window) : S
 // for window B (report §4.7): `window_create/4` makes its caller the maker,
 // `window_attach/1` puts the window on the backend, whose events go to the
 // maker, and `window_sync/1` has the backend send the maker synced.
-foreign fn rawCreate(x : Int,
-                     y : Int,
-                     width : Int,
-                     height : Int) : Epx.Window receiving Foreign.Term =
+foreign fn rawCreate(x : Int, y : Int, width : Int, height : Int) : Window receiving Foreign.Term =
     "epx:window_create/4"
 
-foreign fn rawAttach(window : Epx.Window) : Unit receiving Foreign.Term =
+foreign fn rawAttach(window : Window) : Unit receiving Foreign.Term =
     "epx:window_attach/1"
 
-foreign fn rawSync(window : Epx.Window) : Unit receiving Foreign.Term =
+foreign fn rawSync(window : Window) : Unit receiving Foreign.Term =
     "epx:window_sync/1"
 
 foreign fn rawIsTuple(term : Foreign.Term) : Bool =

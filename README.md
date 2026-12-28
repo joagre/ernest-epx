@@ -71,7 +71,7 @@ A program's `package.conf` names it so, the digest being the one `epx-0.7.0.tar.
       "name": "epx",
       "version": "0.7.0",
       "url": "https://github.com/joagre/ernest-epx/releases/download/v0.7.0/epx-0.7.0.tar.gz",
-      "sha256": "<the digest of epx-0.7.0.tar.gz.sha256>"
+      "sha256": "<the 64 hexadecimal digits of epx-0.7.0.tar.gz.sha256>"
     }
   ]
 }
@@ -79,13 +79,14 @@ A program's `package.conf` names it so, the digest being the one `epx-0.7.0.tar.
 
 ## Building
 
-It needs [Ernest](https://ernest-lang.org) on your `PATH`: `ern 0.16.0`, the release this repository's `package.conf` names, or a later one. Before Ernest's 1.0 a later release may refuse the library: use the release `package.conf` names until a release of the library names the later one. `ERN=path/to/ern make` names another `ern`, and its directory stands first on `PATH` for everything the build starts. In a checkout, `make test`, `make install` and `make release` need git too, and `make release` needs `sha256sum` and `strip`. The repository has a submodule under `erl/`, so it is cloned with `--recursive`.
+It needs [Ernest](https://ernest-lang.org) on your `PATH`: `ern 0.17.0`, the release this repository's `package.conf` names, or a later one. Before Ernest's 1.0 a later release may refuse the library: use the release `package.conf` names until a release of the library names the later one. `ERN=path/to/ern make` names another `ern`, and its directory stands first on `PATH` for everything the build starts. In a checkout, `make test`, `make install` and `make release` need git too, and `make release` needs `sha256sum` and `strip`. The repository has a submodule under `erl/`, so it is cloned with `--recursive`.
 
 Where only root may write, as under `/usr/local`, run `make` as yourself first, then `sudo env PATH="$PATH" make install`, so that nothing in the checkout is compiled again and its files stay yours. Run `make uninstall` as `sudo env PATH="$PATH" make uninstall`. `env PATH="$PATH"` gives root your `ern` and `erl`, which its own `PATH` may lack. Where you built with `ERN=path/to/ern`, each `sudo` line ends with the same `ERN=path/to/ern`.
 
 ```
 make            # builds: epx under erl/ by its own make, then the library compiled
-make lib        # lib/ filled by ern unpack, and each Erlang application under erl/ built by its own make
+make lib        # lib/ filled by ern unpack, and each Erlang application ERL_DEPS names built by its
+                # own make
 make test       # in a checkout: the check of the layout, every module's tests, test/ and the examples
                 # where they exist, a build of a program that depends on this one, and the check
                 # of the documents
@@ -97,18 +98,18 @@ make probe      # in a checkout, on a display, once erl/epx is moved to another 
                 # the program that opened it (docs/design.md §11)
 make release    # in a checkout: make test, then the archive, build/epx-VERSION.tar.gz, and its
                 # checksum beside it; needs an ern from a release, not a development build, and every
-                # file it carries committed
+                # change committed
 make install    # builds, then enters the library, its manual pages and its license notices
                 # into the installation of the ern that runs, by ern install
 make uninstall  # takes the library and its pages out of that installation, by ern uninstall
 make clean      # removes what the build wrote, and leaves the archives under lib/
 ```
 
-Each target that builds the library stops under an `ern` older than the release `package.conf` names, with a line that names both releases. An `ern` before 0.11.0 stops with `ern: no job unpack`.
+Each target that builds the library stops under an `ern` older than the release `package.conf` names, with a line that names both releases.
 
-`make format` does not stop under an `ern` before 0.16.0. It lays out each module it can parse in that `ern`'s layout, and `make test` then fails its check of the layout. `make format` under the release `package.conf` names lays the modules out again in that release's layout, and `make test` then passes. An `ern` before 0.16.0 leaves a module it cannot parse, such as one that writes a `use`, as it stands, writes the error, and `make format` fails.
+In a checkout between releases, `VERSION` names the release the checkout works toward, with `-dev` after it, `0.8.1-dev`. `make install` there installs the build as that version. `make release` refuses there, since a `package.conf` can name only a release. This holds from the release 0.8.0 on. Until then, `VERSION` still names the last release, 0.7.0, and `make release` writes an archive under that release's name with other code.
 
-In a checkout between releases, `VERSION` still names the last release. `make release` there writes an archive under that release's name with other code, and `make install` enters the build under that release's number.
+`make release` carries the packages under `lib/` and what is built under `erl/` as they stand. It does not check that each package there is one `package.conf` names, or that git tracks each source under `erl/`. An archive to publish is therefore made in a fresh clone.
 
 epx is a git submodule under `erl/`, which `make lib` builds there by its own `make`, its NIF among it. The tests and the examples take its `ebin` and `priv` by `--libs-dir erl`. A program under the checkout, run from the checkout's top without that option, takes instead the `ebin/` that `make lib` lays out at the top. It finds epx's NIF there only where the checkout's directory is `epx` or begins with `epx-`, so not in the `ernest-epx` that `git clone` makes. There a call faults with `epx's on_load function failed`, once the host has written why. `lib/` holds the packages `package.conf` names, and it names none. epx's NIF needs a C compiler and the X11 and xcb headers, on Debian and Ubuntu the packages `gcc`, `libx11-dev` and `libxcb1-dev`. epx's own `make` may print warnings from its C and Erlang sources, which are expected.
 
@@ -119,6 +120,8 @@ On a machine without `pkg-config` it also prints `pkg-config: not found`, also e
 In the repository, `docs/README.md` says what each document is. [`CHANGES.md`](CHANGES.md) says what each release changes, and what a user of the release before must change.
 
 The tests live in the modules they test, which `make test` runs. In the repository, `test/` holds two modules of tests run end to end with the checkout as their working directory, and `make test` runs them too. One runs on two nodes, and one where epx opens no backend that shows a window. `tools/` holds the checker of the documents, which `make test` runs last. [`examples/`](examples/README.md) holds programs that use the library, which `make examples` builds and runs, and which `make test` runs before its check of the documents.
+
+Report a security hole privately, through the *Security* tab of [the repository](https://github.com/joagre/ernest-epx), *Report a vulnerability*, and not in an issue.
 
 ## License
 

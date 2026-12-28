@@ -228,7 +228,7 @@ fn write(name : String, pixmap : Epx.Pixmap) : Unit =
 // The flock drawn into `back` and shown, then a step further with the two
 // pixmaps swapped once the next frame is due, until `EnterPressed` comes;
 // then the last frame is written to the file and the window closed.
-fn animate(window : Epx.Window,
+fn animate(window : Window,
            name : String,
            flock : Flock,
            front : Epx.Pixmap,
@@ -400,7 +400,8 @@ fn fromEdges(place : Vector) : Vector =
     Vector(x = fromBothEnds(place.x), y = fromBothEnds(place.y))
 
 fn fromBothEnds(value : Float) : Float =
-    edgeWeight * (Float.max(0.0, edgeMargin - value) - Float.max(0.0, value - (span - edgeMargin)))
+    edgeWeight
+        * (Float.max(0.0, edgeMargin - value) - Float.max(0.0, value - (span - edgeMargin)))
         / edgeMargin
 
 // The mean of vectors, of which there is at least one.

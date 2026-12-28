@@ -4,10 +4,10 @@
 //! Use it to watch a picture while a program draws it: a window shows a
 //! pixmap, or a rectangle of one, each time `show` or `showArea` is called.
 //! A window is a value of `Epx`'s type `Epx.Window`, which `open` answers.
-//! Under `use Epx.Window`, `Window` names this module, so the type is still
-//! written `Epx.Window`. A picture to keep is made the bytes of a PPM file
-//! with `Epx.toPpm`, and written with `Fs.write`: a window keeps nothing
-//! once it is closed.
+//! Under `use Epx.Window`, `Window` names that type where a type is written,
+//! `window : Window`, and this module before a function, `Window.show`. A
+//! picture to keep is made the bytes of a PPM file with `Epx.toPpm`, and
+//! written with `Fs.write`: a window keeps nothing once it is closed.
 //!
 //! A program puts epx's `ebin` directory on its load path when it is run,
 //! as for `Epx`. `open` starts epx's application, which opens the backend

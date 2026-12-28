@@ -105,7 +105,7 @@ fn subdivide(pixmap : Epx.Pixmap, x : Int, y : Int, side : Int) : Unit =
 
 // The window left on the screen until a line, or the end of standard
 // input, is read, and then closed.
-fn closeOnEnter(window : Epx.Window) : Unit = {
+fn closeOnEnter(window : Window) : Unit = {
     Io.println("press Enter to close");
     let _ = Io.readLine();
     Window.close(window)

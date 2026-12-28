@@ -137,7 +137,7 @@ fn write(name : String, pixmap : Epx.Pixmap) : Unit =
 
 // The window left on the screen until a line, or the end of standard
 // input, is read, and then closed.
-fn closeOnEnter(window : Epx.Window) : Unit = {
+fn closeOnEnter(window : Window) : Unit = {
     Io.println("press Enter to close");
     let _ = Io.readLine();
     Window.close(window)
@@ -146,7 +146,7 @@ fn closeOnEnter(window : Epx.Window) : Unit = {
 // The face drawn into `back` and shown, again at every whole second with
 // the two pixmaps swapped, until `EnterPressed` comes; then the last face is
 // written to the file and the window closed.
-fn live(window : Epx.Window,
+fn live(window : Window,
         name : String,
         front : Epx.Pixmap,
         back : Epx.Pixmap) : Unit receiving FaceMsg = {

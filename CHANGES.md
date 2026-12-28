@@ -1,6 +1,23 @@
 # Changes
 
-Each release's note, newest first, from the release after 0.2.0 on. Between releases the next release's section stands first, headed `## x.y.z, unreleased`, and each change writes its lines there in its commit; the release step dates the heading before its tag and copies the section to the release on GitHub, so that the note is written once (`docs/release.md`). In the repository, `docs/release.md` says what a section holds.
+Each release's note, newest first, from the release after 0.2.0 on. Between releases, the first section says what the next release will change. In the repository, `docs/release.md` says what a section holds and when it is written.
+
+## 0.8.0, unreleased
+
+**Moving from 0.7.0.** What a program or an operator of 0.7.0 changes:
+
+- Ernest is installed anew, `ern 0.17.0`, the release `package.conf` names, and a program of `ern 0.16.0` changes as Ernest's own notes say, in the `CHANGES.md` installed under `share/doc/ernest/`: README, *Building*.
+- Where root unpacked an earlier archive of the library with `tar`, its files can belong to another user of the machine: the user with the name the archive holds, or else with its number, 1000, or 1001 in 0.1.0's. For as long as the directory stands, that user can change the files, and root runs the changed files at the next `make` there. `ls -l` in the directory shows the owner. Where that is a user you would not let act as root, remove the directory, take the library out with `ern uninstall epx` where root installed it from there, and install this release. Nothing shows for certain whether a file was changed. Files that `ern unpack` wrote belong to the user who ran it, and need nothing.
+
+The other changes, each where it is read:
+
+- Every file of the archive is root's, by number, and only its owner may write it: the Makefile's `release`.
+- Under `use Epx.Window` the type is written `Window`, and the examples write it so. `Epx.Window` written whole is accepted too: `Epx.Window`'s page.
+- `make install` and `make uninstall` refuse a `DESTDIR`, as they refuse a `PREFIX`, since `ern install` writes into the installation of the `ern` that runs: the Makefile's head.
+- `make install` enters a library that every user may read, whatever mask the checkout was made under: the Makefile's `install`.
+- `make test`, `make install`, `make release` and `make format` refuse a checkout where git tracks a symbolic link, a submodule outside `erl/`, or a file under `src/`, `examples/` or `assets/` whose name holds a character the shell could read as its own: the Makefile's `listed`.
+- After this release, `VERSION` in a checkout between releases ends in `-dev`, and `make release` refuses there: README, *Building*.
+- The README says where to report a security hole: README, *The documents*.
 
 ## 0.7.0, 2026-12-23
 

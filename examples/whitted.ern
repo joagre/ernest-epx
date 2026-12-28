@@ -313,7 +313,7 @@ fn parsedCount(text : String) : Option(Int) =
 // the window as it is traced where there is one, and written to the file,
 // or why it could not be, on standard error. A worker that does not return
 // ends the program with its reason on standard error.
-fn render(command : Command, window : Option(Epx.Window)) : Unit = {
+fn render(command : Command, window : Option(Window)) : Unit = {
     let pixmap = Epx.create(width, height, Epx.Rgb);
     let count = command.workers;
     showRows(window, pixmap, 0, height);
@@ -343,7 +343,7 @@ fn render(command : Command, window : Option(Epx.Window)) : Unit = {
 // Worker `index` of `count`: the rows `y` with `y % count == index`
 // rendered into the pixmap.
 fn renderRows(pixmap : Epx.Pixmap,
-              window : Option(Epx.Window),
+              window : Option(Window),
               samples : Int,
               index : Int,
               count : Int) : Unit = {
@@ -355,7 +355,7 @@ fn renderRows(pixmap : Epx.Pixmap,
 // `Epx.putPixels`, and shown in the window where there is one. The row's
 // seed is `y`, and each pixel is traced from the seed the pixel before it
 // left, so that the row is the same whatever worker traces it.
-fn renderRow(pixmap : Epx.Pixmap, window : Option(Epx.Window), samples : Int, y : Int) : Unit = {
+fn renderRow(pixmap : Epx.Pixmap, window : Option(Window), samples : Int, y : Int) : Unit = {
     let #(_, pixels) = List.mapFold(List.range(0, width - 1), Random.seed(y), fn(seed, x) = {
         let #(next, color) = pixel(x, y, samples, seed);
         #(next, rgb(color))
@@ -366,12 +366,12 @@ fn renderRow(pixmap : Epx.Pixmap, window : Option(Epx.Window), samples : Int, y 
 
 // The `count` rows from `y` of the pixmap shown in the window, where there
 // is one.
-fn showRows(window : Option(Epx.Window), pixmap : Epx.Pixmap, y : Int, count : Int) : Unit =
+fn showRows(window : Option(Window), pixmap : Epx.Pixmap, y : Int, count : Int) : Unit =
     Option.forEach(window, fn(shown) = Window.showArea(shown, pixmap, 0, y, width, count))
 
 // The window left on the screen until a line, or the end of standard
 // input, is read, and then closed.
-fn closeOnEnter(window : Epx.Window) : Unit = {
+fn closeOnEnter(window : Window) : Unit = {
     Io.println("press Enter to close");
     let _ = Io.readLine();
     Window.close(window)
