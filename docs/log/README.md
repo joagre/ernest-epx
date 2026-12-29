@@ -4,7 +4,7 @@ The dated rationale for the design and the plan, a file for each day with its ne
 
 ## Index
 
-**2026-12-29.** [Ernest's 192 to 195 answered](2026-12-29.md#ernests-192-to-195-answered)
+**2026-12-29.** [Ernest's 192 to 195 answered](2026-12-29.md#ernests-192-to-195-answered); [A fix for 50, and what it met](2026-12-29.md#a-fix-for-50-and-what-it-met); [The next release waits for Ernest's 0.18.0](2026-12-29.md#the-next-release-waits-for-ernests-0180)
 
 **2026-12-28.** [The template's v0.17.0, v0.17.1 and v0.17.2, and the floor 0.17](2026-12-28.md#the-templates-v0170-v0171-and-v0172-and-the-floor-017); [What a window keeps, until epx keeps more](2026-12-28.md#what-a-window-keeps-until-epx-keeps-more); [The window made by `Process.run`](2026-12-28.md#the-window-made-by-processrun); [The tests hold each argument](2026-12-28.md#the-tests-hold-each-argument); [The template's v0.17.3](2026-12-28.md#the-templates-v0173); [The full review and the release review of 0.8.0](2026-12-28.md#the-full-review-and-the-release-review-of-080); [The release 0.8.0](2026-12-28.md#the-release-080)
 
