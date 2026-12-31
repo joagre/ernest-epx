@@ -14,7 +14,7 @@ body:
     attributes:
       label: ern --version
       description: What `ern --version` prints, and the OTP release Ernest runs on, which `erl -noshell -eval 'io:put_chars(erlang:system_info(otp_release)), halt().'` prints.
-      placeholder: ern 0.17.1, OTP 29
+      placeholder: ern 1.0.0, OTP 29
     validations:
       required: true
   - type: input

@@ -2,7 +2,17 @@
 
 Each release's note, newest first, from the release after 0.2.0 on. Between releases, the first section says what the next release will change. In the repository, `docs/release.md` says what a section holds and when it is written.
 
-## 0.8.1, unreleased
+## 0.9.0, unreleased
+
+**Moving from 0.8.0.** What a program or an operator of 0.8.0 changes:
+
+- Ernest is installed anew: `ern 1.0.0`, the least release that builds the library. A program of `ern 0.17` changes as Ernest's own notes say, in the `CHANGES.md` installed under `share/doc/ernest/`: README, *Building*.
+- A program that names the library in its `package.conf` names `1.0.0` or a later release as its `ernest`, or `ern build` refuses it: Ernest's report §11.9.
+
+The other changes, each where it is read:
+
+- `make` takes an `ERN` that begins with `~`, and where no `ern` can be run it names the releases that build the library: README, *Building*.
+- `make release` has `ern unpack` take the archive it wrote, and removes one that Ernest refuses: the Makefile's `release`.
 
 ## 0.8.0, 2026-12-28
 

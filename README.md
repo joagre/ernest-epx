@@ -95,7 +95,7 @@ ern build src
 ern run build/main.erc
 ```
 
-The archive of 0.8.0, published beside its tag with its checksum, is https://github.com/joagre/ernest-epx/releases/download/v0.8.0/epx-0.8.0.tar.gz, built with `ern 0.17.1`. Its `package.conf` names `ern 0.17.0`, the least release that builds it. Before Ernest's 1.0 a release later than `ern 0.17.1` may refuse it, as *Building* says of the library.
+The archive of 0.8.0, published beside its tag with its checksum, is https://github.com/joagre/ernest-epx/releases/download/v0.8.0/epx-0.8.0.tar.gz, built with `ern 0.17.1`. Its `package.conf` names `ern 0.17.0`, the least release that builds it, and `ern 1.0.0` builds it too. An Ernest release with a higher major number may refuse it or change what it does, as *Building* says of the library.
 
 The archive is a package as Ernest's report §11.9 has one. Its directory, `epx-<version>/`, holds `package.conf`, `VERSION`, `src/` and `build/`, and epx's compiled Erlang in `ebin/`. Beside `ebin/` stands epx's NIF, `priv/epx_nif.so`, the one file of epx's `priv/` the library loads. There `make examples` builds and runs the examples, with epx's `ebin` at the archive's top on the load path.
 
@@ -107,7 +107,7 @@ Where epx's C builds, a checkout of the release's tag serves another machine. `m
 
 ## Building
 
-It needs [Ernest](https://ernest-lang.org) on your `PATH`: `ern 0.17.0`, the release this repository's `package.conf` names, or a later one. Before Ernest's 1.0 a later release may refuse the library: use the release `package.conf` names until a release of the library names the later one. `ERN=path/to/ern make` names another `ern`, and its directory stands first on `PATH` for everything the build starts. In a checkout, `make test`, `make format`, `make install` and `make release` need git too, and `make release` needs `sha256sum` and `strip`. The repository has a submodule under `erl/`, so it is cloned with `--recursive`.
+It needs [Ernest](https://ernest-lang.org) on your `PATH`: `ern 1.0.0`, the release this repository's `package.conf` names, or a later one with the same major number. A release with a higher major number may refuse the library or change what it does: use it once a release of the library names it. `ERN=path/to/ern make` names another `ern`, and its directory stands first on `PATH` for everything the build starts. In a checkout, `make test`, `make format`, `make install` and `make release` need git too, and `make release` needs `sha256sum` and `strip`. The repository has a submodule under `erl/`, so it is cloned with `--recursive`.
 
 Where only root may write, as under `/usr/local`, run `make` as yourself first, then `sudo env PATH="$PATH" make install`, so that nothing in the checkout is compiled again and its files stay yours. Run `make uninstall` as `sudo env PATH="$PATH" make uninstall`. `env PATH="$PATH"` gives root your `ern` and `erl`, which its own `PATH` may lack. Where you built with `ERN=path/to/ern`, each `sudo` line ends with the same `ERN=path/to/ern`.
 
@@ -134,7 +134,7 @@ make clean      # removes what the build wrote, and leaves the archives under li
 
 Each target that builds the library stops under an `ern` older than the release `package.conf` names, with a line that names both releases.
 
-In a checkout between releases, `VERSION` names the release the checkout works toward, with `-dev` after it, `0.8.1-dev`. `make install` there installs the build as that version. `make release` refuses there, since a `package.conf` can name only a release.
+In a checkout between releases, `VERSION` names the release the checkout works toward, with `-dev` after it, `0.9.0-dev`. `make install` there installs the build as that version. `make release` refuses there, since a `package.conf` can name only a release.
 
 `make release` carries the packages under `lib/` and what is built under `erl/` as they stand. It does not check that each package there is one `package.conf` names, or that git tracks each source under `erl/`. An archive to publish is therefore made in a fresh clone.
 
