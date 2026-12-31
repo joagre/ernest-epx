@@ -792,10 +792,12 @@ foreign fn rawCopyArea(source : Pixmap,
 ///
 /// Where `width` and `height` are both half the source's or less, the source is
 /// first halved in both, each pixel the mean of four, and the places are halved
-/// with it. An odd last column or row is halved with itself. This is done again
-/// for as long as both are half or less. Where one of them alone is, at first
-/// or after a halving, the source's pixels between the places taken are left
-/// out.
+/// with it. Where both are a quarter of the source's or less, it is halved a
+/// second time, where both are an eighth or less a third time, and so on. An
+/// odd last column or row is halved with itself, and what comes of it may be
+/// left out of the target. Where only one of the two is small enough for a
+/// halving, that halving is not made, and the source's pixels between the
+/// places taken are left out.
 ///
 /// What it writes from a source whose clip is not the whole pixmap is not
 /// stated: set the source's clip to the whole pixmap first. Nor is what it

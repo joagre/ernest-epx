@@ -10,14 +10,14 @@ The ninth release, built with `ern 1.0.0`, from Ernest's archive `ern-1.0.0.tar.
 
 - Ernest is installed anew: `ern 1.0.0`, the least release that builds the library. A program of `ern 0.17` changes as Ernest's own notes say, in the `CHANGES.md` installed under `share/doc/ernest/`: README, *Building*.
 - A program that names the library in its `package.conf` names `1.0.0` or a later release as its `ernest`, or `ern build` refuses it: Ernest's report §11.9.
-- Where the library is installed beside `ern`, install it again, by `ern install epx-0.9.0.tar.gz` or `make install`. A new installation of Ernest has no library, and one made over an older installation keeps the old library, which `ern build` refuses: README, *Installed*.
+- Where the library is installed beside `ern`, install it again, by `ern install epx-0.9.0.tar.gz`, or by `make install` in a checkout of `v0.9.0`. A new installation of Ernest has no library, and one made over an older installation keeps the old library, which `ern build` refuses: README, *Installed*.
 - Where a program takes the library from a checkout by its load path, check out `v0.9.0` there and run `make` again. `ern build` refuses the build that stands there from before with `compiled by ern 0.17.1, and this is ern 1.0.0`, or the like: README, *By the load path*.
 
 The other changes, each where it is read:
 
-- A window that the program names no more may leave the screen at once, so a program names it after its wait, as `close` does: `Epx.Window`'s page, *A window's life*.
+- The page now says that a window the program names no more may leave the screen at once, as in 0.8.0. A program names its window after its wait, as a call of `close` there does: `Epx.Window`'s page, *A window's life*.
 - An `Antialiased` line lies up to half a pixel beside its place, a defect of epx's that 0.8.0 has too: `Epx.Gc.Style`'s page, and design §8.
-- `scale` passes over some of the source's pixels where one side alone is still scaled to half or less: `scale`'s page, and design §4.
+- The page now says how `scale` takes the source's pixels, and which it leaves out, as in 0.8.0: `scale`'s page, and design §4.
 - `drawPolygon` may crash the node where the host has no memory for the polygon's points, a defect of epx's that 0.8.0 has too. Where it has none for a fill's rows, the polygon draws nothing: `drawPolygon`'s page, and design §10.
 - `make` takes an `ERN` that begins with `~`, and where no `ern` can be run it names the releases that build the library: the Makefile's comments.
 - `make release` has `ern unpack` take the archive it wrote, and removes one that Ernest refuses: the Makefile's `release`.
