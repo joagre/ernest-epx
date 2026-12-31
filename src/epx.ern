@@ -11,11 +11,12 @@
 //! A program puts the library's build on its load path when it is compiled and
 //! when it is run. When it is run, the program puts epx's `ebin` directory
 //! there too, which `ern run`, `ern test` and `ern shell` take by `--libs-dir`
-//! from the directory that holds epx. In `ern shell`, `:load Epx` and
-//! `:load Epx.Gc` then bring the modules in. Where the library is installed, or
-//! is a package the program names, the program needs neither directory, and
-//! `ern` refuses both. The library's build on its load path is refused with
-//! `Epx is the package epx's`, and epx's `ebin` by `--libs-dir` with
+//! from the directory that holds epx. In `ern shell`, `:load Epx`,
+//! `:load Epx.Gc` and `:load Epx.Window` then bring the modules in. Where the
+//! library is installed, or is a package the program names, the program needs
+//! neither directory, and `ern` refuses both. The library's build on its load
+//! path is refused with `Epx is the package epx's`, and epx's `ebin` by
+//! `--libs-dir` with
 //! `both hold the application epx, and the host loads one`. epx finds its NIF
 //! in the `priv` directory beside its `ebin`. Run without epx's `ebin`, a call
 //! faults with a cause such as
@@ -787,10 +788,14 @@ foreign fn rawCopyArea(source : Pixmap,
 /// A pixel of the target in column `x` is mixed from the source's pixels around
 /// the column `x` times the source's width divided by `width`, weighed by how
 /// near each is, and its row is taken in the same way. So a picture scaled up
-/// lies a little toward the top left. Where `width` and `height` are both half
-/// the source's or less, the source is first halved in both, each pixel the
-/// mean of four, for as long as that holds. Where only one of them is, the
-/// source is not halved, and its pixels between the places taken are left out.
+/// lies a little toward the top left.
+///
+/// Where `width` and `height` are both half the source's or less, the source is
+/// first halved in both, each pixel the mean of four, and the places are halved
+/// with it. An odd last column or row is halved with itself. This is done again
+/// for as long as both are half or less. Where one of them alone is, at first
+/// or after a halving, the source's pixels between the places taken are left
+/// out.
 ///
 /// What it writes from a source whose clip is not the whole pixmap is not
 /// stated: set the source's clip to the whole pixmap first. Nor is what it
@@ -1569,7 +1574,10 @@ foreign fn rawDrawTriangle(pixmap : Pixmap,
 /// ### Errors
 ///
 /// Faults on a coordinate of a point outside -16777216 to 16777216, with
-/// the cause `a coordinate is beyond 16777216`.
+/// the cause `a coordinate is beyond 16777216`. Where the host has no memory
+/// for the points, the call faults with the cause
+/// `foreign function epx:pixmap_draw_poly/3 raised error:badarg`, or the node
+/// crashes with no fault, a defect of epx's.
 ///
 /// ### Examples
 ///

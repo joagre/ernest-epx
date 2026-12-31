@@ -8,13 +8,13 @@ Each milestone to come says what is left, what is decided and what is done, each
 
 The library is done: a 2-D library of pixmaps, pixels and the drawing functions, with its six examples, and no more of it is planned. Its last release is 0.9.0, 2026-12-31. The last full review is that of 2026-12-28, at `9563339`. The floor is 1.0, on Ernest's 1.0.0, and epx is pinned at `1a7089a`.
 
-What is left is milestone 9: 42, which waits on epx's author, and the pull requests for 48 to 57 but 51, each on the user's word. The pin moves in the next release.
+What is left is milestone 9: 42, which waits on epx's author, and the pull requests for 48 to 58 but 51, each on the user's word. The pin moves in the next release.
 
 ## Milestone 9: what epx has not fixed, after 0.2.0
 
 **Left.** 42, whose fix waits on epx's author's word on how a pixmap's clip is guarded against a set from another process, a lock of the NIF's for each pixmap or another way, which epx's issue 6 asks him. 2026-11-28 (*42 and 44*).
 
-The pull requests for 48 to 57 but 51, which epx has mended since the pin, each on the user's word. The fix for 50 is written and not sent. With 50, 51 and 52 fixed at the pin, design §11 and `Epx.Window`'s page promise again that a window keeps its picture and its size, and that a closed one stays closed. With 57 fixed there, design §8 and `Epx.Gc`'s page say that an antialiased line lies where it is asked. 2026-12-28 (*What a window keeps, until epx keeps more*).
+The pull requests for 48 to 58 but 51, which epx has mended since the pin, each on the user's word. The fix for 50 is written and not sent. With 50, 51 and 52 fixed at the pin, design §11 and `Epx.Window`'s page promise again that a window keeps its picture and its size, and that a closed one stays closed. With 57 fixed there, design §8 and `Epx.Gc`'s page say that an antialiased line lies where it is asked. With 48 and 58 fixed, §5 and §10 and the pages of `scale` and `drawPolygon` say that the call faults. 2026-12-28 (*What a window keeps, until epx keeps more*).
 
 **Decided.**
 

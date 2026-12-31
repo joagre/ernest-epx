@@ -100,7 +100,7 @@ ern build src
 ern run build/main.erc
 ```
 
-The archive of 0.9.0, published beside its tag with its checksum, is https://github.com/joagre/ernest-epx/releases/download/v0.9.0/epx-0.9.0.tar.gz, built with `ern 1.0.0`, the release its `package.conf` names and the least that builds it. Ernest 2.0.0, or a later release, may refuse it or change what it does.
+The archive of 0.9.0, published beside its tag with its checksum, is https://github.com/joagre/ernest-epx/releases/download/v0.9.0/epx-0.9.0.tar.gz, built with `ern 1.0.0`, the release its `package.conf` names and the least that builds it. A release of Ernest with a higher major number, 2.0.0 or later, may refuse it or change what it does.
 
 The archive is a package as Ernest's report §11.9 has one. Its directory, `epx-<version>/`, holds `package.conf`, `VERSION`, `src/` and `build/`, and epx's compiled Erlang in `ebin/`. Beside `ebin/` stands epx's NIF, `priv/epx_nif.so`, the one file of epx's `priv/` the library loads. There `make examples` builds and runs the examples, with epx's `ebin` at the archive's top on the load path.
 
@@ -147,7 +147,7 @@ epx is a git submodule under `erl/`, which `make lib` builds there by its own `m
 
 epx's own `make` may print warnings from its C and Erlang sources, which are expected. On a machine without `pkg-config` it also prints `pkg-config: not found`, also expected: epx then builds no Wayland backend. It builds one only where `pkg-config` finds Wayland's headers and `wayland-scanner` is on `PATH`.
 
-The tests and the examples take epx's `ebin` and `priv` by `--libs-dir erl`. Without it, a run from the checkout's top finds another copy of epx: the checkout is a package, whose own `ebin/`, which `make lib` lays out there, stands on the load path of every run. epx then looks for its NIF by the name of the directory that holds that `ebin/`. It finds the NIF where the name is `epx` or begins with `epx-`, and not in the `ernest-epx` that `git clone` makes. There a call faults with `epx's on_load function failed`, once the host has written why.
+The tests and the examples take epx's `ebin` and `priv` by `--libs-dir erl`. Without it, a program under the checkout, run from the checkout's top, finds another copy of epx: the checkout is a package, whose own `ebin/`, which `make lib` lays out there, stands on the load path of such a run. epx then looks for its NIF by the name of the directory that holds that `ebin/`. It finds the NIF where the name is `epx` or begins with `epx-`, and not in the `ernest-epx` that `git clone` makes. There a call faults with `epx's on_load function failed`, once the host has written why.
 
 `lib/` holds the packages `package.conf` names, and it names none. The module pages are CommonMark, and the manual pages roff. `make clean` also removes the archive `make release` wrote, and the `ebin/` and `priv/` that `make lib` laid out at the top from `erl/`. It leaves what epx's own `make` built under `erl/`.
 

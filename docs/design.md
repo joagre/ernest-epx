@@ -113,7 +113,7 @@ In an area function the source's pixel at `sourceX + i`, `sourceY + j` goes to t
 
 `copyTo` and `copyArea` write as from a copy of the source taken first, where the source and the target are one pixmap or share pixels (§2). What `blendArea`, `fadeArea`, `shadowArea` and `operationArea` write where their two pixmaps share pixels, or are one and their rectangles overlap, is not stated. Nor is what `scale` writes where its two pixmaps are one or share pixels, or `scroll` where its two share pixels and are not one.
 
-`scale` mixes the target's pixel in column `x` from the source's pixels around the column `x` times the source's width divided by `width`, weighed by how near each is, and takes the row in the same way from the heights. Where `width` and `height` are both half the source's or less, the source is first halved in both, each pixel the mean of four, for as long as that holds. Where only one of them is, the source is not halved, and a column or a row of it that lies between the places taken is not read.
+`scale` mixes the target's pixel in column `x` from the source's pixels around the column `x` times the source's width divided by `width`, weighed by how near each is, and takes the row in the same way from the heights. Where `width` and `height` are both half the source's or less, the source is first halved in both, each pixel the mean of four and an odd last column or row halved with itself, and the places are halved with it. This is done again for as long as both are half or less. Where one of them alone is, at first or after a halving, a column or a row that lies between the places taken is not read.
 
 `getPixels` answers the bytes of the part of its rectangle within the pixmap, row by row from the top, and no bytes for a rectangle that has no pixels.
 
@@ -241,7 +241,7 @@ An argument the library refuses faults the calling process before epx is called 
 - a radius given to `drawRoundedRectangle` above 16,777,216: `Fault("a radius is beyond 16777216")`;
 - a `Color` with a channel outside 0 to 255, given to `setFillColor`, `setBorderColor` or `setForeground`: `Fault("a channel of a Color is outside 0 to 255")`.
 
-A getter of a style faults with `Fault("the context's style is none of Style's")` on a style that foreign code set and that is none of `Style`'s (§8). Memory the host cannot allocate for a new context faults as a foreign function that raises does, with epx's function in the cause: `Fault("foreign function epx:gc_create/0 raised error:badarg")`, or `epx:gc_copy/1`'s. A function given a context the host has freed faults as one given a freed pixmap does (§5), with epx's function and `badarg` in the cause. Nothing else faults. A filled polygon whose rows' tables the host cannot allocate draws nothing.
+A getter of a style faults with `Fault("the context's style is none of Style's")` on a style that foreign code set and that is none of `Style`'s (§8). Memory the host cannot allocate for a new context faults as a foreign function that raises does, with epx's function in the cause: `Fault("foreign function epx:gc_create/0 raised error:badarg")`, or `epx:gc_copy/1`'s. A function given a context the host has freed faults as one given a freed pixmap does (§5), with epx's function and `badarg` in the cause. A polygon whose points the host cannot allocate faults in the same way, with `epx:pixmap_draw_poly/3`'s, or ends the node with no fault, a crash of epx's own (`epx_bugs.md` 58). Nothing else faults. A filled polygon whose rows' tables the host cannot allocate draws nothing.
 
 ## 11. Windows
 
