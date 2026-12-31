@@ -4,14 +4,18 @@ Each release's note, newest first, from the release after 0.2.0 on. Between rele
 
 ## 0.9.0, unreleased
 
+The library's functions do what 0.8.0's did, and epx is pinned at its `1a7089a`, as in 0.8.0. What changes is the Ernest the library is written for, and what the pages say.
+
 **Moving from 0.8.0.** What a program or an operator of 0.8.0 changes:
 
 - Ernest is installed anew: `ern 1.0.0`, the least release that builds the library. A program of `ern 0.17` changes as Ernest's own notes say, in the `CHANGES.md` installed under `share/doc/ernest/`: README, *Building*.
 - A program that names the library in its `package.conf` names `1.0.0` or a later release as its `ernest`, or `ern build` refuses it: Ernest's report §11.9.
+- A program that takes the library from a checkout by its load path runs `make` there again. Until then `ern build` refuses the checkout's build with `compiled by ern 0.17.1, and this is ern 1.0.0`, or the like: README, *By the load path*.
 
 The other changes, each where it is read:
 
-- `make` takes an `ERN` that begins with `~`, and where no `ern` can be run it names the releases that build the library: README, *Building*.
+- The pages say what they left out or had wrong. A window that the program names no more may leave the screen at once, so a program names it after its wait, as `close` does. An `Antialiased` line lies up to half a pixel beside its place, a defect of epx's that 0.8.0 has too. `scale` halves its source only where both sides fall to half or less, and passes over some of its pixels otherwise. A filled polygon draws nothing where the host has no memory for its rows: `Epx.Window`'s *A window's life*, `Epx.Gc.Style`, `scale`, `drawPolygon`, and design §4 and §8.
+- `make` takes an `ERN` that begins with `~`, and where no `ern` can be run it names the releases that build the library: the Makefile's comments.
 - `make release` has `ern unpack` take the archive it wrote, and removes one that Ernest refuses: the Makefile's `release`.
 
 ## 0.8.0, 2026-12-28

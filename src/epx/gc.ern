@@ -127,13 +127,18 @@ export type Style =
   /// opaque color is written as it is, whereas `Epx.SrcBlend` may write it one
   /// short.
   | Blend
-  /// As `Blend`, except in two places. In a line one pixel wide that is
-  /// neither horizontal nor vertical, a pixel the line passes through is
-  /// blended by how near it passes. The other place is the edge of an
-  /// ellipse's or a rounded rectangle's fill where the border's width is 0.
-  /// There the first and the last pixel of each row are blended by how much of
-  /// each the fill covers.
+  /// As `Blend`, except in two places. The first is a line one pixel wide that
+  /// is neither horizontal nor vertical. From its second pixel on, the color is
+  /// shared by two neighboring pixels at each step, which smooths the line. The
+  /// line so drawn lies up to half a pixel beside its place, a defect of epx's,
+  /// and on the other side where it is drawn from its other end. The second is
+  /// the edge of an ellipse's or a rounded rectangle's fill where the border's
+  /// width is 0. There the first and the last pixel of each row are blended by
+  /// how much of each the fill covers.
   | Antialiased
+
+// A color as epx takes and answers it, `{A, R, G, B}`.
+type alias Channels = #(Int, Int, Int, Int)
 
 //
 // Making a context
@@ -580,9 +585,6 @@ let styles : List(Style) = [Solid, Blend, Antialiased]
 // The placement of a border within what it borders (design §8).
 let inside : Foreign.Term = Foreign.atom("inside")
 
-// A color as epx takes and answers it, `{A, R, G, B}`.
-type alias Channels = #(Int, Int, Int, Int)
-
 // The color of the channels epx answers.
 fn colorOf(channels : Channels) : Epx.Color = {
     let #(alpha, red, green, blue) = channels;
@@ -602,10 +604,8 @@ let coordinateLimit : Int = 16777216
 fn extent(value : Int) : Int =
     if value > coordinateLimit then
         fault("a width or height is beyond 16777216")
-    else if value < 0 then
-        0
     else
-        value
+        Int.max(0, value)
 
 // A color's channels as epx takes them, once each is known to be in range:
 // epx takes a channel outside 0 to 255 as the nearer end (design §10).
@@ -1349,6 +1349,25 @@ let polygonWrites =
                    List.repeat(pointBlended(context, 1), 7)
                        <> List.repeat(pointBlended(context, 2), 2))
     })
+
+// design §9: a triangle with no fill writes the pixel at each corner twice
+// where the line's width is at most 1, by each of the two edges that meet
+// there, and a pixel within an edge once, as blended edges show against a
+// point blended once and twice. A regression test, written after the code; it
+// does not cover a line's width of 0.
+let triangleWrites = Test.Case(name = "a triangle's edges write a corner twice", run = fn() = {
+    let context = create();
+    setFillStyle(context, None);
+    setLineStyle(context, Blend);
+    setLineWidth(context, 1);
+    setForeground(context, Epx.Color(alpha = 128, red = 0, green = 0, blue = 0));
+    let pixmap = blank(5, 5);
+    Epx.drawTriangle(pixmap, context, 0, 0, 4, 0, 0, 4);
+    let corners = [#(0, 0), #(4, 0), #(0, 4)];
+    let middles = [#(2, 0), #(2, 2), #(0, 2)];
+    Test.equal(List.map(corners <> middles, fn(#(x, y)) = Epx.getPixel(pixmap, x, y)),
+               List.repeat(pointBlended(context, 2), 3) <> List.repeat(pointBlended(context, 1), 3))
+})
 
 // design §9: with a fill, a polygon of one point is that pixel and of two
 // points the line between them, both ends among them, in the fill's color

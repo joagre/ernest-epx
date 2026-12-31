@@ -113,6 +113,8 @@ In an area function the source's pixel at `sourceX + i`, `sourceY + j` goes to t
 
 `copyTo` and `copyArea` write as from a copy of the source taken first, where the source and the target are one pixmap or share pixels (§2). What `blendArea`, `fadeArea`, `shadowArea` and `operationArea` write where their two pixmaps share pixels, or are one and their rectangles overlap, is not stated. Nor is what `scale` writes where its two pixmaps are one or share pixels, or `scroll` where its two share pixels and are not one.
 
+`scale` mixes the target's pixel in column `x` from the source's pixels around the column `x` times the source's width divided by `width`, weighed by how near each is, and takes the row in the same way from the heights. Where `width` and `height` are both half the source's or less, the source is first halved in both, each pixel the mean of four, for as long as that holds. Where only one of them is, the source is not halved, and a column or a row of it that lies between the places taken is not read.
+
 `getPixels` answers the bytes of the part of its rectangle within the pixmap, row by row from the top, and no bytes for a rectangle that has no pixels.
 
 `scroll` writes the source's pixels into the target shifted by `right` columns to the right, or to the left where it is below 0, and `down` rows down, or up where it is below 0, within the common area of the two, the smaller width by the smaller height from `0`, `0` of each; the target outside it is left as it was, and a pixel crosses into the target's format.
@@ -182,7 +184,9 @@ The defaults are epx's. A width below 0 is 0 (§4), and one above 16,777,216 fau
 export type Style = Solid | Blend | Antialiased
 ```
 
-A style says how a drawing function writes a pixel in a color. `Solid` writes the color as it is, its alpha among its channels. `Blend` combines the color with the pixel as the operation `SrcBlend` combines a source pixel with a target pixel (§3), except that an opaque color is written as it is, whereas `SrcBlend` may write it one short. `Antialiased` is `Blend`, except in a line one pixel wide that is neither horizontal nor vertical, where a pixel the line passes through is blended by how near it passes, and along the edge of a shape's fill where the border's width is 0, where the first and the last pixel of each row are blended by how much of each the shape covers.
+A style says how a drawing function writes a pixel in a color. `Solid` writes the color as it is, its alpha among its channels. `Blend` combines the color with the pixel as the operation `SrcBlend` combines a source pixel with a target pixel (§3), except that an opaque color is written as it is, whereas `SrcBlend` may write it one short.
+
+`Antialiased` is `Blend`, except in two places. The first is a line one pixel wide that is neither horizontal nor vertical. Its first pixel is written as `Blend` writes it. From there on, each column of a line wider than it is high, and each row of any other, has the color's alpha shared by two neighboring pixels, or whole in one. The shares are those of a line up to half a pixel beside the one asked, by its slope, and on the other side where the line is drawn from its other end (`epx_bugs.md` 57). The second is the edge of a shape's fill where the border's width is 0, where the first and the last pixel of each row are blended by how much of each the shape covers.
 
 The fill's style is an `Option(Style)`, and `None` is no fill. The line's style and the border's are a `Style`.
 
@@ -290,7 +294,7 @@ An argument the library refuses faults the calling process before epx is called 
 
 `show` of a pixmap that foreign code made wider or higher than 16,777,216 faults as `showArea` refuses it, with `Fault("a width or height is beyond 16777216")`.
 
-`open` where epx cannot open the backend it chose faults with epx's cause, `Fault("foreign function epx:window_attach/1 raised error:{no_backend,default}")`, and where epx opened the backend `none` with `Fault("epx opened no backend that shows a window")`. Standard error then carries the fault twice: that of the process that makes the window (§11), and then the caller's.
+`open` where epx cannot open the backend it chose faults with epx's cause, `Fault("foreign function epx:window_attach/1 raised error:{no_backend,default}")`, and where epx opened the backend `none` with `Fault("epx opened no backend that shows a window")`. Standard error then carries the fault twice: that of the process that makes the window (§11), and then the caller's. Where another process kills that process, `open` faults with `Fault("Killed")`.
 
 Two processes that make the first `show` of one pixmap at once may each find it not attached, and the second to attach it faults with `Fault("foreign function epx:pixmap_attach/1 raised error:badarg")`, or, rarely, neither faults. Or one may find it attached and have its draw reach the backend before the other's attach, and that show then leaves the window as it was. A program makes a pixmap's first `show` from one process, and shows it from another only once that `show` has answered. A function given a window or a pixmap the host has freed faults as §5 says, with epx's function and `badarg` in the cause. Nothing else faults.
 

@@ -175,6 +175,10 @@ fn gray(level : Float) : Color =
 // What a ray meets first, at its distance along the ray.
 type Hit = Glass(distance : Float) | Mirror(distance : Float) | Floor(distance : Float)
 
+// What a function that draws answers, as `Random.nextFloat` does: the seed
+// after its draws, and what it drew.
+type alias Seeded(a) = #(Random.Seed, a)
+
 // The picture's size in pixels.
 let width : Int = 400
 
@@ -383,10 +387,6 @@ fn rgb(color : Color) : Bytes =
 
 fn channel(level : Float) : Int =
     Float.round(Float.min(level, 1.0) * 255.0)
-
-// What a function that draws answers, as `Random.nextFloat` does: the seed
-// after its draws, and what it drew.
-type alias Seeded(a) = #(Random.Seed, a)
 
 // The seed after the pixel at `x`, `y`, and its color: the average of the
 // colors seen along samples by samples rays, one through each of the cells

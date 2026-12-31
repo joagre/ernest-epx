@@ -45,10 +45,12 @@
 //!
 //! **A window's life.** A window lives while a process of its node holds it,
 //! and the host frees it and takes it off the screen once none does. A process
-//! that drops it and lives on lets it go at a collection of its own, which a
-//! process that waits does not run. A window still open when the program ends
-//! goes with the program. `close` takes it off the screen once the backend has
-//! drawn what was shown before it. It stays on the node that made it, and a
+//! holds a window while it has yet to name it. A window that the program names
+//! no more may leave the screen at once, even where the program then waits for
+//! a key. So a program names its window after the wait, as
+//! `Window.close(window)` does. A window still open when the program ends goes
+//! with the program. `close` takes it off the screen once the backend has drawn
+//! what was shown before it. It stays on the node that made it, and a
 //! call given one the host has freed faults as one given a freed pixmap does
 //! (`Epx`), with epx's function and `badarg` in the cause.
 //!
@@ -89,9 +91,10 @@
 //! `x` and `y` are. Until its first `show`, a window may have another size than
 //! the one `open` asked, and can be resized. The first `show` sets it to the
 //! size asked, and from then on the window manager offers no resize. Where that
-//! `show` changes the size, the window may be white until the next one. So show
-//! a pixmap soon after `open`. A window has no title, and a pixel's alpha is
-//! not shown.
+//! `show` changes the size, the window may be white until something is shown in
+//! it again, and one pixel is enough, as *Out of sight* says. That is so where
+//! the user resized the window first, or the window manager gave it a size of
+//! its own. A window has no title, and a pixel's alpha is not shown.
 //!
 //! **A call's cost.** A call answers at once, but for the first `open` of a
 //! node, which waits for epx's application to start. The backend copies the
@@ -102,7 +105,8 @@
 //!
 //! **Trying it.** A window is shown only where there is a screen. No test of
 //! the library opens one that shows, and the examples below are tried by hand
-//! on a machine with a screen.
+//! on a machine with a screen. They go in a program's `main`, run by `ern run`:
+//! `ern shell` holds the terminal, and `Io.readLine` faults there.
 //!
 //! ## Examples
 //!
@@ -150,10 +154,6 @@
 //! since 0.2.0
 
 //
-// Types
-//
-
-//
 // Opening and closing a window
 //
 
@@ -199,8 +199,8 @@ export fn open(x : Int, y : Int, width : Int, height : Int) : Epx.Window = {
 }
 
 // The window made on the screen, epx's application started first, its size
-// fixed, and a fault where the backend shows nothing (design §11, §12). epx
-// sends what it sends of the window to the process that calls this.
+// hints set, and a fault where the backend shows nothing (design §11, §12).
+// epx sends what it sends of the window to the process that calls this.
 fn makeWindow(x : Int, y : Int, width : Int, height : Int) : Epx.Window receiving Foreign.Term = {
     rawStart();
     // No event flag: epx sends the window's maker no key and no button, its
@@ -212,8 +212,9 @@ fn makeWindow(x : Int, y : Int, width : Int, height : Int) : Epx.Window receivin
     if backendName() == "none" then
         fault("epx opened no backend that shows a window")
     else {
-        // The size hints epx's own askpass window sets, which the window
-        // manager reads as a window it may not resize (design §11).
+        // The size hints epx's own askpass window sets. epx sends them with
+        // the first `show`, and the window manager then reads a window it may
+        // not resize (design §11).
         rawAdjustSize(window,
                       [#(Foreign.atom("min_width"), width),
                        #(Foreign.atom("max_width"), width),
@@ -288,9 +289,9 @@ foreign fn rawAdjust(window : Epx.Window, parameters : List(#(Foreign.Term, Bool
 /// ### Errors
 ///
 /// Where two processes show one pixmap for its first time at once, the second
-/// of them usually faults, with epx's cause
-/// `foreign function epx:pixmap_attach/1 raised error:badarg`. Rarely neither
-/// faults, and one of the two may then leave the window as it was. Faults on
+/// of them may fault, with epx's cause
+/// `foreign function epx:pixmap_attach/1 raised error:badarg`. Where neither
+/// faults, one of the two may leave the window as it was. Faults on
 /// a pixmap that foreign code made wider or higher than 16777216, with the
 /// cause `a width or height is beyond 16777216`.
 ///
@@ -327,9 +328,9 @@ export fn show(window : Epx.Window, pixmap : Epx.Pixmap) : Unit =
 /// `a coordinate is beyond 16777216`, and on a width or a height above
 /// 16777216, with the cause `a width or height is beyond 16777216`. Where
 /// two processes show one pixmap for its first time at once, the second of
-/// them usually faults, with epx's cause
-/// `foreign function epx:pixmap_attach/1 raised error:badarg`. Rarely
-/// neither faults, and one of the two may then leave the window as it was.
+/// them may fault, with epx's cause
+/// `foreign function epx:pixmap_attach/1 raised error:badarg`. Where neither
+/// faults, one of the two may leave the window as it was.
 ///
 /// ### Examples
 ///
@@ -441,10 +442,8 @@ fn coordinate(value : Int) : Int =
 fn extent(value : Int) : Int =
     if value > coordinateLimit then
         fault("a width or height is beyond 16777216")
-    else if value < 0 then
-        0
     else
-        value
+        Int.max(0, value)
 
 //
 // Tests

@@ -11,9 +11,10 @@
 //! A program puts the library's build on its load path when it is compiled and
 //! when it is run. When it is run, the program puts epx's `ebin` directory
 //! there too, which `ern run`, `ern test` and `ern shell` take by `--libs-dir`
-//! from the directory that holds epx. Where the library is installed, or is a
-//! package the program names, the program needs neither, and `ern` refuses
-//! both. The library's build on its load path is refused with
+//! from the directory that holds epx. In `ern shell`, `:load Epx` and
+//! `:load Epx.Gc` then bring the modules in. Where the library is installed, or
+//! is a package the program names, the program needs neither directory, and
+//! `ern` refuses both. The library's build on its load path is refused with
 //! `Epx is the package epx's`, and epx's `ebin` by `--libs-dir` with
 //! `both hold the application epx, and the host loads one`. epx finds its NIF
 //! in the `priv` directory beside its `ebin`. Run without epx's `ebin`, a call
@@ -36,9 +37,9 @@
 //!
 //! **One node.** A pixmap stays on the node that made it: the compiler refuses
 //! a program that would send it to another (report §3.11). A process on another
-//! node can write into it through an adapted address, whose function captured
-//! the pixmap and runs on the pixmap's node. That function does not keep the
-//! pixmap alive: a process of the pixmap's node must hold it, or a sub-pixmap
+//! node can write into it through an adapted address (report §6.5): it sends to
+//! the address, and the address's function, which captured the pixmap, runs on
+//! the pixmap's node. That function does not keep the pixmap alive: a process of the pixmap's node must hold it, or a sub-pixmap
 //! of it must live. Once neither does, the host frees the pixmap, and the next
 //! message from the other node faults the process the address names (report
 //! §6.5). The cause names epx's function and `badarg`, such as
@@ -348,6 +349,17 @@ export foreign type Context
 ///
 /// since 0.2.0
 export foreign type Window
+
+// A color as epx takes and answers it, `{A, R, G, B}`.
+type alias Channels = #(Int, Int, Int, Int)
+
+// In the tests, a call that takes one number, by the name of what the number
+// is.
+type alias Call = #(String, (Int) -> Bytes)
+
+// In the tests, an area function on a source, a target, `sourceX`, `sourceY`,
+// `targetX`, `targetY`, a width and a height.
+type alias AreaWrite = (Pixmap, Pixmap, Int, Int, Int, Int, Int, Int) -> Unit
 
 //
 // Making a pixmap and reading what it is
@@ -769,9 +781,17 @@ foreign fn rawCopyArea(source : Pixmap,
     "epx:pixmap_copy_area/8"
 
 /// Scales the whole source to `width` by `height` pixels and writes it into
-/// the target at its top left, within the target's clip. Scaled up, a
-/// pixel is mixed from the source's pixels around its place; scaled down,
-/// from those it covers. A width or a height of 0 or below writes nothing.
+/// the target at its top left, within the target's clip. A width or a height
+/// of 0 or below writes nothing.
+///
+/// A pixel of the target in column `x` is mixed from the source's pixels around
+/// the column `x` times the source's width divided by `width`, weighed by how
+/// near each is, and its row is taken in the same way. So a picture scaled up
+/// lies a little toward the top left. Where `width` and `height` are both half
+/// the source's or less, the source is first halved in both, each pixel the
+/// mean of four, for as long as that holds. Where only one of them is, the
+/// source is not halved, and its pixels between the places taken are left out.
+///
 /// What it writes from a source whose clip is not the whole pixmap is not
 /// stated: set the source's clip to the whole pixmap first. Nor is what it
 /// writes where the source and the target are one pixmap or share pixels.
@@ -1241,7 +1261,8 @@ foreign fn rawDrawPoint(pixmap : Pixmap, context : Context, x : Int, y : Int) : 
 /// rows or columns, `width / 2`, rounded down, lie above or left of the line.
 /// Any other line wider than 1 is a band centered on the line, and which
 /// pixels it covers is not stated. `Antialiased` smooths a line of width 1
-/// that is neither horizontal nor vertical, and no other.
+/// that is neither horizontal nor vertical, and no other. It draws the line up
+/// to half a pixel beside its place, as `Epx.Gc.Style` says.
 ///
 /// ### Errors
 ///
@@ -1528,7 +1549,8 @@ foreign fn rawDrawTriangle(pixmap : Pixmap,
 /// figure by the even-odd rule as epx scans them, and the pixels of the edges
 /// it draws with no fill. Each pixel is written once, in the context's fill's
 /// color by its fill's style. It reads the context's fill style and color, and
-/// with no fill its foreground, line style and line width.
+/// with no fill its foreground, line style and line width. Where the host
+/// cannot allocate what a fill's rows need, the polygon draws nothing.
 ///
 /// With no fill, it is its edges, each a line from point to point in the
 /// context's foreground by its line's style and width. An edge is one pixel
@@ -1674,9 +1696,6 @@ fn within(value : Int, cause : String) : Int =
 fn atMost(value : Int, cause : String) : Int =
     if value > coordinateLimit then fault(cause) else Int.max(0, value)
 
-// A color as epx takes and answers it, `{A, R, G, B}`.
-type alias Channels = #(Int, Int, Int, Int)
-
 // A color's channels as epx takes them, once each is known to be in range:
 // epx takes a channel outside 0 to 255 as the nearer end (design §5).
 fn channels(color : Color) : Channels =
@@ -1758,9 +1777,6 @@ fn reds(pixmap : Pixmap) : List(Int) = {
              fn(index) = getPixel(pixmap, index % columns, index / columns).red)
 }
 
-// A call that takes one number, by the name of what the number is.
-type alias Call = #(String, (Int) -> Bytes)
-
 // The calls that do not fault with the cause at each value, each as its name,
 // the value and what came instead.
 fn unrefused(calls : List(Call), values : List(Int), cause : String) : List(String) =
@@ -1783,10 +1799,6 @@ fn grayWritten(write : (Pixmap) -> Unit) : Bytes = {
     write(target);
     getPixels(target, 0, 0, 2, 2)
 }
-
-// An area function on a source, a target, `sourceX`, `sourceY`, `targetX`,
-// `targetY`, a width and a height.
-type alias AreaWrite = (Pixmap, Pixmap, Int, Int, Int, Int, Int, Int) -> Unit
 
 // The five area functions by name, `blendArea` and `fadeArea` by 128 and
 // `operationArea` with `Copy`.
@@ -2685,6 +2697,16 @@ let refused = Test.Case(name = "the library's own faults", run = fn() = {
                    <> unrefused([pixels], [16777216], "the pixmap's bytes reach 2 GiB"),
                [])
 })
+
+// design §4: a pixmap whose bytes are just below 2 GiB is made, this one 128
+// bytes short, a row's. A regression test, written after the code; it covers
+// neither a write to such a pixmap nor a read of its pixels. The pixmap is
+// not written: epx allocates the pixels zeroed, which costs address space
+// and next to no memory until they are.
+let justBelowLimit =
+    Test.Case(name = "a pixmap one row below 2 GiB is made",
+              run = fn() =
+                  Test.equal(sized(create(42, 16777215, Rgb)), String.toUtf8("42 by 16777215")))
 
 // design §5: `format` faults on a pixmap that foreign code made in a
 // format `Format` does not name.

@@ -221,9 +221,8 @@ export fn main() : Unit =
 
 // The command the arguments give: the file named, the count of workers, 1
 // where none is given, and whether the word `show` ends the arguments; or
-// `None` for no file, a word after
-// the count other than `show`, or a count that is not a whole number above
-// 0.
+// `None` for no file, a word after the count other than `show`, or a count
+// that is not a whole number above 0.
 fn commandLine(arguments : List(String)) : Option(Command) =
     match arguments {
         [name] -> counted(name, "1", false)

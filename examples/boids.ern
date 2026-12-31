@@ -111,6 +111,10 @@ type Flock = Flock(leaders : List(Boid), followers : List(Boid), seed : Random.S
 // What the reader process tells the flock: Enter was pressed.
 type FlockMsg = EnterPressed
 
+// What a function that draws answers, as `Random.nextFloat` does: the seed
+// after its draws, and what it drew.
+type alias Seeded(a) = #(Random.Seed, a)
+
 // The picture's width and height in pixels, and the same as a `Float`.
 let size : Int = 512
 
@@ -301,10 +305,6 @@ let startingFlock : Flock = {
     let #(seed, followers) = hatchedFrom(seed, flockSize - leaderCount);
     Flock(=leaders, =followers, =seed)
 }
-
-// What a function that draws answers, as `Random.nextFloat` does: the seed
-// after its draws, and what it drew.
-type alias Seeded(a) = #(Random.Seed, a)
 
 // The seed after the count of boids drawn from it, and the boids.
 fn hatchedFrom(seed : Random.Seed, count : Int) : Seeded(List(Boid)) =

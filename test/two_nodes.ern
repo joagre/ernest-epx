@@ -214,9 +214,7 @@ fn listening(node : Address(Os.ProgramMsg), written : String) : Either(String, #
             Right(#(port, written))
       | None ->
             match Os.read(node, 30000) {
-                Right(Os.Stderr(bytes)) ->
-                    listening(node, written <> String.fromUtf8Lossy(bytes))
-              | Right(Os.Stdout(bytes)) ->
+                Right(Os.Stderr(bytes)) or Right(Os.Stdout(bytes)) ->
                     listening(node, written <> String.fromUtf8Lossy(bytes))
               | Right(Os.Exited(status)) ->
                     Left("the node b exited with status \{status}: \{written}")
@@ -236,10 +234,12 @@ fn portIn(written : String) : Option(Int) = {
 // What b wrote from then on to its exit, which ern stop has waited for.
 fn rest(node : Address(Os.ProgramMsg)) : String =
     match Os.read(node, 10000) {
-        Right(Os.Stderr(bytes)) -> String.fromUtf8Lossy(bytes) <> rest(node)
-      | Right(Os.Stdout(bytes)) -> String.fromUtf8Lossy(bytes) <> rest(node)
-      | Right(Os.Exited(_)) -> ""
-      | Left(error) -> "(b's output not read to its end: \{Io.errorText(error)})\n"
+        Right(Os.Stderr(bytes)) or Right(Os.Stdout(bytes)) ->
+            String.fromUtf8Lossy(bytes) <> rest(node)
+      | Right(Os.Exited(_)) ->
+            ""
+      | Left(error) ->
+            "(b's output not read to its end: \{Io.errorText(error)})\n"
     }
 
 // a's configuration given b as its one peer, at the public key `ern config`
