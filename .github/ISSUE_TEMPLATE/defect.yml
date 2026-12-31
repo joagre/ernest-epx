@@ -6,7 +6,7 @@ body:
     attributes:
       label: Version
       description: The library's release, or its commit.
-      placeholder: 0.8.0
+      placeholder: 0.9.0
     validations:
       required: true
   - type: input

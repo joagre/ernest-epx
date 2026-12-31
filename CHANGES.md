@@ -2,9 +2,9 @@
 
 Each release's note, newest first, from the release after 0.2.0 on. Between releases, the first section says what the next release will change. In the repository, `docs/release.md` says what a section holds and when it is written.
 
-## 0.9.0, unreleased
+## 0.9.0, 2026-12-31
 
-The library's functions do what 0.8.0's did, and epx is pinned at its `1a7089a`, as in 0.8.0. What changes is the Ernest the library is written for, and what the pages say.
+The ninth release, built with `ern 1.0.0`, from Ernest's archive `ern-1.0.0.tar.gz`, where 0.8.0 was built with `ern 0.17.1`. The library's functions do what 0.8.0's did, and epx is pinned at its `1a7089a`, as in 0.8.0. What changes is the Ernest the library is written for, and what the pages say.
 
 **Moving from 0.8.0.** What a program or an operator of 0.8.0 changes:
 

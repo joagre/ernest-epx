@@ -38,7 +38,7 @@ make examples
 
 The window shows a pixmap on the screen, and nothing comes back from it: no key, no click and none of epx's other events reach the program. Epx is a library and not a program: a program adds it to its load path, as *Using it* says.
 
-Its modules are `Epx`, over pixmaps and the drawing functions, `Epx.Gc`, over the graphics context they draw with, and `Epx.Window`, over the window that shows a pixmap. The last release is 0.8.0.
+Its modules are `Epx`, over pixmaps and the drawing functions, `Epx.Gc`, over the graphics context they draw with, and `Epx.Window`, over the window that shows a pixmap. The last release is 0.9.0.
 
 Each module has a page, and a manual page that says the same:
 
@@ -62,7 +62,7 @@ ern run --load-path <repo>/build --libs-dir <repo>/erl main.erc
 
 ### Installed
 
-`make install`, in a checkout or in the unpacked archive, builds the library and, by `ern install`, adds it to the installation of the `ern` that runs, with its manual pages and its license notices. `ern install epx-0.8.0.tar.gz` does the same with the release's archive, not unpacked. A program with no `package.conf` of its own then loads the library with no option:
+`make install`, in a checkout or in the unpacked archive, builds the library and, by `ern install`, adds it to the installation of the `ern` that runs, with its manual pages and its license notices. `ern install epx-0.9.0.tar.gz` does the same with the release's archive, not unpacked. A program with no `package.conf` of its own then loads the library with no option:
 
 ```
 ern build main.ern
@@ -77,13 +77,13 @@ The program's `package.conf` names the release's archive by its name, its versio
 
 ```
 {
-  "ernest": "0.17.0",
+  "ernest": "1.0.0",
   "packages": [
     {
       "name": "epx",
-      "version": "0.8.0",
-      "url": "https://github.com/joagre/ernest-epx/releases/download/v0.8.0/epx-0.8.0.tar.gz",
-      "sha256": "<the 64 hexadecimal digits of epx-0.8.0.tar.gz.sha256>"
+      "version": "0.9.0",
+      "url": "https://github.com/joagre/ernest-epx/releases/download/v0.9.0/epx-0.9.0.tar.gz",
+      "sha256": "<the 64 hexadecimal digits of epx-0.9.0.tar.gz.sha256>"
     }
   ]
 }
@@ -93,14 +93,14 @@ The digest is published beside the archive, and the first `curl` below prints it
 
 ```
 mkdir -p lib
-curl -L https://github.com/joagre/ernest-epx/releases/download/v0.8.0/epx-0.8.0.tar.gz.sha256
-curl -L -o lib/epx-0.8.0.tar.gz https://github.com/joagre/ernest-epx/releases/download/v0.8.0/epx-0.8.0.tar.gz
+curl -L https://github.com/joagre/ernest-epx/releases/download/v0.9.0/epx-0.9.0.tar.gz.sha256
+curl -L -o lib/epx-0.9.0.tar.gz https://github.com/joagre/ernest-epx/releases/download/v0.9.0/epx-0.9.0.tar.gz
 ern unpack
 ern build src
 ern run build/main.erc
 ```
 
-The archive of 0.8.0, published beside its tag with its checksum, is https://github.com/joagre/ernest-epx/releases/download/v0.8.0/epx-0.8.0.tar.gz, built with `ern 0.17.1`. Its `package.conf` names `ern 0.17.0`, the least release that builds it, and `ern 1.0.0` builds it too. Ernest 2.0.0, or a later release, may refuse it or change what it does.
+The archive of 0.9.0, published beside its tag with its checksum, is https://github.com/joagre/ernest-epx/releases/download/v0.9.0/epx-0.9.0.tar.gz, built with `ern 1.0.0`, the release its `package.conf` names and the least that builds it. Ernest 2.0.0, or a later release, may refuse it or change what it does.
 
 The archive is a package as Ernest's report §11.9 has one. Its directory, `epx-<version>/`, holds `package.conf`, `VERSION`, `src/` and `build/`, and epx's compiled Erlang in `ebin/`. Beside `ebin/` stands epx's NIF, `priv/epx_nif.so`, the one file of epx's `priv/` the library loads. There `make examples` builds and runs the examples, with epx's `ebin` at the archive's top on the load path.
 
@@ -139,7 +139,7 @@ make clean      # removes what the build wrote, and leaves the archives under li
 
 Each target that builds the library stops under an `ern` older than the release `package.conf` names, with a line that names both releases.
 
-In a checkout between releases, `VERSION` names the release the checkout works toward, with `-dev` after it, `0.9.0-dev`. `make install` there installs the build as that version. `make release` refuses there, since a `package.conf` can name only a release.
+In a checkout between releases, `VERSION` names the release the checkout works toward, with `-dev` after it, `0.9.1-dev`. `make install` there installs the build as that version. `make release` refuses there, since a `package.conf` can name only a release.
 
 `make release` carries the packages under `lib/` and what is built under `erl/` as they stand. It does not check that each package there is one `package.conf` names, or that git tracks each source under `erl/`. An archive to publish is therefore made in a fresh clone.
 
