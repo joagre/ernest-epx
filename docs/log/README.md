@@ -4,7 +4,7 @@ The dated rationale for the design and the plan, a file for each day with its ne
 
 ## Index
 
-**2026-12-31.** [The template's v1.0.0, v1.0.1 and v1.0.2, and the floor 1.0](2026-12-31.md#the-templates-v100-v101-and-v102-and-the-floor-10)
+**2026-12-31.** [The template's v1.0.0, v1.0.1 and v1.0.2, and the floor 1.0](2026-12-31.md#the-templates-v100-v101-and-v102-and-the-floor-10); [The style's sweep for 1.0.0](2026-12-31.md#the-styles-sweep-for-100)
 
 **2026-12-29.** [Ernest's 192 to 195 answered](2026-12-29.md#ernests-192-to-195-answered); [A fix for 50, and what it met](2026-12-29.md#a-fix-for-50-and-what-it-met); [The next release waits for Ernest's 0.18.0](2026-12-29.md#the-next-release-waits-for-ernests-0180)
 

@@ -84,8 +84,7 @@ fn write(name : String, pixmap : Epx.Pixmap) : Unit =
         Right(_) ->
             Unit
       | Left(error) -> {
-            let errorText = Io.errorText(error);
-            Io.printlnError("sierpinski: \{name}: \{errorText}");
+            Io.printlnError("sierpinski: \{name}: \{Io.errorText(error)}");
             Os.exit(1)
         }
     }

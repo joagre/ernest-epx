@@ -1773,11 +1773,8 @@ fn unrefused(calls : List(Call), values : List(Int), cause : String) : List(Stri
                                     }))
 
 // The pixmap's width and height, as a call's answer.
-fn sized(pixmap : Pixmap) : Bytes = {
-    let columns = width(pixmap);
-    let rows = height(pixmap);
-    String.toUtf8("\{columns} by \{rows}")
-}
+fn sized(pixmap : Pixmap) : Bytes =
+    String.toUtf8("\{width(pixmap)} by \{height(pixmap)}")
 
 // The bytes of a gray pixmap of 2 by 2 in `Rgb` once it is written.
 fn grayWritten(write : (Pixmap) -> Unit) : Bytes = {

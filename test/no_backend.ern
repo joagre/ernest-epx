@@ -36,9 +36,9 @@ let noBackend = Test.Case(name = "open faults where no backend shows a window", 
          ranWith([#("EPX_BACKEND", "bogus")]),
          ranWith([#("EPX_BACKEND", "x11"), #("DISPLAY", "unix:32767")])];
     Test.equal(runs,
-               [Right(Io.show(onNone) <> "\n"),
-                Right(Io.show(onNone) <> "\n"),
-                Right(Io.show(onNoServer) <> "\n")])
+               [Right("\{Io.show(onNone)}\n"),
+                Right("\{Io.show(onNone)}\n"),
+                Right("\{Io.show(onNoServer)}\n")])
 })
 
 // `printOpen` run to its end in a program of its own, on the library's build
@@ -64,6 +64,6 @@ fn ranWith(environment : List(#(String, String))) : Either(String, String) = {
             Left("ern run ended with status \{finished.status}: \{stderr}")
         }
       | Left(error) ->
-            Left("ern run did not run: " <> Io.errorText(error))
+            Left("ern run did not run: \{Io.errorText(error)}")
     }
 }

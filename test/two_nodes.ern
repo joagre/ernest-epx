@@ -110,7 +110,7 @@ fn untilPainted() : Unit receiving TargetMsg =
 fn startedRelay() : Address(RelayMsg) =
     match Peer.spawn("b", relaying, 30000) {
         Right(address) -> address
-      | Left(error) -> fault("the relay did not start on b: " <> Io.errorText(error))
+      | Left(error) -> fault("the relay did not start on b: \{Io.errorText(error)}")
     }
 
 // The relay: it takes the adapted address, then the red, and sends the red
@@ -140,17 +140,15 @@ let freedForPeer =
     Test.Case(name = "a peer's send writes a held pixmap and faults on a freed one", run = fn() = {
         match Fs.makeTempDir(5000) {
             Left(error) ->
-                Test.Failed("no temporary directory was made: " <> Io.errorText(error))
+                Test.Failed("no temporary directory was made: \{Io.errorText(error)}")
           | Right(root) -> {
                 let ran = Process.run(fn() = ranOnTwoNodes(root));
                 let removed = removedTree(root);
                 match #(ran, removed) {
-                    #(_, Left(error)) -> {
-                        let errorText = Io.errorText(error);
-                        Test.Failed("\{root} was not removed: \{errorText}")
-                    }
+                    #(_, Left(error)) ->
+                        Test.Failed("\{root} was not removed: \{Io.errorText(error)}")
                   | #(Left(reason), _) ->
-                        Test.Failed("the run on two nodes ended: " <> Io.show(reason))
+                        Test.Failed("the run on two nodes ended: \{Io.show(reason)}")
                   | #(Right(Left(error)), _) ->
                         Test.Failed(error)
                   | #(Right(Right(nodes)), _) ->
@@ -163,10 +161,10 @@ let freedForPeer =
 // a's run against what it prints where both sentences hold, with what each
 // node wrote on its standard error where it differs.
 fn compared(nodes : Ran) : Test.Result = {
-    let expected =
-        Io.show(#(#(Returned, Epx.rgb(sentRed, 0, 0)),
-                  Fault("foreign function epx:pixmap_put_pixel/4 raised error:badarg")))
-            <> "\n";
+    let wanted =
+        #(#(Returned, Epx.rgb(sentRed, 0, 0)),
+          Fault("foreign function epx:pixmap_put_pixel/4 raised error:badarg"));
+    let expected = "\{Io.show(wanted)}\n";
     match Test.equal(#(nodes.a.status, String.fromUtf8Lossy(nodes.a.stdout)), #(0, expected)) {
         Test.Passed ->
             Test.Passed
@@ -191,7 +189,7 @@ fn ranOnTwoNodes(root : Path) : Either(String, Ran) = {
     let _ <- configured(["--config-dir", b, "--peer-dir", a]);
     let node <-
         Os.start(Os.command("ern", ["run", "--config-dir", b]))
-            |> Either.mapLeft(fn(error) = "the node b did not start: " <> Io.errorText(error));
+            |> Either.mapLeft(fn(error) = "the node b did not start: \{Io.errorText(error)}");
     let heard = listening(node, "");
     let finished =
         Either.andThen(heard,
@@ -241,7 +239,7 @@ fn rest(node : Address(Os.ProgramMsg)) : String =
         Right(Os.Stderr(bytes)) -> String.fromUtf8Lossy(bytes) <> rest(node)
       | Right(Os.Stdout(bytes)) -> String.fromUtf8Lossy(bytes) <> rest(node)
       | Right(Os.Exited(_)) -> ""
-      | Left(error) -> "(b's output not read to its end: " <> Io.errorText(error) <> ")\n"
+      | Left(error) -> "(b's output not read to its end: \{Io.errorText(error)})\n"
     }
 
 // a's configuration given b as its one peer, at the public key `ern config`
@@ -258,10 +256,7 @@ fn listed(a : String, b : String, port : Int) : Either(String, Unit) = {
     Fs.write(file,
              String.toUtf8(Json.format(Json.Object(Map.put(own, "peers", Json.Array([entry]))))),
              5000)
-        |> Either.mapLeft(fn(error) = {
-            let errorText = Io.errorText(error);
-            "\{file} was not written: \{errorText}"
-        })
+        |> Either.mapLeft(fn(error) = "\{file} was not written: \{Io.errorText(error)}")
 }
 
 // The public key `ern config` prints for b's directory, which holds b's
@@ -279,10 +274,7 @@ fn configuration(directory : String) : Either(String, Map(String, Json.Value)) =
     let file = Path(directory) <> Path("ernest.conf");
     let bytes <-
         Fs.read(file, 5000)
-            |> Either.mapLeft(fn(error) = {
-                let errorText = Io.errorText(error);
-                "\{file} was not read: \{errorText}"
-            });
+            |> Either.mapLeft(fn(error) = "\{file} was not read: \{Io.errorText(error)}");
     match Json.parse(String.fromUtf8Lossy(bytes)) {
         Right(Json.Object(fields)) -> Right(fields)
       | _ -> Left("\{file} holds no JSON object")
@@ -304,7 +296,7 @@ fn ranOn(a : String) : Either(String, Os.Finished) = {
          "observed",
          "test/build/two_nodes.erc"];
     Os.run(Os.command("ern", arguments), 120000)
-        |> Either.mapLeft(fn(error) = "the node a did not run to its end: " <> Io.errorText(error))
+        |> Either.mapLeft(fn(error) = "the node a did not run to its end: \{Io.errorText(error)}")
 }
 
 // b stopped by ern stop, which returns once the node has ended.
@@ -313,7 +305,7 @@ fn stopped(b : String) : Either(String, Unit) =
 
 // `ern` run with the arguments, to its end with status 0: what it printed.
 fn succeeded(arguments : List(String)) : Either(String, String) = {
-    let shown = "ern " <> String.join(arguments, " ");
+    let shown = "ern \{String.join(arguments, ' ')}";
     match Os.run(Os.command("ern", arguments), 60000) {
         Right(finished) when finished.status == 0 ->
             Right(String.fromUtf8Lossy(finished.stdout))
@@ -321,10 +313,8 @@ fn succeeded(arguments : List(String)) : Either(String, String) = {
             let stderr = String.fromUtf8Lossy(finished.stderr);
             Left("\{shown} ended with status \{finished.status}: \{stderr}")
         }
-      | Left(error) -> {
-            let errorText = Io.errorText(error);
-            Left("\{shown} did not run: \{errorText}")
-        }
+      | Left(error) ->
+            Left("\{shown} did not run: \{Io.errorText(error)}")
     }
 }
 

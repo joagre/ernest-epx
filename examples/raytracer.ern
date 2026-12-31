@@ -256,8 +256,7 @@ fn render(command : Command, window : Option(Window)) : Unit = {
         Right(_) ->
             Unit
       | Left(reason) -> {
-            let reasonText = Io.show(reason);
-            Io.printlnError("raytracer: a worker ended: \{reasonText}");
+            Io.printlnError("raytracer: a worker ended: \{Io.show(reason)}");
             Os.exit(1)
         }
     };
@@ -265,8 +264,7 @@ fn render(command : Command, window : Option(Window)) : Unit = {
         Right(_) ->
             Unit
       | Left(error) -> {
-            let errorText = Io.errorText(error);
-            Io.printlnError("raytracer: \{command.name}: \{errorText}");
+            Io.printlnError("raytracer: \{command.name}: \{Io.errorText(error)}");
             Os.exit(1)
         }
     }

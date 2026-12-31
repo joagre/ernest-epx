@@ -36,13 +36,9 @@ export fn main() : Unit receiving Foreign.Term = {
         Some(message) when message == synced(made) ->
             Io.println("window B's synced came first: nothing epx sent of window A, which "
                            <> "Epx.Window.open made, reached the probe")
-      | Some(message) -> {
-            let arrived = Io.show(message);
-            let windowA = Io.show(opened);
-            let windowB = Io.show(made);
-            fault("\{arrived} reached the probe before window B's synced; window A is \{windowA} "
-                      <> "and window B \{windowB}")
-        }
+      | Some(message) ->
+            fault("\{Io.show(message)} reached the probe before window B's synced; window A is "
+                      <> "\{Io.show(opened)} and window B \{Io.show(made)}")
       | None ->
             fault("window B's synced did not come within 10000 ms")
     }
